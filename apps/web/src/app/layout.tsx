@@ -1,0 +1,23 @@
+import type { Metadata } from "next";
+import { cssVariables } from "@kasa/compartido/tokens";
+import "@fontsource/familjen-grotesk/400.css";
+import "@fontsource/familjen-grotesk/600.css";
+import "@fontsource/familjen-grotesk/700.css";
+import "./globals.css";
+
+export const metadata: Metadata = {
+  title: "Kasa",
+  description: "La casa en orden, entre todos.",
+};
+
+export default function RootLayout({ children }: LayoutProps<"/">) {
+  return (
+    <html lang="es-MX">
+      <head>
+        {/* Tokens de diseño claro y oscuro desde @kasa/compartido. */}
+        <style dangerouslySetInnerHTML={{ __html: cssVariables() }} />
+      </head>
+      <body>{children}</body>
+    </html>
+  );
+}

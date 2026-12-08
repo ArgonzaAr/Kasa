@@ -1,0 +1,58 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  app:
+    name: Código (tipos, lint, pruebas y build web)
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Tipos
+        run: pnpm typecheck
+      - name: Lint
+        run: pnpm lint
+      - name: Pruebas del paquete compartido (dinero, tokens y contraste AA)
+        run: pnpm test
+      - name: Build del portal web
+        run: pnpm --filter @kasa/web build
+      - name: Bundle de la app móvil (Android)
+        working-directory: apps/movil
+        run: npx expo export --platform android --output-dir /tmp/expo-export
+        env:
+          EXPO_OFFLINE: "1"
+
+  base-de-datos:
+    name: Base de datos (migraciones y pruebas de permisos)
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: supabase/setup-cli@v1
+        with:
+          version: 3.5.0
+      - name: Levantar Postgres local y aplicar migraciones
+        run: supabase db start
+      - name: Revisar funciones plpgsql
+        run: supabase db lint --level warning --fail-on error
+      - name: Pruebas de seguridad por fila (pgTAP)
+        run: supabase test db
+      - name: Tipos de TypeScript al día con el esquema
+        run: |
+          supabase gen types typescript --local > /tmp/tipos.ts
+          diff -u packages/compartido/src/db/tipos.generados.ts /tmp/tipos.ts || {
+            echo "::error::Los tipos no coinciden con las migraciones. Corre 'pnpm db:types' y súbelos."; exit 1; }

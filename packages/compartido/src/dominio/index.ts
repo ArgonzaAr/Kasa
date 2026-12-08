@@ -1,0 +1,4 @@
+/** Reglas de dominio compartidas por móvil y web. La base de datos manda. */
+export * from "./roles";
+export * from "./invitacion";
+export * from "./menor";
