@@ -361,6 +361,26 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"integrante_historico": {
+                  Row: {
+                    "familia_id": string,"nombre": string,"rol": Database["public"]['Enums']["rol"],"salio_en": string,"usuario_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "familia_id": string,"nombre": string,"rol": Database["public"]['Enums']["rol"],"salio_en"?: string,"usuario_id": string
+                  }
+                  Update: {
+                    "familia_id"?: string,"nombre"?: string,"rol"?: Database["public"]['Enums']["rol"],"salio_en"?: string,"usuario_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "integrante_historico_familia_id_fkey"
+      columns: ["familia_id"]
+isOneToOne: false
+      referencedRelation: "familia"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"intento_invitacion": {
                   Row: {
                     "en": string,"exitoso": boolean,"id": number,"usuario_id": string
@@ -623,14 +643,14 @@ isOneToOne: false
                   ]
                 },"usuario": {
                   Row: {
-                    "color": Database["public"]['Enums']["color_integrante"] | null,"creado_en": string,"fecha_nacimiento": string | null,"foto_ruta": string | null,"id": string,"nombre": string
+                    "color": Database["public"]['Enums']["color_integrante"] | null,"creado_en": string,"dado_de_baja_en": string | null,"fecha_nacimiento": string | null,"foto_ruta": string | null,"id": string,"nombre": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "color"?: Database["public"]['Enums']["color_integrante"] | null,"creado_en"?: string,"fecha_nacimiento"?: string | null,"foto_ruta"?: string | null,"id": string,"nombre"?: string
+                    "color"?: Database["public"]['Enums']["color_integrante"] | null,"creado_en"?: string,"dado_de_baja_en"?: string | null,"fecha_nacimiento"?: string | null,"foto_ruta"?: string | null,"id": string,"nombre"?: string
                   }
                   Update: {
-                    "color"?: Database["public"]['Enums']["color_integrante"] | null,"creado_en"?: string,"fecha_nacimiento"?: string | null,"foto_ruta"?: string | null,"id"?: string,"nombre"?: string
+                    "color"?: Database["public"]['Enums']["color_integrante"] | null,"creado_en"?: string,"dado_de_baja_en"?: string | null,"fecha_nacimiento"?: string | null,"foto_ruta"?: string | null,"id"?: string,"nombre"?: string
                   }
                   Relationships: [
                     

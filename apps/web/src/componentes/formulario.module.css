@@ -114,3 +114,118 @@
   font-weight: 600;
   text-decoration: none;
 }
+
+.fila {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 64px;
+  padding: 8px 12px;
+  border-radius: 18px;
+  background: var(--kasa-superficie);
+  color: var(--kasa-tinta);
+  text-decoration: none;
+  border: 0;
+  font: inherit;
+  text-align: left;
+  width: 100%;
+}
+button.fila,
+a.fila {
+  cursor: pointer;
+}
+button.fila:hover,
+a.fila:hover {
+  background: var(--kasa-azul-claro);
+}
+.filaTexto {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+}
+.filaTitulo {
+  font-weight: 600;
+  font-size: 17px;
+}
+.filaDetalle {
+  color: var(--kasa-secundario);
+  font-size: 14px;
+}
+.lista {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.segmentado {
+  display: flex;
+  gap: 4px;
+  padding: 4px;
+  border-radius: 14px;
+  background: var(--kasa-superficie);
+}
+.segmento {
+  flex: 1;
+  min-height: 44px;
+  border-radius: 10px;
+  border: 0;
+  background: transparent;
+  font: inherit;
+  font-weight: 500;
+  color: var(--kasa-secundario);
+  cursor: pointer;
+}
+.segmento[aria-checked="true"] {
+  background: var(--kasa-fondo);
+  border: 1px solid var(--kasa-borde);
+  color: var(--kasa-marca-texto);
+  font-weight: 600;
+}
+.colores {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  border: 0;
+}
+.color {
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  border: 0;
+  cursor: pointer;
+  color: #fff;
+  font-weight: 700;
+  font-size: 18px;
+}
+.color[aria-checked="true"] {
+  outline: 3px solid var(--kasa-tinta);
+  outline-offset: 2px;
+}
+.codigo {
+  background: var(--kasa-azul-claro);
+  border-radius: 18px;
+  padding: 24px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  text-align: center;
+}
+.codigoValor {
+  font-size: 40px;
+  font-weight: 700;
+  letter-spacing: 6px;
+  color: var(--kasa-marca-texto);
+}
+.subtitulo2 {
+  font-weight: 600;
+  font-size: 17px;
+}
+.fecha {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1.4fr;
+  gap: 12px;
+}
+.peligro {
+  composes: secundario;
+  color: var(--kasa-error);
+}

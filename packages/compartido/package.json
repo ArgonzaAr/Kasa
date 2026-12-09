@@ -10,7 +10,8 @@
     "./tokens": "./src/tokens/index.ts",
     "./dinero": "./src/dinero/index.ts",
     "./dominio": "./src/dominio/index.ts",
-    "./db": "./src/db/index.ts"
+    "./db": "./src/db/index.ts",
+    "./datos": "./src/datos/index.ts"
   },
   "scripts": {
     "typecheck": "tsc --noEmit",
