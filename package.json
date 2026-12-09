@@ -1,0 +1,21 @@
+{
+  "name": "kasa",
+  "private": true,
+  "packageManager": "pnpm@10.28.0",
+  "engines": { "node": ">=22" },
+  "scripts": {
+    "build": "turbo run build",
+    "lint": "turbo run lint",
+    "typecheck": "turbo run typecheck",
+    "test": "turbo run test",
+    "db:start": "supabase start",
+    "db:reset": "supabase db reset",
+    "db:test": "supabase test db",
+    "db:types": "supabase gen types typescript --local > packages/compartido/src/db/tipos.generados.ts"
+  },
+  "devDependencies": {
+    "supabase": "3.5.0",
+    "turbo": "2.11.14",
+    "typescript": "~6.0.3"
+  }
+}

@@ -1,0 +1,27 @@
+/* Los colores vienen de las variables --kasa-* (tokens de @kasa/compartido). */
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html,
+body {
+  height: 100%;
+}
+
+body {
+  font-family: "Familjen Grotesk", system-ui, sans-serif;
+  background: var(--kasa-fondo);
+  color: var(--kasa-tinta);
+  -webkit-font-smoothing: antialiased;
+}
+
+a {
+  color: var(--kasa-marca-texto);
+}
+
+:focus-visible {
+  outline: 3px solid var(--kasa-marca-texto);
+  outline-offset: 2px;
+}

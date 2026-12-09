@@ -1,0 +1,72 @@
+.portada {
+  min-height: 100dvh;
+  display: grid;
+  place-items: center;
+  padding: 32px 24px;
+}
+
+.centro {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 16px;
+  width: 100%;
+  max-width: 360px;
+}
+
+.logo {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  color: var(--kasa-marca-texto);
+}
+
+.palabra {
+  font-weight: 700;
+  font-size: 72px;
+  line-height: 1;
+  letter-spacing: -0.06em;
+  margin-top: -4px;
+}
+
+.lema {
+  color: var(--kasa-secundario);
+  font-size: 18px;
+  margin-bottom: 24px;
+}
+
+.boton {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 56px;
+  border-radius: 14px;
+  font: inherit;
+  font-weight: 600;
+  font-size: 17px;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.principal {
+  composes: boton;
+  background: var(--kasa-marca);
+  color: var(--kasa-sobre-marca);
+  border: 0;
+}
+
+.principal:hover {
+  background: var(--kasa-marca-presionada);
+}
+
+.secundario {
+  composes: boton;
+  background: var(--kasa-fondo);
+  color: var(--kasa-marca-texto);
+  border: 1.5px solid var(--kasa-borde);
+}
+
+.secundario:hover {
+  background: var(--kasa-azul-claro);
+}
