@@ -1,0 +1,116 @@
+.pagina {
+  min-height: 100dvh;
+  display: grid;
+  place-items: center;
+  padding: 32px 24px;
+}
+.tarjeta {
+  width: 100%;
+  max-width: 420px;
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+.titulo {
+  font-size: 32px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+.subtitulo {
+  color: var(--kasa-secundario);
+  font-size: 17px;
+  line-height: 1.45;
+  margin-top: 8px;
+}
+.campos {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+.campo {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.etiqueta {
+  font-weight: 600;
+  font-size: 15px;
+}
+.entrada {
+  height: 52px;
+  border-radius: 14px;
+  border: 1.5px solid var(--kasa-borde);
+  background: var(--kasa-superficie);
+  color: var(--kasa-tinta);
+  padding: 0 16px;
+  font: inherit;
+  font-size: 17px;
+}
+.entrada:focus {
+  outline: none;
+  border-color: var(--kasa-marca-texto);
+}
+.entrada[aria-invalid="true"] {
+  border-color: var(--kasa-error);
+}
+.ayuda {
+  color: var(--kasa-secundario);
+  font-size: 14px;
+}
+.errorCampo {
+  color: var(--kasa-error);
+  font-size: 14px;
+  font-weight: 500;
+}
+.aviso {
+  background: var(--kasa-error-fondo);
+  color: var(--kasa-error);
+  border-radius: 14px;
+  padding: 16px;
+  font-weight: 500;
+}
+.exito {
+  color: var(--kasa-marca-texto);
+  font-weight: 500;
+}
+.acciones {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  align-items: stretch;
+}
+.boton {
+  height: 56px;
+  border-radius: 14px;
+  font: inherit;
+  font-weight: 600;
+  font-size: 17px;
+  cursor: pointer;
+  border: 0;
+  background: var(--kasa-marca);
+  color: var(--kasa-sobre-marca);
+}
+.boton:hover:not(:disabled) {
+  background: var(--kasa-marca-presionada);
+}
+.boton:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+.secundario {
+  composes: boton;
+  background: var(--kasa-fondo);
+  color: var(--kasa-marca-texto);
+  border: 1.5px solid var(--kasa-borde);
+}
+.secundario:hover:not(:disabled) {
+  background: var(--kasa-azul-claro);
+}
+.enlace {
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 600;
+  text-decoration: none;
+}

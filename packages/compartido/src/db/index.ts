@@ -20,6 +20,8 @@ export function crearCliente(o: OpcionesCliente): ClienteKasa {
       persistSession: true,
       autoRefreshToken: true,
       detectSessionInUrl: o.detectarSesionEnUrl ?? false,
+      // PKCE: las ligas de correo traen un código de un solo uso.
+      flowType: "pkce",
     },
   });
 }

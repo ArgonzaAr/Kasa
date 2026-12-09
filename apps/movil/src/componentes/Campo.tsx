@@ -1,0 +1,48 @@
+import { useState } from "react";
+import { Text, TextInput, View, type TextInputProps } from "react-native";
+import { espacio, radio, tamano } from "@kasa/compartido/tokens";
+import { useTema, familia } from "../tema";
+
+interface Props extends Omit<TextInputProps, "style"> {
+  etiqueta: string;
+  ayuda?: string;
+  error?: string | null;
+}
+
+/** Campo de texto con etiqueta visible, ayuda y error (componentes base). */
+export function Campo({ etiqueta, ayuda, error, ...resto }: Props) {
+  const { colores } = useTema();
+  const [enfocado, setEnfocado] = useState(false);
+  const borde = error ? colores.error : enfocado ? colores.marcaTexto : colores.borde;
+  return (
+    <View style={{ gap: espacio.xs }}>
+      <Text style={{ fontFamily: familia.seminegrita, fontSize: 15, color: colores.tinta }}>{etiqueta}</Text>
+      <TextInput
+        accessibilityLabel={etiqueta}
+        accessibilityHint={error ?? ayuda}
+        placeholderTextColor={colores.secundario}
+        onFocus={() => setEnfocado(true)}
+        onBlur={() => setEnfocado(false)}
+        style={{
+          minHeight: tamano.toqueMinimo + 8,
+          borderRadius: radio.control,
+          borderWidth: 1.5,
+          borderColor: borde,
+          backgroundColor: colores.superficie,
+          paddingHorizontal: espacio.l,
+          fontFamily: familia.normal,
+          fontSize: 17,
+          color: colores.tinta,
+        }}
+        {...resto}
+      />
+      {error ? (
+        <Text accessibilityLiveRegion="polite" style={{ fontFamily: familia.medio, fontSize: 14, color: colores.error }}>
+          {error}
+        </Text>
+      ) : ayuda ? (
+        <Text style={{ fontFamily: familia.normal, fontSize: 14, color: colores.secundario }}>{ayuda}</Text>
+      ) : null}
+    </View>
+  );
+}

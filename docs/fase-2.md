@@ -25,3 +25,14 @@ Decisiones tomadas al pasar el diagrama entidad-relación a migraciones. Ninguna
 - **Modo oscuro**: la especificación dejó por definir dos tonos; quedaron `marcaPresionada` #0F559C y `azulClaro` #16304D. Una prueba verifica contraste AA de todos los pares de texto en ambos modos.
 - **Cumpleaños de perfil**: se calcularán desde `usuario.fecha_nacimiento` en el hito 3 de la Fase 3, sin crear eventos duplicados.
 - **Pendiente para la Fase 4**: función `guardar_gasto` (gasto y divisiones en una transacción), vistas de saldos y registro de compra como gasto.
+
+## Notas de implementación del hito 2 (acceso)
+
+- **Pantallas** en móvil (`apps/movil/src/app/(acceso)`) y web (`apps/web/src/app/(acceso)`): crear cuenta (P02), revisa tu correo, confirmado, entrar (P03), recuperar y nueva contraseña. Validaciones y mensajes de error en español viven en `packages/compartido/src/dominio/acceso.ts`.
+- **Entrar con usuario**: si lo escrito no tiene arroba se arma el correo interno del Menor (ADR-003), así el Menor ya puede entrar cuando el hito 3 cree su cuenta.
+- **Ligas de correo con PKCE**: la liga trae un código de un solo uso que la pantalla `confirmado` o `nueva-contrasena` canjea por la sesión. En el teléfono regresa con `kasa://`; en web, a la misma dirección del portal.
+- **Correos en español**: plantillas en `supabase/templates`. La liga de recuperación vence en 1 hora (`otp_expiry`).
+- **Llaves**: la URL y la llave publicable de kasa-dev están en `apps/*/.env.development` y `.env.production`; son públicas por diseño. Para trabajar contra la base local se crea `apps/web/.env.local` (no se sube).
+- **Despliegue de la base**: `.github/workflows/desplegar-base.yml` aplica migraciones y configuración de Auth en kasa-dev al fusionar en `main`. Necesita los secretos `SUPABASE_ACCESS_TOKEN` y `SUPABASE_DB_PASSWORD`.
+- **Probado** contra Supabase local: crear cuenta, no poder entrar sin confirmar, confirmar con la liga, entrar, contraseña equivocada, cerrar sesión y recuperar contraseña.
+- **Pendiente**: proteger páginas en el servidor del portal (por ahora se revisa la sesión en el navegador) y entrar con Google o Apple (RF-03, Debería).
