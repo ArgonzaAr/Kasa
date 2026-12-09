@@ -36,9 +36,9 @@ jobs:
       - name: Vincular el proyecto
         run: supabase link --project-ref "$PROYECTO" --password "$SUPABASE_DB_PASSWORD"
       - name: Migraciones pendientes
-        run: supabase migration list --linked
+        run: supabase migration list --remote --password "$SUPABASE_DB_PASSWORD"
       - name: Aplicar migraciones
-        run: supabase db push --linked --password "$SUPABASE_DB_PASSWORD"
+        run: supabase db push --remote --yes --password "$SUPABASE_DB_PASSWORD"
       - name: Aplicar configuración de Auth y correos
         run: |
           supabase config diff || true
