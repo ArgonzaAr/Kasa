@@ -1,6 +1,7 @@
+import Link from "next/link";
 import styles from "./page.module.css";
 
-/** Portada del portal. Crear cuenta e iniciar sesión se conectan en el hito 2. */
+/** Portada del portal. */
 export default function Portada() {
   return (
     <main className={styles.portada}>
@@ -13,8 +14,8 @@ export default function Portada() {
           <span className={styles.palabra} aria-hidden="true">Kasa</span>
         </div>
         <p className={styles.lema}>La casa en orden, entre todos.</p>
-        <button type="button" className={styles.principal}>Crear cuenta</button>
-        <button type="button" className={styles.secundario}>Ya tengo cuenta</button>
+        <Link href="/crear-cuenta" className={styles.principal}>Crear cuenta</Link>
+        <Link href="/entrar" className={styles.secundario}>Ya tengo cuenta</Link>
       </div>
     </main>
   );

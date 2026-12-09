@@ -1,0 +1,67 @@
+import type { ReactNode } from "react";
+import { KeyboardAvoidingView, Platform, Pressable, ScrollView, Text, View } from "react-native";
+import { SafeAreaView } from "react-native-safe-area-context";
+import { router } from "expo-router";
+import { espacio, tamano } from "@kasa/compartido/tokens";
+import { useTema, familia } from "../tema";
+
+interface Props {
+  titulo: string;
+  subtitulo?: string;
+  atras?: boolean;
+  children: ReactNode;
+}
+
+/** Pantalla de formulario: título, contenido desplazable y teclado que no tapa campos. */
+export function Pantalla({ titulo, subtitulo, atras = true, children }: Props) {
+  const { colores } = useTema();
+  return (
+    <SafeAreaView style={{ flex: 1, backgroundColor: colores.fondo }}>
+      <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === "ios" ? "padding" : undefined}>
+        <ScrollView contentContainerStyle={{ padding: espacio.xl, gap: espacio.xl }} keyboardShouldPersistTaps="handled">
+          {atras && router.canGoBack() ? (
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel="Regresar"
+              onPress={() => router.back()}
+              hitSlop={8}
+              style={{ minHeight: tamano.toqueMinimo, justifyContent: "center", alignSelf: "flex-start" }}
+            >
+              <Text style={{ fontFamily: familia.seminegrita, fontSize: 16, color: colores.marcaTexto }}>‹ Regresar</Text>
+            </Pressable>
+          ) : null}
+          <View style={{ gap: espacio.s }}>
+            <Text accessibilityRole="header" style={{ fontFamily: familia.negrita, fontSize: 30, color: colores.tinta, letterSpacing: -0.6 }}>
+              {titulo}
+            </Text>
+            {subtitulo ? (
+              <Text style={{ fontFamily: familia.normal, fontSize: 17, lineHeight: 24, color: colores.secundario }}>{subtitulo}</Text>
+            ) : null}
+          </View>
+          {children}
+        </ScrollView>
+      </KeyboardAvoidingView>
+    </SafeAreaView>
+  );
+}
+
+/** Aviso de error en el formulario: mensaje claro, sin perder lo escrito. */
+export function AvisoError({ mensaje }: { mensaje: string | null }) {
+  const { colores } = useTema();
+  if (!mensaje) return null;
+  return (
+    <View accessibilityLiveRegion="assertive" style={{ backgroundColor: colores.errorFondo, borderRadius: 14, padding: espacio.l }}>
+      <Text style={{ fontFamily: familia.medio, fontSize: 15, color: colores.error }}>{mensaje}</Text>
+    </View>
+  );
+}
+
+export function Enlace({ texto, alPresionar }: { texto: string; alPresionar: () => void }) {
+  const { colores } = useTema();
+  return (
+    <Pressable accessibilityRole="link" onPress={alPresionar} hitSlop={8}
+      style={{ minHeight: tamano.toqueMinimo, justifyContent: "center", alignItems: "center" }}>
+      <Text style={{ fontFamily: familia.seminegrita, fontSize: 16, color: colores.marcaTexto }}>{texto}</Text>
+    </Pressable>
+  );
+}

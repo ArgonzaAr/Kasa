@@ -8,6 +8,7 @@ import {
   FamiljenGrotesk_700Bold,
 } from "@expo-google-fonts/familjen-grotesk";
 import { ProveedorTema, useTema } from "../tema";
+import { ProveedorSesion } from "../datos/sesion";
 
 function Navegacion() {
   const { modo, colores } = useTema();
@@ -29,7 +30,9 @@ export default function RaizLayout() {
   if (!cargadas) return null;
   return (
     <ProveedorTema>
-      <Navegacion />
+      <ProveedorSesion>
+        <Navegacion />
+      </ProveedorSesion>
     </ProveedorTema>
   );
 }
