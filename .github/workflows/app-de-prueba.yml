@@ -1,0 +1,54 @@
+name: App de prueba (Android)
+
+# Compila la app de Kasa para instalarla en un teléfono Android de prueba.
+# Se corre a mano desde Actions. Usa EAS Build de Expo (plan gratuito) y apunta
+# a kasa-dev. Necesita el secreto EXPO_TOKEN (token de acceso de expo.dev).
+# Al terminar, Expo da un enlace y un código QR para instalar el APK.
+on:
+  workflow_dispatch:
+
+jobs:
+  compilar:
+    name: Compilar APK de prueba
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
+    defaults:
+      run:
+        working-directory: apps/movil
+    steps:
+      - uses: actions/checkout@v4
+      - name: Revisar que exista el secreto
+        run: |
+          if [ -z "$EXPO_TOKEN" ]; then
+            echo "::error::Falta el secreto EXPO_TOKEN en Settings > Secrets and variables > Actions."
+            exit 1
+          fi
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+        working-directory: .
+      - uses: expo/expo-github-action@v8
+        with:
+          eas-version: latest
+          token: ${{ secrets.EXPO_TOKEN }}
+      # Crea el proyecto en la cuenta de Expo la primera vez, o lo reutiliza.
+      - name: Vincular con Expo
+        run: eas init --non-interactive --force
+      - name: Mandar a compilar
+        run: |
+          eas build --platform android --profile prueba --non-interactive --no-wait --json > build.json
+          cat build.json
+          ID=$(node -e "const b=require('./build.json');console.log((Array.isArray(b)?b[0]:b).id)")
+          URL="https://expo.dev/accounts/$(eas whoami | head -1)/projects/kasa/builds/$ID"
+          {
+            echo "### La app se está compilando en Expo"
+            echo ""
+            echo "Tarda de 10 a 30 minutos. Cuando termine, abre este enlace en el teléfono Android y toca Install:"
+            echo ""
+            echo "Compilación: $URL"
+          } >> "$GITHUB_STEP_SUMMARY"

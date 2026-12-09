@@ -48,3 +48,9 @@ Decisiones tomadas al pasar el diagrama entidad-relación a migraciones. Ninguna
 - **Siempre un Administrador**: la base no deja que el último Administrador deje de serlo mientras haya más integrantes. La última persona sí puede salir; la familia queda vacía.
 - **Fotos**: se recortan al centro a 512 × 512 en JPEG antes de subirlas al bucket privado `avatares`, y se muestran con un enlace firmado de una hora.
 - **Pruebas**: `supabase/tests/database/03_bajas.test.sql` (pgTAP), `supabase/tests/funciones/menores.mjs` (14 revisiones de la función) y `apps/web/pruebas/familia.e2e.mjs` (22 pasos en el portal con Playwright: crear familia, invitar, códigos inválido y usado, unirse por enlace, cambiar rol, cuenta de Menor, perfil con foto, quitar y salir). Los dos últimos corren contra Supabase local con `pnpm dev` del portal y `apps/web/.env.local` apuntando a la base local.
+
+## Prueba en un teléfono (hito 4)
+
+- Expo Go de las tiendas todavía no corre SDK 58, así que la prueba se hace con una compilación propia (EAS Build, plan gratuito de Expo).
+- **Android**: el flujo `.github/workflows/app-de-prueba.yml` (se corre a mano en Actions) manda a compilar un APK con el perfil `prueba` de `apps/movil/eas.json`. Necesita el secreto `EXPO_TOKEN`. El APK apunta a kasa-dev.
+- **iPhone**: instalar una compilación propia requiere la membresía de Apple Developer (99 USD al año). Mientras tanto, el portal web se puede probar en Safari.
