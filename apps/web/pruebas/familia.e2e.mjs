@@ -1,0 +1,78 @@
+// Prueba de punta a punta del hito 3 en el portal, contra Supabase local.
+// Requiere: supabase start, la función menores sirviendo en :8000, el portal en :3000
+// con apps/web/.env.local apuntando a la base local, y /tmp/foto.png.
+// Uso: node apps/web/pruebas/familia.e2e.mjs
+const { chromium } = (await import('node:module')).createRequire(import.meta.url)('playwright');
+import { createRequire } from 'node:module';
+import { execSync } from 'node:child_process';
+const require = createRequire('/home/user/kasa/packages/compartido/');
+const { createClient } = require('@supabase/supabase-js');
+const URL='http://127.0.0.1:54321', KEY='sb_publishable_ACJWlzQHlZjBrEguHvfOxg_3BJgxAaH', WEB='http://localhost:3000';
+const sql=(q)=>execSync(`psql postgresql://postgres:postgres@127.0.0.1:54322/postgres -Atc "${q}"`).toString().trim();
+const ok=(c,m)=>{console.log((c?'✓ ':'✗ ')+m); if(!c) process.exitCode=1;};
+const t=Date.now();
+async function cuenta(nombre){ const email=`${nombre.toLowerCase()}${t}@prueba.mx`;
+  await createClient(URL,KEY,{auth:{persistSession:false}}).auth.signUp({email,password:'casa1234',options:{data:{nombre}}});
+  sql(`update auth.users set email_confirmed_at=now() where email='${email}'`); return email; }
+const b=await chromium.launch();
+async function entrar(email){ const ctx=await b.newContext(); const p=await ctx.newPage();
+  p.on('dialog', d=>d.accept());
+  await p.route('**/functions/v1/menores', async r=>{ const res=await r.fetch({url:'http://localhost:8000/'}); await r.fulfill({response:res}); });
+  await p.goto(WEB+'/entrar'); await p.getByLabel('Correo o usuario').fill(email); await p.getByLabel('Contraseña').fill('casa1234');
+  await p.getByRole('button',{name:'Entrar'}).click(); return p; }
+const ana=await entrar(await cuenta('Ana'));
+await ana.waitForURL('**/empezar'); ok(true,'Ana sin familia llega a Empezar');
+await ana.getByRole('link',{name:'Crear mi familia'}).click();
+await ana.getByLabel('Nombre de la familia').fill('Familia Prueba');
+await ana.getByRole('button',{name:'Crear familia'}).click();
+await ana.waitForURL('**/inicio'); await ana.getByRole('heading',{name:'Familia Prueba'}).waitFor(); ok(true,'Ana crea la familia y ve su inicio');
+ok(await ana.getByText(/^Eres Administrador/).isVisible(),'Ana es Administrador');
+await ana.getByRole('link',{name:/Invitar/}).click();
+await ana.getByRole('button',{name:'Crear invitación'}).click();
+const codigo=await ana.locator('[data-codigo]').getAttribute('data-codigo'); ok(/^[A-Z2-9]{6}$/.test(codigo),'Código creado: '+codigo);
+const luisCorreo=await cuenta('Luis'); const luis=await entrar(luisCorreo); await luis.waitForURL('**/empezar');
+await luis.goto(WEB+'/unirme'); await luis.getByLabel('Código').fill('ZZZZ22'); await luis.getByRole('button',{name:'Unirme'}).click();
+await luis.locator('p[role=alert]').waitFor(); ok(true,'Código inexistente explica el error: '+await luis.locator('p[role=alert]').innerText());
+await luis.goto(WEB+'/i/'+codigo); await luis.waitForURL('**/unirme?codigo='+codigo);
+ok(await luis.getByLabel('Código').inputValue()===codigo,'El enlace /i/ llena el código');
+await luis.getByRole('button',{name:'Unirme'}).click(); await luis.waitForURL('**/inicio');
+await luis.getByRole('heading',{name:'Familia Prueba'}).waitFor(); ok(await luis.getByText(/^Eres Miembro/).isVisible(),'Luis se une como Miembro');
+ok(!(await luis.getByRole('link',{name:/Invitar/}).isVisible()),'Luis no ve Invitar');
+const beto=await entrar(await cuenta('Beto')); await beto.waitForURL('**/empezar');
+await beto.goto(WEB+'/unirme?codigo='+codigo); await beto.getByRole('button',{name:'Unirme'}).click();
+await beto.locator('p[role=alert]').waitFor(); ok(true,'Código ya usado: '+await beto.locator('p[role=alert]').innerText());
+await ana.goto(WEB+'/familia'); await ana.getByRole('button',{name:/Luis/}).waitFor();
+ok(await ana.getByRole('button',{name:/Luis/}).isVisible(),'Ana ve a Luis en Mi familia');
+await ana.getByRole('button',{name:/Luis/}).click(); await ana.getByRole('button',{name:'Hacer Administrador'}).click();
+await ana.waitForTimeout(800); ok(sql(`select rol from membresia m join usuario u on u.id=m.usuario_id where u.nombre='Luis' and m.familia_id=(select familia_id from membresia mm join usuario uu on uu.id=mm.usuario_id where uu.nombre='Ana' order by mm.desde desc limit 1) limit 1`)==='administrador','Luis ahora es Administrador');
+await luis.reload(); await luis.getByText(/^Eres Administrador/).waitFor(); ok(true,'Luis ve su nuevo rol al recargar');
+await ana.getByRole('link',{name:'Agregar a un Menor'}).click();
+const usr='sofi'+(t%100000);
+await ana.getByLabel('Nombre').fill('Sofía'); await ana.getByLabel('Usuario').fill(usr); await ana.getByLabel('Contraseña').fill('sofi1234');
+await ana.getByRole('radio',{name:/Morado/}).click(); await ana.getByRole('button',{name:'Crear cuenta'}).click();
+await ana.waitForURL('**/familia'); await ana.getByText('Sofía').waitFor(); ok(true,'Ana crea la cuenta de Sofía (Menor)');
+const sofia=await (async()=>{const ctx=await b.newContext(); const p=await ctx.newPage(); await p.goto(WEB+'/entrar');
+  await p.getByLabel('Correo o usuario').fill(usr); await p.getByLabel('Contraseña').fill('sofi1234'); await p.getByRole('button',{name:'Entrar'}).click(); return p;})();
+await sofia.waitForURL('**/inicio'); await sofia.getByText(/^Eres Menor/).waitFor(); ok(true,'Sofía entra con usuario y es Menor');
+await ana.getByRole('button',{name:/Sofía/}).click(); await ana.getByRole('link',{name:'Cambiar contraseña'}).click();
+await ana.getByLabel('Contraseña nueva').fill('nueva1234'); await ana.getByRole('button',{name:'Guardar'}).click(); await ana.waitForURL('**/familia');
+ok(true,'Ana cambia la contraseña de Sofía');
+await ana.goto(WEB+'/perfil'); await ana.getByLabel('Nombre').waitFor(); await ana.waitForTimeout(500);
+await ana.getByLabel('Nombre').fill('Ana María'); await ana.getByRole('radio',{name:/Verde/}).click();
+await ana.getByLabel('Día').fill('31'); await ana.getByLabel('Mes').fill('2'); await ana.getByLabel('Año').fill('1985');
+await ana.getByRole('button',{name:'Guardar'}).click(); ok(await ana.getByText('Revisa la fecha de tu cumpleaños.').isVisible(),'31 de febrero se rechaza');
+await ana.getByLabel('Día').fill('14'); await ana.locator('input[type=file]').setInputFiles('/tmp/foto.png');
+await ana.waitForTimeout(500); await ana.getByRole('button',{name:'Guardar'}).click(); await ana.waitForURL('**/inicio');
+const p=sql(`select nombre||'|'||color||'|'||fecha_nacimiento||'|'||coalesce(foto_ruta,'') from usuario where nombre='Ana María' order by creado_en desc limit 1`);
+ok(p.startsWith('Ana María|verde|1985-02-14|') && p.endsWith('/avatar.jpg'),'Perfil guardado: '+p);
+await luis.goto(WEB+'/familia'); const img=luis.locator('img').first(); await img.waitFor(); ok(await img.evaluate(i=>i.complete&&i.naturalWidth===512),'Luis ve la foto de Ana (512 px)');
+await ana.goto(WEB+'/familia'); await ana.getByRole('button',{name:/Sofía/}).click(); await ana.getByRole('button',{name:'Eliminar su cuenta'}).click();
+await ana.waitForTimeout(1500); ok(!(await ana.getByRole('button',{name:/Sofía/}).isVisible()),'Ana elimina la cuenta de Sofía');
+await ana.getByRole('button',{name:/Luis/}).click(); await ana.getByRole('button',{name:'Hacer Miembro'}).click(); await ana.waitForTimeout(800);
+await ana.getByRole('button',{name:/Ana María/}).click(); await ana.getByRole('button',{name:'Hacer Miembro'}).click(); await ana.locator('p[role=alert]').waitFor();
+ok((await ana.locator('p[role=alert]').innerText()).includes('al menos un Administrador'),'La única Administradora no puede dejar de serlo: '+await ana.locator('p[role=alert]').innerText());
+await ana.getByRole('button',{name:/Luis/}).click(); await ana.getByRole('button',{name:'Quitar de la familia'}).click(); await ana.waitForTimeout(1500);
+await luis.goto(WEB+'/inicio'); await luis.waitForURL('**/empezar'); ok(true,'Luis quitado vuelve a Empezar');
+await ana.getByRole('button',{name:'Salir de esta familia'}).click(); await ana.waitForURL('**/empezar'); ok(true,'Ana, la última persona, sale y vuelve a Empezar');
+await ana.screenshot({path:'/tmp/e2e3/familia.png'});
+await b.close();

@@ -38,3 +38,13 @@ Decisiones tomadas al pasar el diagrama entidad-relación a migraciones. Ninguna
 - **Correos en español en kasa-dev**: requieren un SMTP propio (por ejemplo Resend, con plan gratuito). El correo de Supabase de fábrica además tiene un límite muy bajo de envíos por hora. Se resuelve antes de la prueba con la familia.
 - **Probado** contra Supabase local: crear cuenta, no poder entrar sin confirmar, confirmar con la liga, entrar, contraseña equivocada, cerrar sesión y recuperar contraseña.
 - **Pendiente**: proteger páginas en el servidor del portal (por ahora se revisa la sesión en el navegador) y entrar con Google o Apple (RF-03, Debería).
+
+## Notas de implementación del hito 3 (familia)
+
+- **Pantallas** en móvil y web: empezar (crear o unirme), crear familia (P04), unirme con código (P05), Mi familia (P06), invitar (P07), agregar a un Menor (P08), contraseña del Menor y editar mi perfil (P09). Las funciones de datos compartidas están en `packages/compartido/src/datos/familia.ts`.
+- **Enlace de invitación** `/i/CÓDIGO`: en web es una redirección a `/unirme?codigo=`; en el teléfono abre la misma pantalla con `kasa://i/CÓDIGO`.
+- **Cuentas de Menor** con la función `supabase/functions/menores` (ADR-003): solo un Administrador de la familia puede crear la cuenta (usuario y contraseña, correo interno `@menores.kasa.app`), cambiarle la contraseña o eliminarla. La función revisa la sesión por sí misma, por eso se despliega con `--no-verify-jwt`. Se despliega a kasa-dev junto con las migraciones al fusionar en `main`.
+- **Bajas (RN-15)**: al quitar a alguien o eliminar su cuenta, lo que agregó a la familia se queda con su nombre. La tabla `integrante_historico` guarda nombre y rol de quien salió, y al borrar una cuenta se borra lo personal y el perfil queda en blanco con `dado_de_baja_en`.
+- **Siempre un Administrador**: la base no deja que el último Administrador deje de serlo mientras haya más integrantes. La última persona sí puede salir; la familia queda vacía.
+- **Fotos**: se recortan al centro a 512 × 512 en JPEG antes de subirlas al bucket privado `avatares`, y se muestran con un enlace firmado de una hora.
+- **Pruebas**: `supabase/tests/database/03_bajas.test.sql` (pgTAP), `supabase/tests/funciones/menores.mjs` (14 revisiones de la función) y `apps/web/pruebas/familia.e2e.mjs` (22 pasos en el portal con Playwright: crear familia, invitar, códigos inválido y usado, unirse por enlace, cambiar rol, cuenta de Menor, perfil con foto, quitar y salir). Los dos últimos corren contra Supabase local con `pnpm dev` del portal y `apps/web/.env.local` apuntando a la base local.

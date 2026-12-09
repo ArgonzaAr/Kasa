@@ -1,7 +1,7 @@
 name: Desplegar base de datos (desarrollo)
 
-# Sube las migraciones nuevas al proyecto kasa-dev de Supabase cuando se fusiona
-# un cambio en main. También se corre a mano desde Actions.
+# Sube las migraciones nuevas y las funciones (supabase/functions) al proyecto
+# kasa-dev de Supabase cuando se fusiona un cambio en main. También se corre a mano desde Actions.
 #
 # La configuración de Auth no se sube desde aquí: supabase/config.jsonc describe
 # el ambiente local, y en el plan gratuito Supabase no deja cambiar las
@@ -43,3 +43,7 @@ jobs:
         run: supabase migration list --remote --password "$SUPABASE_DB_PASSWORD"
       - name: Aplicar migraciones
         run: supabase db push --remote --yes --password "$SUPABASE_DB_PASSWORD"
+      # La función revisa por sí misma la sesión de quien llama (getUser), por eso
+      # no depende de la verificación de JWT de la puerta de entrada.
+      - name: Desplegar funciones
+        run: supabase functions deploy menores --project-ref "$PROYECTO" --use-api --no-verify-jwt

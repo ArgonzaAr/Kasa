@@ -9,6 +9,7 @@ import {
 } from "@expo-google-fonts/familjen-grotesk";
 import { ProveedorTema, useTema } from "../tema";
 import { ProveedorSesion } from "../datos/sesion";
+import { ProveedorFamilia } from "../datos/familia";
 
 function Navegacion() {
   const { modo, colores } = useTema();
@@ -31,7 +32,9 @@ export default function RaizLayout() {
   return (
     <ProveedorTema>
       <ProveedorSesion>
-        <Navegacion />
+        <ProveedorFamilia>
+          <Navegacion />
+        </ProveedorFamilia>
       </ProveedorSesion>
     </ProveedorTema>
   );
