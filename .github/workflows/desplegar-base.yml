@@ -46,4 +46,4 @@ jobs:
       # La función revisa por sí misma la sesión de quien llama (getUser), por eso
       # no depende de la verificación de JWT de la puerta de entrada.
       - name: Desplegar funciones
-        run: supabase functions deploy menores --project-ref "$PROYECTO" --use-api --no-verify-jwt
+        run: supabase functions deploy menores --project-ref "$PROYECTO" --use-api --no-verify-jwt --yes
