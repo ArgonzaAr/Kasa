@@ -42,7 +42,7 @@ Decisiones tomadas al pasar el diagrama entidad-relación a migraciones. Ninguna
 ## Notas de implementación del hito 3 (familia)
 
 - **Pantallas** en móvil y web: empezar (crear o unirme), crear familia (P04), unirme con código (P05), Mi familia (P06), invitar (P07), agregar a un Menor (P08), contraseña del Menor y editar mi perfil (P09). Las funciones de datos compartidas están en `packages/compartido/src/datos/familia.ts`.
-- **Enlace de invitación** `/i/CÓDIGO`: en web es una redirección a `/unirme?codigo=`; en el teléfono abre la misma pantalla con `kasa://i/CÓDIGO`.
+- **Enlace de invitación** `/i/CÓDIGO`: en web es una redirección a `/unirme?codigo=`; en el teléfono abre la misma pantalla con `kasa://i/CÓDIGO`. El enlace que se comparte desde web y móvil apunta al portal (`URL_PORTAL` en `packages/compartido/src/dominio/invitacion.ts`), el único lugar que hay que cambiar cuando haya dominio propio.
 - **Cuentas de Menor** con la función `supabase/functions/menores` (ADR-003): solo un Administrador de la familia puede crear la cuenta (usuario y contraseña, correo interno `@menores.kasa.app`), cambiarle la contraseña o eliminarla. La función revisa la sesión por sí misma, por eso se despliega con `--no-verify-jwt`. Se despliega a kasa-dev junto con las migraciones al fusionar en `main`.
 - **Bajas (RN-15)**: al quitar a alguien o eliminar su cuenta, lo que agregó a la familia se queda con su nombre. La tabla `integrante_historico` guarda nombre y rol de quien salió, y al borrar una cuenta se borra lo personal y el perfil queda en blanco con `dado_de_baja_en`.
 - **Siempre un Administrador**: la base no deja que el último Administrador deje de serlo mientras haya más integrantes. La última persona sí puede salir; la familia queda vacía.
@@ -54,3 +54,4 @@ Decisiones tomadas al pasar el diagrama entidad-relación a migraciones. Ninguna
 - Expo Go de las tiendas todavía no corre SDK 58, así que la prueba se hace con una compilación propia (EAS Build, plan gratuito de Expo).
 - **Android**: el flujo `.github/workflows/app-de-prueba.yml` (se corre a mano en Actions) manda a compilar un APK con el perfil `prueba` de `apps/movil/eas.json`. Necesita el secreto `EXPO_TOKEN`. El APK apunta a kasa-dev.
 - **iPhone**: instalar una compilación propia requiere la membresía de Apple Developer (99 USD al año). Mientras tanto, el portal web se puede probar en Safari.
+- **Portal de prueba**: https://kasa-nine-delta.vercel.app/ (Vercel, se publica desde `main` con Root Directory `apps/web`). Los enlaces de invitación usan esta dirección.

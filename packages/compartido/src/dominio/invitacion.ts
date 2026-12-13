@@ -14,7 +14,14 @@ export function normalizarCodigo(texto: string): string | null {
   return c;
 }
 
-export const enlaceInvitacion = (codigo: string, dominio = "kasa.app") => `https://${dominio}/i/${codigo}`;
+/**
+ * Dirección del portal web, sin diagonal final. Es el único lugar que hay que
+ * cambiar cuando Kasa tenga dominio propio.
+ */
+export const URL_PORTAL = "https://kasa-nine-delta.vercel.app";
+
+/** Enlace para compartir una invitación: el portal lo redirige a /unirme?codigo= (ADR-004). */
+export const enlaceInvitacion = (codigo: string, portal = URL_PORTAL) => `${portal}/i/${codigo}`;
 
 /** Resultados posibles de la función aceptar_invitacion de la base. */
 export type ResultadoInvitacion =
