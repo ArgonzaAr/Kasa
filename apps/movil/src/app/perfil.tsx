@@ -40,12 +40,18 @@ export default function Perfil() {
   const [mes, setMes] = useState("");
   const [anio, setAnio] = useState("");
   const [ocupados, setOcupados] = useState<ColorIntegrante[]>([]);
+  const [perfilListo, setPerfilListo] = useState(false);
   const [errores, setErrores] = useState<Record<string, string | null>>({});
   const [error, setError] = useState<string | null>(null);
   const [cargando, setCargando] = useState(false);
+  const familiaId = familia?.id;
 
+  // El perfil se lee una sola vez por cuenta, y el formulario no se muestra hasta tenerlo:
+  // así una lectura tardía nunca pisa lo que la persona ya escribió.
   useEffect(() => {
+    let vigente = true;
     obtenerPerfil(supabase, yo).then((p) => {
+      if (!vigente) return;
       setNombre(p.nombre);
       setColor(p.color);
       setFotoRuta(p.foto_ruta);
@@ -53,10 +59,24 @@ export default function Perfil() {
         const [a, m, d] = p.fecha_nacimiento.split("-");
         setAnio(a ?? ""); setMes(String(Number(m))); setDia(String(Number(d)));
       }
-    }, (e) => setError(e.message));
-    if (familia) listarIntegrantes(supabase, familia.id).then((l) =>
-      setOcupados(l.filter((i) => i.id !== yo && i.color).map((i) => i.color!)));
-  }, [yo, familia]);
+      setPerfilListo(true);
+    }, (e) => vigente && setError(e.message));
+    return () => {
+      vigente = false;
+    };
+  }, [yo]);
+
+  // Colores que ya usa alguien más; solo cambia cómo se ven las opciones, no lo elegido.
+  useEffect(() => {
+    if (!familiaId) return;
+    let vigente = true;
+    listarIntegrantes(supabase, familiaId).then((l) => {
+      if (vigente) setOcupados(l.filter((i) => i.id !== yo && i.color).map((i) => i.color!));
+    }, () => {});
+    return () => {
+      vigente = false;
+    };
+  }, [yo, familiaId]);
 
   async function elegirFoto() {
     const r = await ImagePicker.launchImageLibraryAsync({ mediaTypes: ["images"], allowsEditing: true, aspect: [1, 1], quality: 1 });
@@ -86,6 +106,16 @@ export default function Perfil() {
     } finally {
       setCargando(false);
     }
+  }
+
+  if (!perfilListo) {
+    return (
+      <Pantalla titulo="Editar mi perfil">
+        {error ? <AvisoError mensaje={error} /> : (
+          <Text style={{ fontFamily: fuente.normal, fontSize: 16, color: colores.secundario }}>Cargando tu perfil…</Text>
+        )}
+      </Pantalla>
+    );
   }
 
   return (
