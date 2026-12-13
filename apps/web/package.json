@@ -7,7 +7,8 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
-    "typecheck": "next typegen && tsc --noEmit"
+    "typecheck": "next typegen && tsc --noEmit",
+    "e2e": "node pruebas/familia.e2e.mjs"
   },
   "dependencies": {
     "@fontsource/familjen-grotesk": "^5.3.1",
@@ -23,6 +24,7 @@
     "@types/react-dom": "^19",
     "eslint": "^10",
     "eslint-config-next": "16.5.1",
+    "playwright": "1.65.1",
     "typescript": "~6.0.3"
   }
 }
