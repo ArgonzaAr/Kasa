@@ -179,7 +179,7 @@ try {
   ok(await ana.getByText(/^Eres Administrador/).isVisible(), 'Quien crea la familia es Administrador');
 
   await ana.getByRole('link', { name: /Invitar/ }).click();
-  ok(await ana.getByText(/una sola persona y vence en 24 horas/).isVisible(), 'Invitar explica que el código vence en 24 horas y es para una persona');
+  ok(await ana.getByText(/una sola persona y vence en 24 horas/).waitFor().then(() => true, () => false), 'Invitar explica que el código vence en 24 horas y es para una persona');
   await ana.getByRole('button', { name: 'Crear invitación' }).click();
   const codigo = await ana.locator('[data-codigo]').getAttribute('data-codigo');
   ok(/^[A-HJ-NP-Z2-9]{6}$/.test(codigo ?? ''), 'Código creado: ' + codigo);
@@ -208,7 +208,8 @@ try {
   await beto.getByRole('button', { name: 'Unirme' }).click();
   const msjUsada = await textoAlerta(beto);
   ok(msjUsada.includes('ya la usó otra persona'), 'La invitación la usa una sola persona: ' + msjUsada);
-  ok(sql(`select estado||'|'||(aceptada_por is not null) from invitacion where codigo='${codigo}'`) === 'aceptada|t', 'La invitación queda aceptada por Luis');
+  const estadoInv = sql(`select i.estado||'|'||coalesce(u.nombre,'') from invitacion i left join usuario u on u.id=i.aceptada_por where i.codigo='${codigo}'`);
+  ok(estadoInv === 'aceptada|Luis', 'La invitación queda aceptada por Luis: ' + estadoInv);
 
   // Vencimiento: una invitación nueva se lleva a 24 horas y 1 minuto después de crearse.
   await ana.getByRole('button', { name: 'Crear otra invitación' }).click();
