@@ -1,5 +1,13 @@
 import { describe, expect, it } from "vitest";
-import { ALFABETO_CODIGO, correoParaEntrar, esCorreoInterno, normalizarCodigo, permisos } from "../src/dominio";
+import {
+  ALFABETO_CODIGO,
+  URL_PORTAL,
+  correoParaEntrar,
+  enlaceInvitacion,
+  esCorreoInterno,
+  normalizarCodigo,
+  permisos,
+} from "../src/dominio";
 
 describe("Invitaciones (RN-03)", () => {
   it("el alfabeto tiene 32 símbolos sin 0, O, 1 ni I", () => {
@@ -10,6 +18,11 @@ describe("Invitaciones (RN-03)", () => {
     expect(normalizarCodigo("k7m-4qx ")).toBe("K7M4QX");
     expect(normalizarCodigo("K7M4Q0")).toBeNull();
     expect(normalizarCodigo("K7M4")).toBeNull();
+  });
+  it("el enlace apunta al portal publicado", () => {
+    expect(URL_PORTAL).toBe("https://kasa-nine-delta.vercel.app");
+    expect(enlaceInvitacion("ABC123")).toBe("https://kasa-nine-delta.vercel.app/i/ABC123");
+    expect(enlaceInvitacion("ABC123", "https://ejemplo.com")).toBe("https://ejemplo.com/i/ABC123");
   });
 });
 
