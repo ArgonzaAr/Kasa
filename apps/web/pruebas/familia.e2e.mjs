@@ -128,8 +128,15 @@ const textoAlerta = async (p) => { await alerta(p).waitFor(); return alerta(p).i
 const familiaDe = (nombre) => `(select m.familia_id from membresia m join usuario u on u.id=m.usuario_id where u.nombre='${nombre}' order by m.desde desc limit 1)`;
 const rolDe = (nombre, familiaDeQuien) => sql(`select m.rol from membresia m join usuario u on u.id=m.usuario_id where u.nombre='${nombre}' and m.familia_id=${familiaDe(familiaDeQuien)} limit 1`);
 const colorDe = (nombre) => sql(`select coalesce(color::text,'') from usuario where nombre='${nombre}' order by creado_en desc limit 1`);
-/** Espera a que el formulario de perfil termine de cargar (el nombre llega de la base). */
-const perfilListo = (p) => esperar(async () => (await p.getByLabel('Nombre').inputValue()) !== '');
+/**
+ * Espera a que el formulario de perfil termine de cargar. No basta con ver el nombre: la
+ * pantalla vuelve a leer el perfil cuando llega la familia (ver la carrera de perfil abajo).
+ */
+const perfilListo = async (p) => {
+  await esperar(async () => (await p.getByLabel('Nombre').inputValue()) !== '');
+  await p.waitForLoadState('networkidle');
+};
+const esLecturaDePerfil = (u) => u.pathname.endsWith('/rest/v1/usuario') && (u.searchParams.get('select') ?? '').startsWith('id,nombre');
 const avatar = (p, nombre) => p.getByRole('img', { name: `Foto de ${nombre}`, exact: true });
 const fondo = (l) => l.evaluate((e) => getComputedStyle(e).backgroundColor);
 const VERDE = 'rgb(46, 125, 50)'; // coloresIntegrante.verde #2E7D32
@@ -303,6 +310,29 @@ try {
   await ana.getByRole('button', { name: 'Hacer Miembro' }).click();
   const msjAdmin = await textoAlerta(ana);
   ok(msjAdmin.includes('al menos un Administrador'), 'La única Administradora no puede dejar de serlo: ' + msjAdmin);
+
+  // Carrera en Editar mi perfil: el formulario se llena con una lectura del perfil cuando llega
+  // la sesión y con otra cuando llega la familia. Si la segunda tarda, pisa lo que la persona ya
+  // escribió o eligió. Se reproduce retrasando solo la segunda lectura; no se guarda nada.
+  {
+    let lecturas = 0;
+    const retrasar = async (r) => {
+      if (r.request().method() === 'GET' && ++lecturas === 2) await new Promise((res) => setTimeout(res, 2000));
+      await r.continue();
+    };
+    await ana.route(esLecturaDePerfil, retrasar);
+    await ana.goto(WEB + '/perfil');
+    await esperar(async () => (await ana.getByLabel('Nombre').inputValue().catch(() => '')) !== '');
+    await ana.getByLabel('Nombre').fill('Nombre recién escrito');
+    await ana.getByRole('radio', { name: /^Turquesa/ }).click();
+    await esperar(() => lecturas >= 2, 5000);
+    await ana.waitForTimeout(2500);
+    const quedo = { lecturas, nombre: await ana.getByLabel('Nombre').inputValue(), turquesa: await ana.getByRole('radio', { name: /^Turquesa/ }).getAttribute('aria-checked') };
+    await ana.unroute(esLecturaDePerfil, retrasar);
+    falloConocido(quedo.nombre === 'Nombre recién escrito' && quedo.turquesa === 'true',
+      `Editar mi perfil conserva lo que se escribe mientras carga (lecturas del perfil: ${quedo.lecturas}; quedó nombre "${quedo.nombre}", Turquesa elegido: ${quedo.turquesa})`,
+      'perfil: la segunda lectura pisa lo escrito');
+  }
 
   // Color propio: Ana elige Verde; Luis ve que Verde ya lo usa alguien y aun así lo elige.
   await ana.goto(WEB + '/perfil');
