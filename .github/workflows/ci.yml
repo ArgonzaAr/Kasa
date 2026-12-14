@@ -56,3 +56,82 @@ jobs:
           supabase gen types typescript --local > /tmp/tipos.ts
           diff -u packages/compartido/src/db/tipos.generados.ts /tmp/tipos.ts || {
             echo "::error::Los tipos no coinciden con las migraciones. Corre 'pnpm db:types' y súbelos."; exit 1; }
+
+  # Flujos 1, 2 y 7 de la especificación (cierre de la Fase 2). Todo corre dentro de la
+  # máquina de Actions: Supabase local (base, Auth, buzón Mailpit, Storage y la función
+  # menores) y el portal construido contra esa base. No usa secretos ni toca kasa-dev.
+  flujos:
+    name: Flujos de punta a punta (portal y Supabase local)
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      SALIDA: ${{ github.workspace }}/e2e-salida
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - uses: supabase/setup-cli@v1
+        with:
+          version: 3.5.0
+      - run: pnpm install --frozen-lockfile --filter @kasa/web...
+      - name: Levantar Supabase local
+        run: supabase start -x studio,postgres-meta,imgproxy,logflare,vector,supavisor
+      - name: Llaves locales para el portal y las pruebas
+        run: |
+          supabase status -o env > /tmp/supabase.env
+          set -a; . /tmp/supabase.env; set +a
+          case "$API_URL" in http://127.0.0.1:*|http://localhost:*) ;; *) echo "::error::API_URL no es local"; exit 1;; esac
+          llave="${PUBLISHABLE_KEY:-$ANON_KEY}"
+          printf 'NEXT_PUBLIC_SUPABASE_URL=%s\nNEXT_PUBLIC_SUPABASE_KEY=%s\n' "$API_URL" "$llave" > apps/web/.env.local
+          {
+            echo "SUPABASE_URL=$API_URL"
+            echo "SUPABASE_KEY=$llave"
+            echo "SERVICE_ROLE_KEY=$SERVICE_ROLE_KEY"
+            echo "DB_URL=$DB_URL"
+            echo "MAILPIT_URL=${MAILPIT_URL:-${INBUCKET_URL:-http://127.0.0.1:54324}}"
+            echo "WEB_URL=http://localhost:3000"
+          } >> "$GITHUB_ENV"
+      - name: Servir la función menores
+        run: |
+          responde() { curl -s -o /dev/null -w '%{http_code}' -X OPTIONS "$SUPABASE_URL/functions/v1/menores" | grep -q '^200$'; }
+          for i in $(seq 1 15); do responde && exit 0; sleep 2; done
+          echo "supabase start no la sirve; se levanta con functions serve"
+          nohup supabase functions serve > "$RUNNER_TEMP/funciones.log" 2>&1 &
+          for i in $(seq 1 60); do responde && exit 0; sleep 2; done
+          cat "$RUNNER_TEMP/funciones.log"; exit 1
+      - name: Construir el portal contra la base local
+        run: |
+          pnpm --filter @kasa/web build
+          # Candado: el bundle debe llevar la URL local y nunca la de kasa-dev.
+          if grep -rlq "zuxebkqpwohnqhqomkyt" apps/web/.next; then
+            echo "::error::El portal quedó apuntando a kasa-dev"; exit 1; fi
+          grep -rlq "$SUPABASE_URL" apps/web/.next/static || { echo "::error::El portal no quedó apuntando a la base local"; exit 1; }
+      - name: Levantar el portal
+        id: portal
+        run: |
+          nohup pnpm --filter @kasa/web start > "$RUNNER_TEMP/portal.log" 2>&1 &
+          for i in $(seq 1 60); do curl -sf -o /dev/null http://localhost:3000/entrar && exit 0; sleep 1; done
+          cat "$RUNNER_TEMP/portal.log"; exit 1
+      - name: Navegador para Playwright
+        run: pnpm --filter @kasa/web exec playwright install --with-deps chromium
+      - name: Flujos 1, 2 y 7 en el portal
+        run: node apps/web/pruebas/familia.e2e.mjs
+      - name: Función menores (permisos)
+        if: ${{ !cancelled() && steps.portal.outcome == 'success' }}
+        run: node supabase/tests/funciones/menores.mjs
+      - name: Bitácoras si algo falló
+        if: failure()
+        run: |
+          tail -n 100 "$RUNNER_TEMP/portal.log" || true
+          docker logs --tail 100 supabase_edge_runtime_kasa || true
+          docker logs --tail 100 supabase_auth_kasa || true
+      - name: Capturas
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: capturas-flujos
+          path: e2e-salida
+          if-no-files-found: ignore

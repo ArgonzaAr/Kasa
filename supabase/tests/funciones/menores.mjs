@@ -1,10 +1,15 @@
-// Prueba de la función menores contra Supabase local (supabase start + deno o edge runtime).
+// Prueba de la función menores contra Supabase local (supabase start con la función servida).
+// Requiere psql en el PATH. Variables opcionales: SUPABASE_URL, SUPABASE_KEY, DB_URL.
+// Corre en el trabajo "Flujos de punta a punta" de .github/workflows/ci.yml.
 // Uso: node supabase/tests/funciones/menores.mjs
-import { createClient } from '@supabase/supabase-js';
-import { execSync } from 'node:child_process';
-const URL='http://127.0.0.1:54321', KEY='sb_publishable_ACJWlzQHlZjBrEguHvfOxg_3BJgxAaH';
-const sql=(q)=>execSync(`psql postgresql://postgres:postgres@127.0.0.1:54322/postgres -Atc "${q}"`).toString().trim();
-const nuevo=()=>createClient(URL,KEY,{auth:{persistSession:false}});
+import { createRequire } from 'node:module';
+import { execFileSync } from 'node:child_process';
+const { createClient } = createRequire(new URL('../../../packages/compartido/package.json', import.meta.url))('@supabase/supabase-js');
+const URL_BASE=process.env.SUPABASE_URL ?? 'http://127.0.0.1:54321', KEY=process.env.SUPABASE_KEY ?? 'sb_publishable_ACJWlzQHlZjBrEguHvfOxg_3BJgxAaH';
+const DB=process.env.DB_URL ?? 'postgresql://postgres:postgres@127.0.0.1:54322/postgres';
+if (!/^http:\/\/(127\.0\.0\.1|localhost)[:/]/.test(URL_BASE)) { console.error('Solo corre contra Supabase local'); process.exit(2); }
+const sql=(q)=>execFileSync('psql',[DB,'-Atc',q]).toString().trim();
+const nuevo=()=>createClient(URL_BASE,KEY,{auth:{persistSession:false}});
 const ok=(c,m)=>{console.log((c?'✓ ':'✗ ')+m); if(!c) process.exitCode=1;};
 const t=Date.now();
 async function adulto(nombre){ const c=nuevo(); const email=`${nombre}${t}@prueba.mx`;
