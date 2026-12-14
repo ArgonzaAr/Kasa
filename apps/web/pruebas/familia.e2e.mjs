@@ -131,7 +131,7 @@ const rolDe = (nombre, familiaDeQuien) => sql(`select m.rol from membresia m joi
 const colorDe = (nombre) => sql(`select coalesce(color::text,'') from usuario where nombre='${nombre}' order by creado_en desc limit 1`);
 /** Espera a que el formulario de perfil termine de cargar (nombre y colores ocupados). */
 const perfilListo = async (p) => {
-  await esperar(async () => (await p.getByLabel('Nombre').inputValue()) !== '');
+  await esperar(async () => (await p.getByLabel('Nombre', { exact: true }).inputValue()) !== '');
   await p.waitForLoadState('networkidle');
 };
 const esLecturaDePerfil = (u) => u.pathname.endsWith('/rest/v1/usuario') && (u.searchParams.get('select') ?? '').startsWith('id,nombre');
@@ -239,7 +239,7 @@ try {
   await ana.goto(WEB + '/familia');
   await ana.getByRole('link', { name: 'Agregar a un Menor' }).click();
   const usr = 'sofi' + (t % 100000);
-  await ana.getByLabel('Nombre').fill('Sofía');
+  await ana.getByLabel('Nombre', { exact: true }).fill('Sofía');
   await ana.getByLabel('Usuario').fill('So');
   await ana.getByLabel('Contraseña').fill('sofi1234');
   await ana.getByRole('button', { name: 'Crear cuenta' }).click();
@@ -270,7 +270,7 @@ try {
   await sofia.getByRole('button', { name: 'Crear invitación' }).click();
   ok((await textoAlerta(sofia)).length > 0 && await sofia.locator('[data-codigo]').count() === 0, 'Aunque abra la dirección, el Menor no puede crear invitaciones');
   await sofia.goto(WEB + '/familia/agregar-menor');
-  await sofia.getByLabel('Nombre').fill('Hack');
+  await sofia.getByLabel('Nombre', { exact: true }).fill('Hack');
   await sofia.getByLabel('Usuario').fill('hack' + (t % 1000));
   await sofia.getByLabel('Contraseña').fill('hack1234');
   await sofia.getByRole('button', { name: 'Crear cuenta' }).click();
@@ -320,11 +320,11 @@ try {
     };
     await ana.route(esLecturaDePerfil, retrasar);
     await ana.goto(WEB + '/perfil');
-    await esperar(async () => (await ana.getByLabel('Nombre').inputValue().catch(() => '')) !== '');
-    await ana.getByLabel('Nombre').fill('Nombre recién escrito');
+    await esperar(async () => (await ana.getByLabel('Nombre', { exact: true }).inputValue().catch(() => '')) !== '');
+    await ana.getByLabel('Nombre', { exact: true }).fill('Nombre recién escrito');
     await ana.getByRole('radio', { name: /^Turquesa/ }).click();
     await ana.waitForTimeout(2500);
-    const quedo = { lecturas, nombre: await ana.getByLabel('Nombre').inputValue(), turquesa: await ana.getByRole('radio', { name: /^Turquesa/ }).getAttribute('aria-checked') };
+    const quedo = { lecturas, nombre: await ana.getByLabel('Nombre', { exact: true }).inputValue(), turquesa: await ana.getByRole('radio', { name: /^Turquesa/ }).getAttribute('aria-checked') };
     await ana.unroute(esLecturaDePerfil, retrasar);
     ok(quedo.lecturas === 1, `Editar mi perfil lee el perfil una sola vez al abrir (${quedo.lecturas})`);
     ok(quedo.nombre === 'Nombre recién escrito' && quedo.turquesa === 'true',
@@ -372,7 +372,7 @@ try {
 
   await ana.goto(WEB + '/perfil');
   await perfilListo(ana);
-  await ana.getByLabel('Nombre').fill('Ana María');
+  await ana.getByLabel('Nombre', { exact: true }).fill('Ana María');
   await ana.getByLabel('Día').fill('31'); await ana.getByLabel('Mes').fill('2'); await ana.getByLabel('Año').fill('1985');
   await ana.getByRole('button', { name: 'Guardar' }).click();
   ok(await ana.getByText('Revisa la fecha de tu cumpleaños.').isVisible(), 'El 31 de febrero se rechaza');
