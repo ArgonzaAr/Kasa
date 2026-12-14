@@ -51,6 +51,7 @@ const ok = (c, m) => { console.log((c ? '✓ ' : '✗ ') + m); resumen.push({ es
  * trabajo, pero se ve en la salida, como advertencia en el PR y en el resumen del trabajo.
  * Si un día pasa, avisa para quitar la marca.
  */
+// eslint-disable-next-line @typescript-eslint/no-unused-vars -- se usa solo mientras haya un fallo conocido
 const falloConocido = (c, m, defecto) => {
   if (c) {
     console.log(`✓ ${m} (el fallo conocido "${defecto}" ya no ocurre: quita la marca)`);
@@ -128,12 +129,9 @@ const textoAlerta = async (p) => { await alerta(p).waitFor(); return alerta(p).i
 const familiaDe = (nombre) => `(select m.familia_id from membresia m join usuario u on u.id=m.usuario_id where u.nombre='${nombre}' order by m.desde desc limit 1)`;
 const rolDe = (nombre, familiaDeQuien) => sql(`select m.rol from membresia m join usuario u on u.id=m.usuario_id where u.nombre='${nombre}' and m.familia_id=${familiaDe(familiaDeQuien)} limit 1`);
 const colorDe = (nombre) => sql(`select coalesce(color::text,'') from usuario where nombre='${nombre}' order by creado_en desc limit 1`);
-/**
- * Espera a que el formulario de perfil termine de cargar. No basta con ver el nombre: la
- * pantalla vuelve a leer el perfil cuando llega la familia (ver la carrera de perfil abajo).
- */
+/** Espera a que el formulario de perfil termine de cargar (nombre y colores ocupados). */
 const perfilListo = async (p) => {
-  await esperar(async () => (await p.getByLabel('Nombre').inputValue()) !== '');
+  await esperar(async () => (await p.getByLabel('Nombre', { exact: true }).inputValue()) !== '');
   await p.waitForLoadState('networkidle');
 };
 const esLecturaDePerfil = (u) => u.pathname.endsWith('/rest/v1/usuario') && (u.searchParams.get('select') ?? '').startsWith('id,nombre');
@@ -241,7 +239,7 @@ try {
   await ana.goto(WEB + '/familia');
   await ana.getByRole('link', { name: 'Agregar a un Menor' }).click();
   const usr = 'sofi' + (t % 100000);
-  await ana.getByLabel('Nombre').fill('Sofía');
+  await ana.getByLabel('Nombre', { exact: true }).fill('Sofía');
   await ana.getByLabel('Usuario').fill('So');
   await ana.getByLabel('Contraseña').fill('sofi1234');
   await ana.getByRole('button', { name: 'Crear cuenta' }).click();
@@ -272,7 +270,7 @@ try {
   await sofia.getByRole('button', { name: 'Crear invitación' }).click();
   ok((await textoAlerta(sofia)).length > 0 && await sofia.locator('[data-codigo]').count() === 0, 'Aunque abra la dirección, el Menor no puede crear invitaciones');
   await sofia.goto(WEB + '/familia/agregar-menor');
-  await sofia.getByLabel('Nombre').fill('Hack');
+  await sofia.getByLabel('Nombre', { exact: true }).fill('Hack');
   await sofia.getByLabel('Usuario').fill('hack' + (t % 1000));
   await sofia.getByLabel('Contraseña').fill('hack1234');
   await sofia.getByRole('button', { name: 'Crear cuenta' }).click();
@@ -311,9 +309,9 @@ try {
   const msjAdmin = await textoAlerta(ana);
   ok(msjAdmin.includes('al menos un Administrador'), 'La única Administradora no puede dejar de serlo: ' + msjAdmin);
 
-  // Carrera en Editar mi perfil: el formulario se llena con una lectura del perfil cuando llega
-  // la sesión y con otra cuando llega la familia. Si la segunda tarda, pisa lo que la persona ya
-  // escribió o eligió. Se reproduce retrasando solo la segunda lectura; no se guarda nada.
+  // Regresión de la carrera en Editar mi perfil: antes el formulario se llenaba con una lectura
+  // del perfil al llegar la sesión y con otra al llegar la familia, y si la segunda tardaba pisaba
+  // lo que la persona ya había escrito o elegido. Se retrasa cualquier segunda lectura; no se guarda nada.
   {
     let lecturas = 0;
     const retrasar = async (r) => {
@@ -322,16 +320,15 @@ try {
     };
     await ana.route(esLecturaDePerfil, retrasar);
     await ana.goto(WEB + '/perfil');
-    await esperar(async () => (await ana.getByLabel('Nombre').inputValue().catch(() => '')) !== '');
-    await ana.getByLabel('Nombre').fill('Nombre recién escrito');
+    await esperar(async () => (await ana.getByLabel('Nombre', { exact: true }).inputValue().catch(() => '')) !== '');
+    await ana.getByLabel('Nombre', { exact: true }).fill('Nombre recién escrito');
     await ana.getByRole('radio', { name: /^Turquesa/ }).click();
-    await esperar(() => lecturas >= 2, 5000);
     await ana.waitForTimeout(2500);
-    const quedo = { lecturas, nombre: await ana.getByLabel('Nombre').inputValue(), turquesa: await ana.getByRole('radio', { name: /^Turquesa/ }).getAttribute('aria-checked') };
+    const quedo = { lecturas, nombre: await ana.getByLabel('Nombre', { exact: true }).inputValue(), turquesa: await ana.getByRole('radio', { name: /^Turquesa/ }).getAttribute('aria-checked') };
     await ana.unroute(esLecturaDePerfil, retrasar);
-    falloConocido(quedo.nombre === 'Nombre recién escrito' && quedo.turquesa === 'true',
-      `Editar mi perfil conserva lo que se escribe mientras carga (lecturas del perfil: ${quedo.lecturas}; quedó nombre "${quedo.nombre}", Turquesa elegido: ${quedo.turquesa})`,
-      'perfil: la segunda lectura pisa lo escrito');
+    ok(quedo.lecturas === 1, `Editar mi perfil lee el perfil una sola vez al abrir (${quedo.lecturas})`);
+    ok(quedo.nombre === 'Nombre recién escrito' && quedo.turquesa === 'true',
+      `Editar mi perfil conserva lo que se escribe mientras carga (nombre "${quedo.nombre}", Turquesa elegido: ${quedo.turquesa})`);
   }
 
   // Color propio: Ana elige Verde; Luis ve que Verde ya lo usa alguien y aun así lo elige.
@@ -375,7 +372,7 @@ try {
 
   await ana.goto(WEB + '/perfil');
   await perfilListo(ana);
-  await ana.getByLabel('Nombre').fill('Ana María');
+  await ana.getByLabel('Nombre', { exact: true }).fill('Ana María');
   await ana.getByLabel('Día').fill('31'); await ana.getByLabel('Mes').fill('2'); await ana.getByLabel('Año').fill('1985');
   await ana.getByRole('button', { name: 'Guardar' }).click();
   ok(await ana.getByText('Revisa la fecha de tu cumpleaños.').isVisible(), 'El 31 de febrero se rechaza');
