@@ -44,6 +44,8 @@ export default function Perfil() {
   const [error, setError] = useState<string | null>(null);
   const [cargando, setCargando] = useState(false);
 
+  // El perfil se lee una sola vez por persona: si dependiera de la familia, al llegar o
+  // refrescarse pisaría lo que ya se escribió en el formulario.
   useEffect(() => {
     obtenerPerfil(supabase, yo).then((p) => {
       setNombre(p.nombre);
@@ -54,6 +56,10 @@ export default function Perfil() {
         setAnio(a ?? ""); setMes(String(Number(m))); setDia(String(Number(d)));
       }
     }, (e) => setError(e.message));
+  }, [yo]);
+
+  // Los colores ocupados sí siguen a la familia.
+  useEffect(() => {
     if (familia) listarIntegrantes(supabase, familia.id).then((l) =>
       setOcupados(l.filter((i) => i.id !== yo && i.color).map((i) => i.color!)));
   }, [yo, familia]);

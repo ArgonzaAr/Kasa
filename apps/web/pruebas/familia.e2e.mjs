@@ -49,8 +49,9 @@ const ok = (c, m) => { console.log((c ? '✓ ' : '✗ ') + m); resumen.push({ es
 /**
  * Defecto de la aplicación ya reportado y pendiente de decisión del dueño. No tumba el
  * trabajo, pero se ve en la salida, como advertencia en el PR y en el resumen del trabajo.
- * Si un día pasa, avisa para quitar la marca.
+ * Si un día pasa, avisa para quitar la marca. Hoy ningún caso la usa.
  */
+// eslint-disable-next-line @typescript-eslint/no-unused-vars
 const falloConocido = (c, m, defecto) => {
   if (c) {
     console.log(`✓ ${m} (el fallo conocido "${defecto}" ya no ocurre: quita la marca)`);
@@ -311,9 +312,10 @@ try {
   const msjAdmin = await textoAlerta(ana);
   ok(msjAdmin.includes('al menos un Administrador'), 'La única Administradora no puede dejar de serlo: ' + msjAdmin);
 
-  // Carrera en Editar mi perfil: el formulario se llena con una lectura del perfil cuando llega
-  // la sesión y con otra cuando llega la familia. Si la segunda tarda, pisa lo que la persona ya
-  // escribió o eligió. Se reproduce retrasando solo la segunda lectura; no se guarda nada.
+  // Editar mi perfil no pisa lo que la persona ya escribió o eligió aunque la familia llegue
+  // tarde. Antes el formulario se llenaba con una lectura del perfil al llegar la sesión y con
+  // otra al llegar la familia; si hubiera una segunda lectura, se retrasa para que llegue después
+  // de lo escrito y lo pisaría. No se guarda nada.
   {
     let lecturas = 0;
     const retrasar = async (r) => {
@@ -329,9 +331,8 @@ try {
     await ana.waitForTimeout(2500);
     const quedo = { lecturas, nombre: await ana.getByLabel('Nombre').inputValue(), turquesa: await ana.getByRole('radio', { name: /^Turquesa/ }).getAttribute('aria-checked') };
     await ana.unroute(esLecturaDePerfil, retrasar);
-    falloConocido(quedo.nombre === 'Nombre recién escrito' && quedo.turquesa === 'true',
-      `Editar mi perfil conserva lo que se escribe mientras carga (lecturas del perfil: ${quedo.lecturas}; quedó nombre "${quedo.nombre}", Turquesa elegido: ${quedo.turquesa})`,
-      'perfil: la segunda lectura pisa lo escrito');
+    ok(quedo.nombre === 'Nombre recién escrito' && quedo.turquesa === 'true',
+      `Editar mi perfil conserva lo que se escribe mientras carga (lecturas del perfil: ${quedo.lecturas}; quedó nombre "${quedo.nombre}", Turquesa elegido: ${quedo.turquesa})`);
   }
 
   // Color propio: Ana elige Verde; Luis ve que Verde ya lo usa alguien y aun así lo elige.
