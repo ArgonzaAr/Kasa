@@ -13,6 +13,10 @@ const cabeceras = {
 
 const responder = (cuerpo: unknown, estado = 200) => new Response(JSON.stringify(cuerpo), { status: estado, headers: cabeceras });
 const fallar = (mensaje: string, estado = 400) => responder({ error: mensaje }, estado);
+// Bitácora del servidor: el paso que falló y el mensaje de Supabase. Nunca
+// contraseñas, tokens ni llaves; solo el mensaje y el código del error.
+const registrar = (paso: string, error: { message?: string; code?: string } | null | undefined) =>
+  console.error(`[menores] ${paso}: ${error?.message ?? "sin detalle"}${error?.code ? ` (${error.code})` : ""}`);
 
 function validarUsuario(u: unknown): string | null {
   const v = String(u ?? "").trim().toLowerCase();
@@ -53,8 +57,9 @@ Deno.serve(async (req) => {
   // ¿El Menor indicado es de esta familia?
   async function menorDeLaFamilia(id: unknown): Promise<string | null> {
     if (typeof id !== "string") return null;
-    const { data } = await admin.from("membresia").select("usuario_id").eq("usuario_id", id)
+    const { data, error } = await admin.from("membresia").select("usuario_id").eq("usuario_id", id)
       .eq("familia_id", familiaId).eq("rol", "menor").maybeSingle();
+    if (error) registrar("buscar al Menor en la familia", error);
     return data?.usuario_id ?? null;
   }
 
@@ -73,6 +78,7 @@ Deno.serve(async (req) => {
         user_metadata: { nombre, menor: true },
       });
       if (error || !creado.user) {
+        registrar("alta de usuario en Auth", error);
         const existe = /already|registered|exists/i.test(error?.message ?? "");
         return fallar(existe ? "Ese usuario ya existe. Prueba con otro." : "No se pudo crear la cuenta.", existe ? 409 : 500);
       }
@@ -81,7 +87,8 @@ Deno.serve(async (req) => {
       // Color: el elegido, o el primero que nadie use en la familia (RN-18).
       let color = COLORES.includes(cuerpo.color as never) ? (cuerpo.color as string) : null;
       if (!color) {
-        const { data: usados } = await admin.from("membresia").select("usuario:usuario_id (color)").eq("familia_id", familiaId);
+        const { data: usados, error: errorColores } = await admin.from("membresia").select("usuario:usuario_id (color)").eq("familia_id", familiaId);
+        if (errorColores) registrar("leer colores usados", errorColores);
         const ocupados = new Set((usados ?? []).map((m: { usuario: { color: string | null } | null }) => m.usuario?.color));
         color = COLORES.find((c) => !ocupados.has(c)) ?? "azul";
       }
@@ -89,7 +96,10 @@ Deno.serve(async (req) => {
       const { error: errorMembresia } = await admin.from("membresia").insert({ usuario_id: id, familia_id: familiaId, rol: "menor" });
       const { error: errorPerfil } = await admin.from("usuario").update({ nombre, color }).eq("id", id);
       if (errorMembresia || errorPerfil) {
-        await admin.auth.admin.deleteUser(id);
+        if (errorMembresia) registrar("membresía del Menor", errorMembresia);
+        if (errorPerfil) registrar("perfil del Menor", errorPerfil);
+        const { error: errorDeshacer } = await admin.auth.admin.deleteUser(id);
+        if (errorDeshacer) registrar("deshacer el alta (baja en Auth)", errorDeshacer);
         return fallar("No se pudo agregar al Menor a la familia.", 500);
       }
       return responder({ menorId: id });
@@ -100,7 +110,10 @@ Deno.serve(async (req) => {
       if (!id) return fallar("Esa persona no es un Menor de tu familia.", 404);
       if (!contrasenaValida(cuerpo.contrasena)) return fallar("La contraseña lleva al menos 8 caracteres, con letras y números.");
       const { error } = await admin.auth.admin.updateUserById(id, { password: cuerpo.contrasena });
-      if (error) return fallar("No se pudo cambiar la contraseña.", 500);
+      if (error) {
+        registrar("cambio de contraseña", error);
+        return fallar("No se pudo cambiar la contraseña.", 500);
+      }
       return responder({ menorId: id });
     }
 
@@ -109,9 +122,13 @@ Deno.serve(async (req) => {
       // Lo familiar se queda con su nombre; lo personal se va con él (RN-15).
       const id = await menorDeLaFamilia(cuerpo.menorId);
       if (!id) return fallar("Esa persona no es un Menor de tu familia.", 404);
-      await admin.storage.from("avatares").remove([`${id}/avatar.jpg`]);
+      const { error: errorFoto } = await admin.storage.from("avatares").remove([`${id}/avatar.jpg`]);
+      if (errorFoto) registrar("borrar la foto del Menor", errorFoto);
       const { error } = await admin.auth.admin.deleteUser(id);
-      if (error) return fallar("No se pudo eliminar la cuenta.", 500);
+      if (error) {
+        registrar("baja de la cuenta en Auth", error);
+        return fallar("No se pudo eliminar la cuenta.", 500);
+      }
       return responder({ menorId: id });
     }
 
