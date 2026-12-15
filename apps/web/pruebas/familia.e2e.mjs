@@ -175,6 +175,26 @@ try {
   await ana.waitForURL('**/empezar');
   ok(true, 'Ana, sin familia, llega a Empezar');
 
+  // Con el correo ya confirmado, Supabase no manda nada: no debe pedir "Revisa tu correo".
+  const otraVez = await contexto();
+  await otraVez.goto(WEB + '/crear-cuenta');
+  await otraVez.getByLabel('Tu nombre').fill('Ana');
+  await otraVez.getByLabel('Correo').fill(anaCorreo);
+  await otraVez.getByLabel('Contraseña').fill('otra1234');
+  await otraVez.getByRole('button', { name: 'Crear cuenta' }).click();
+  const msjExiste = await textoAlerta(otraVez);
+  ok(msjExiste === 'Ya existe una cuenta con ese correo.' && otraVez.url().includes('/crear-cuenta'),
+    'Crear cuenta con un correo ya confirmado avisa y no manda a Revisa tu correo: ' + msjExiste);
+  ok(await otraVez.getByRole('link', { name: 'Iniciar sesión' }).isVisible()
+    && await otraVez.getByRole('link', { name: 'Recuperar contraseña' }).isVisible(),
+  'El aviso ofrece Iniciar sesión y Recuperar contraseña');
+  ok(await otraVez.getByLabel('Correo').inputValue() === anaCorreo && await otraVez.getByRole('button', { name: 'Crear cuenta' }).isEnabled(),
+    'Lo escrito se conserva y el botón deja de cargar');
+  await otraVez.getByRole('link', { name: 'Recuperar contraseña' }).click();
+  await otraVez.waitForURL('**/recuperar');
+  ok(true, 'Recuperar contraseña abre su pantalla');
+  await otraVez.context().close();
+
   await ana.getByRole('link', { name: 'Crear mi familia' }).click();
   await ana.getByLabel('Nombre de la familia').fill('Familia Prueba');
   await ana.getByRole('button', { name: 'Crear familia' }).click();

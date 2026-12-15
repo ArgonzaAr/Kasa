@@ -49,3 +49,69 @@ export function mensajeErrorAcceso(error: { code?: string | null; message?: stri
   if (msg.includes("network") || msg.includes("fetch")) return "No hay conexión. Revisa tu internet y vuelve a probar.";
   return "Algo salió mal. Vuelve a intentarlo.";
 }
+
+// ---------- Crear cuenta (P02) ----------
+
+/** Si Supabase no responde en este tiempo, el botón deja de cargar y se puede reintentar. */
+export const SEGUNDOS_ESPERA_REGISTRO = 20;
+
+export const MENSAJE_CUENTA_EXISTENTE = "Ya existe una cuenta con ese correo.";
+export const MENSAJE_SIN_RESPUESTA = "No obtuvimos respuesta a tiempo. Revisa tu internet y vuelve a intentarlo.";
+
+type ErrorAuth = { code?: string | null; message?: string | null };
+/** Lo que importa de la respuesta de `supabase.auth.signUp`. */
+export type RespuestaRegistro = {
+  data?: { user?: { identities?: unknown[] | null } | null } | null;
+  error?: ErrorAuth | null;
+};
+
+/**
+ * - `confirmar`: cuenta nueva, o ya registrada sin confirmar (Supabase reenvía la liga): ir a "Revisa tu correo".
+ * - `existe`: el correo ya tiene una cuenta confirmada.
+ * - `error`: mensaje para mostrar; lo escrito se conserva y se puede reintentar.
+ */
+export type ResultadoRegistro = { tipo: "confirmar" } | { tipo: "existe" } | { tipo: "error"; mensaje: string };
+
+/**
+ * Interpreta la respuesta de signUp. Con "Confirm email" activo, Supabase no revela que el
+ * correo ya tiene cuenta confirmada: responde sin error con un usuario ofuscado cuyo
+ * `identities` viene vacío. Sin confirmación activa responde `user_already_exists`.
+ * Un correo registrado pero sin confirmar regresa el usuario real (con identities) y se
+ * le vuelve a mandar la liga, así que sigue a "Revisa tu correo".
+ */
+export function interpretarRegistro(r: RespuestaRegistro | null | undefined): ResultadoRegistro {
+  const error = r?.error;
+  if (error) {
+    const msg = (error.message ?? "").toLowerCase();
+    if (error.code === "user_already_exists" || error.code === "email_exists" || msg.includes("already registered"))
+      return { tipo: "existe" };
+    return { tipo: "error", mensaje: mensajeErrorAcceso(error) };
+  }
+  const identities = r?.data?.user?.identities;
+  if (Array.isArray(identities) && identities.length === 0) return { tipo: "existe" };
+  return { tipo: "confirmar" };
+}
+
+class SinRespuesta extends Error {}
+
+/**
+ * Llama a signUp con límite de espera. Nunca lanza: una excepción o la falta de respuesta
+ * se vuelven un `error` para que el botón deje de cargar.
+ */
+export async function registrarCuenta(
+  signUp: () => Promise<RespuestaRegistro>,
+  segundos: number = SEGUNDOS_ESPERA_REGISTRO,
+): Promise<ResultadoRegistro> {
+  let reloj: ReturnType<typeof setTimeout> | undefined;
+  const limite = new Promise<never>((_, rechazar) => {
+    reloj = setTimeout(() => rechazar(new SinRespuesta()), segundos * 1000);
+  });
+  try {
+    return interpretarRegistro(await Promise.race([signUp(), limite]));
+  } catch (e) {
+    if (e instanceof SinRespuesta) return { tipo: "error", mensaje: MENSAJE_SIN_RESPUESTA };
+    return { tipo: "error", mensaje: mensajeErrorAcceso(e instanceof Error ? { message: e.message } : null) };
+  } finally {
+    clearTimeout(reloj);
+  }
+}
