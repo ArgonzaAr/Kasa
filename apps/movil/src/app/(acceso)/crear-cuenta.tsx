@@ -2,7 +2,7 @@ import { useState } from "react";
 import { View } from "react-native";
 import { router } from "expo-router";
 import { espacio } from "@kasa/compartido/tokens";
-import { mensajeErrorAcceso, validarContrasena, validarCorreo, validarNombre } from "@kasa/compartido/dominio";
+import { MENSAJE_CUENTA_EXISTENTE, registrarCuenta, validarContrasena, validarCorreo, validarNombre } from "@kasa/compartido/dominio";
 import { Pantalla, AvisoError, Enlace } from "../../componentes/Pantalla";
 import { Campo } from "../../componentes/Campo";
 import { Boton } from "../../componentes/Boton";
@@ -16,6 +16,7 @@ export default function CrearCuenta() {
   const [contrasena, setContrasena] = useState("");
   const [errores, setErrores] = useState<Record<string, string | null>>({});
   const [error, setError] = useState<string | null>(null);
+  const [yaExiste, setYaExiste] = useState(false);
   const [cargando, setCargando] = useState(false);
 
   async function enviar() {
@@ -24,14 +25,19 @@ export default function CrearCuenta() {
     if (e.nombre || e.correo || e.contrasena) return;
     setCargando(true);
     setError(null);
-    const { error: err } = await supabase.auth.signUp({
-      email: correo.trim().toLowerCase(),
-      password: contrasena,
-      options: { data: { nombre: nombre.trim() }, emailRedirectTo: enlaceApp("/confirmado") },
-    });
+    setYaExiste(false);
+    const limpio = correo.trim().toLowerCase();
+    const r = await registrarCuenta(() =>
+      supabase.auth.signUp({
+        email: limpio,
+        password: contrasena,
+        options: { data: { nombre: nombre.trim() }, emailRedirectTo: enlaceApp("/confirmado") },
+      }),
+    );
     setCargando(false);
-    if (err) return setError(mensajeErrorAcceso(err));
-    router.replace({ pathname: "/revisa-tu-correo", params: { correo: correo.trim().toLowerCase() } });
+    if (r.tipo === "error") return setError(r.mensaje);
+    if (r.tipo === "existe") return setYaExiste(true);
+    router.replace({ pathname: "/revisa-tu-correo", params: { correo: limpio } });
   }
 
   return (
@@ -45,10 +51,16 @@ export default function CrearCuenta() {
           ayuda="Al menos 8 caracteres, con letras y números." secureTextEntry autoComplete="new-password"
           textContentType="newPassword" onSubmitEditing={enviar} />
       </View>
-      <AvisoError mensaje={error} />
+      <AvisoError mensaje={error ?? (yaExiste ? MENSAJE_CUENTA_EXISTENTE : null)} />
+      {yaExiste && (
+        <View style={{ gap: espacio.s }}>
+          <Enlace texto="Iniciar sesión" alPresionar={() => router.replace("/entrar")} />
+          <Enlace texto="Recuperar contraseña" alPresionar={() => router.push("/recuperar")} />
+        </View>
+      )}
       <View style={{ gap: espacio.s }}>
         <Boton texto="Crear cuenta" alPresionar={enviar} cargando={cargando} />
-        <Enlace texto="Ya tengo cuenta" alPresionar={() => router.replace("/entrar")} />
+        {!yaExiste && <Enlace texto="Ya tengo cuenta" alPresionar={() => router.replace("/entrar")} />}
       </View>
     </Pantalla>
   );
