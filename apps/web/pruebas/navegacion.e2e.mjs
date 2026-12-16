@@ -74,6 +74,8 @@ await correr('Portal: navegación', async () => {
 
   seccion('Perfil');
   await irA(p, 'Perfil');
+  await p.waitForURL('**/perfil');
+  await p.getByRole('link', { name: /^Editar mi perfil/ }).waitFor();
   for (const fila of ['Editar mi perfil', 'Mi familia', 'Invitar']) {
     ok(await p.getByRole('link', { name: new RegExp(`^${fila}`) }).isVisible(), `Perfil da acceso a ${fila}`);
   }
