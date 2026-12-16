@@ -64,12 +64,21 @@ export function ProveedorCuenta({ children }: { children: ReactNode }) {
 
 export const useCuenta = () => useContext(Contexto);
 
+let saliendo = false;
+
+/** Cierra la sesión y lleva a la portada (sin pasar antes por Entrar). */
+export async function cerrarSesion() {
+  saliendo = true;
+  await supabase().auth.signOut();
+  window.location.replace("/");
+}
+
 /** Para páginas que piden sesión y familia: si falta alguna, lleva a entrar o a empezar. */
 export function useFamiliaRequerida() {
   const cuenta = useCuenta();
   const { sesion, familia, cargando, error } = cuenta;
   useEffect(() => {
-    if (cargando || error) return;
+    if (cargando || error || saliendo) return;
     if (!sesion) window.location.replace("/entrar");
     else if (!familia) window.location.replace("/empezar");
   }, [cargando, sesion, familia, error]);

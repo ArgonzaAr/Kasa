@@ -1,0 +1,128 @@
+/* Esqueleto de carga */
+.esqueleto {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  width: 100%;
+}
+.bloque {
+  display: block;
+  border-radius: 14px;
+  background: var(--kasa-superficie);
+  background-image: linear-gradient(90deg, transparent 0, var(--kasa-azul-claro) 50%, transparent 100%);
+  background-size: 200% 100%;
+  animation: brillo 1.4s ease-in-out infinite;
+}
+.bloqueTitulo {
+  composes: bloque;
+  height: 36px;
+  width: 55%;
+  margin-bottom: 8px;
+}
+.bloqueFila {
+  composes: bloque;
+  height: 64px;
+  border-radius: 18px;
+}
+@keyframes brillo {
+  from {
+    background-position: 100% 0;
+  }
+  to {
+    background-position: -100% 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .bloque {
+    animation: none;
+  }
+}
+
+/* Estado vacío */
+.vacio {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 12px;
+  padding: 40px 24px;
+  border-radius: 18px;
+  background: var(--kasa-superficie);
+}
+.vacioIcono {
+  display: grid;
+  place-items: center;
+  width: 64px;
+  height: 64px;
+  border-radius: 50%;
+  background: var(--kasa-azul-claro);
+  color: var(--kasa-marca-texto);
+}
+.aviso {
+  padding: 4px 12px;
+  border-radius: 999px;
+  border: 1.5px solid var(--kasa-borde);
+  color: var(--kasa-marca-texto);
+  font-weight: 600;
+  font-size: 14px;
+}
+.vacioTitulo {
+  font-size: 22px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+.vacioTexto {
+  color: var(--kasa-secundario);
+  font-size: 16px;
+  line-height: 1.45;
+  max-width: 34ch;
+}
+.vacioAccion {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 48px;
+  padding: 0 20px;
+  margin-top: 4px;
+  border-radius: 14px;
+  border: 1.5px solid var(--kasa-borde);
+  background: var(--kasa-fondo);
+  color: var(--kasa-marca-texto);
+  font: inherit;
+  font-weight: 600;
+  text-decoration: none;
+  cursor: pointer;
+}
+.vacioAccion:hover {
+  background: var(--kasa-azul-claro);
+}
+
+/* Banner de error con Reintentar */
+.banner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  padding: 16px;
+  border-radius: 14px;
+  background: var(--kasa-error-fondo);
+  color: var(--kasa-error);
+}
+.bannerTexto {
+  flex: 1 1 220px;
+  font-weight: 500;
+}
+.reintentar {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 0 16px;
+  border-radius: 14px;
+  border: 1.5px solid currentColor;
+  background: transparent;
+  color: var(--kasa-error);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}

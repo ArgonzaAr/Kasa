@@ -9,14 +9,16 @@ interface Props {
   titulo: string;
   subtitulo?: string;
   atras?: boolean;
+  /** Dentro de una pestaña: la barra inferior ya respeta el borde de abajo. */
+  enPestana?: boolean;
   children: ReactNode;
 }
 
 /** Pantalla de formulario: título, contenido desplazable y teclado que no tapa campos. */
-export function Pantalla({ titulo, subtitulo, atras = true, children }: Props) {
+export function Pantalla({ titulo, subtitulo, atras = true, enPestana = false, children }: Props) {
   const { colores } = useTema();
   return (
-    <SafeAreaView style={{ flex: 1, backgroundColor: colores.fondo }}>
+    <SafeAreaView edges={enPestana ? ["top", "left", "right"] : undefined} style={{ flex: 1, backgroundColor: colores.fondo }}>
       <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === "ios" ? "padding" : undefined}>
         <ScrollView contentContainerStyle={{ padding: espacio.xl, gap: espacio.xl }} keyboardShouldPersistTaps="handled">
           {atras && router.canGoBack() ? (
@@ -30,14 +32,14 @@ export function Pantalla({ titulo, subtitulo, atras = true, children }: Props) {
               <Text style={{ fontFamily: familia.seminegrita, fontSize: 16, color: colores.marcaTexto }}>‹ Regresar</Text>
             </Pressable>
           ) : null}
-          <View style={{ gap: espacio.s }}>
+          {titulo ? <View style={{ gap: espacio.s }}>
             <Text accessibilityRole="header" style={{ fontFamily: familia.negrita, fontSize: 30, color: colores.tinta, letterSpacing: -0.6 }}>
               {titulo}
             </Text>
             {subtitulo ? (
               <Text style={{ fontFamily: familia.normal, fontSize: 17, lineHeight: 24, color: colores.secundario }}>{subtitulo}</Text>
             ) : null}
-          </View>
+          </View> : null}
           {children}
         </ScrollView>
       </KeyboardAvoidingView>
