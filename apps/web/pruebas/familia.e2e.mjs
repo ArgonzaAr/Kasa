@@ -7,125 +7,14 @@
 //      si el color ya lo tiene otra persona (RN-18).
 //
 // Al final repite lo demás del hito 3 (perfil con foto, quitar y salir).
-//
-// Requiere (lo arma el trabajo "Flujos de punta a punta" de .github/workflows/ci.yml):
-//   - supabase start, con el buzón local (Mailpit) en :54324 y la función menores servida.
-//   - El portal en :3000 construido con apps/web/.env.local apuntando a la base local.
-//   - psql en el PATH y Chromium de Playwright instalado.
-// Variables (todas con valor local por omisión): SUPABASE_URL, SUPABASE_KEY, SERVICE_ROLE_KEY,
-// DB_URL, WEB_URL, MAILPIT_URL, MENORES_URL (solo si la función corre aparte, p. ej. en :8000),
-// SALIDA (carpeta para capturas).
+// Requisitos y variables: ver comun.mjs.
 // Uso: node apps/web/pruebas/familia.e2e.mjs
-//
-// Nunca apunta a kasa-dev: se niega a correr con una URL que no sea local y aborta
-// cualquier petición del navegador a *.supabase.co.
-import { createRequire } from 'node:module';
-import { execFileSync } from 'node:child_process';
-import { appendFileSync, mkdirSync } from 'node:fs';
 import { join } from 'node:path';
-import { tmpdir } from 'node:os';
+import {
+  WEB, SALIDA, esLocal, ok, seccion, sql, t, correoDe, esperar, cuentaConfirmada, correoRecibido,
+  navegador, contexto, entrar, navegacion, irA, textoAlerta, correr,
+} from './comun.mjs';
 
-const { chromium } = createRequire(import.meta.url)('playwright');
-const { createClient } = createRequire(new URL('../../../packages/compartido/package.json', import.meta.url))('@supabase/supabase-js');
-
-const env = process.env;
-const URL_BASE = env.SUPABASE_URL ?? 'http://127.0.0.1:54321';
-const KEY = env.SUPABASE_KEY ?? 'sb_publishable_ACJWlzQHlZjBrEguHvfOxg_3BJgxAaH';
-const SERVICIO = env.SERVICE_ROLE_KEY ?? null;
-const DB = env.DB_URL ?? 'postgresql://postgres:postgres@127.0.0.1:54322/postgres';
-const WEB = env.WEB_URL ?? 'http://localhost:3000';
-const BUZON = env.MAILPIT_URL ?? 'http://127.0.0.1:54324';
-const SALIDA = env.SALIDA ?? join(tmpdir(), 'kasa-e2e');
-mkdirSync(SALIDA, { recursive: true });
-
-const esLocal = (u) => /^https?:\/\/(127\.0\.0\.1|localhost)(:\d+)?(\/|$)/.test(u);
-for (const [n, u] of [['SUPABASE_URL', URL_BASE], ['WEB_URL', WEB], ['DB_URL', DB.replace(/^postgres(ql)?:\/\/[^@]*@/, 'http://')]]) {
-  if (!esLocal(u)) { console.error(`✗ ${n} no es local (${u}). Esta prueba solo corre contra Supabase local.`); process.exit(2); }
-}
-
-// ---------- Resultados ----------
-const resumen = [];
-const ok = (c, m) => { console.log((c ? '✓ ' : '✗ ') + m); resumen.push({ estado: c ? 'ok' : 'falla', m }); if (!c) process.exitCode = 1; };
-/**
- * Defecto de la aplicación ya reportado y pendiente de decisión del dueño. No tumba el
- * trabajo, pero se ve en la salida, como advertencia en el PR y en el resumen del trabajo.
- * Si un día pasa, avisa para quitar la marca.
- */
-// eslint-disable-next-line @typescript-eslint/no-unused-vars -- se usa solo mientras haya un fallo conocido
-const falloConocido = (c, m, defecto) => {
-  if (c) {
-    console.log(`✓ ${m} (el fallo conocido "${defecto}" ya no ocurre: quita la marca)`);
-    console.log(`::notice title=Fallo conocido resuelto::${defecto}: ${m}`);
-    resumen.push({ estado: 'ok', m });
-  } else {
-    console.log(`⚠ FALLO CONOCIDO (${defecto}): ${m}`);
-    console.log(`::warning title=Fallo conocido: ${defecto}::${m}`);
-    resumen.push({ estado: 'conocido', m: `${m} (${defecto})` });
-  }
-};
-const seccion = (t) => { console.log(`\n== ${t} ==`); resumen.push({ estado: 'seccion', m: t }); };
-
-// ---------- Ayudas ----------
-const sql = (q) => execFileSync('psql', [DB, '-Atc', q]).toString().trim();
-const t = Date.now();
-const correoDe = (nombre) => `${nombre.toLowerCase()}${t}@prueba.mx`;
-const esperar = async (fn, ms = 15000, cada = 250) => {
-  const fin = Date.now() + ms;
-  for (;;) { const v = await fn(); if (v) return v; if (Date.now() > fin) return v; await new Promise((r) => setTimeout(r, cada)); }
-};
-
-/** Cuenta adulta ya confirmada, sin pasar por el correo (el flujo con correo se prueba con Ana). */
-async function cuentaConfirmada(nombre) {
-  const email = correoDe(nombre);
-  if (SERVICIO) {
-    const admin = createClient(URL_BASE, SERVICIO, { auth: { persistSession: false } });
-    const { error } = await admin.auth.admin.createUser({ email, password: 'casa1234', email_confirm: true, user_metadata: { nombre } });
-    if (error) throw new Error(`No se pudo crear la cuenta de ${nombre}: ${error.message}`);
-  } else {
-    const { error } = await createClient(URL_BASE, KEY, { auth: { persistSession: false } }).auth.signUp({ email, password: 'casa1234', options: { data: { nombre } } });
-    if (error) throw new Error(`No se pudo crear la cuenta de ${nombre}: ${error.message}`);
-    sql(`update auth.users set email_confirmed_at=now() where email='${email}'`);
-  }
-  return email;
-}
-
-/** Último correo que recibió `para` en el buzón local de Supabase (Mailpit). */
-async function correoRecibido(para) {
-  const msj = await esperar(async () => {
-    const r = await fetch(`${BUZON}/api/v1/search?query=${encodeURIComponent(`to:"${para}"`)}`).catch(() => null);
-    if (!r?.ok) return null;
-    const j = await r.json();
-    return j.messages?.[0] ?? null;
-  }, 20000, 500);
-  if (!msj) return null;
-  return (await fetch(`${BUZON}/api/v1/message/${msj.ID}`)).json();
-}
-
-const b = await chromium.launch();
-const paginas = [];
-async function contexto() {
-  const ctx = await b.newContext({ locale: 'es-MX', timezoneId: 'America/Mexico_City' });
-  ctx.setDefaultTimeout(15000);
-  // Candado: nada del navegador sale hacia un proyecto de Supabase en la nube.
-  await ctx.route(/^https:\/\/[^/]*\.supabase\.co\//, (r) => { ok(false, `El portal intentó llamar a ${r.request().url()}`); return r.abort(); });
-  if (env.MENORES_URL) {
-    await ctx.route('**/functions/v1/menores', async (r) => { const res = await r.fetch({ url: env.MENORES_URL }); await r.fulfill({ response: res }); });
-  }
-  const p = await ctx.newPage();
-  p.on('dialog', (d) => d.accept());
-  paginas.push(p);
-  return p;
-}
-async function entrar(usuario, contrasena = 'casa1234', p) {
-  p ??= await contexto();
-  await p.goto(WEB + '/entrar');
-  await p.getByLabel('Correo o usuario').fill(usuario);
-  await p.getByLabel('Contraseña').fill(contrasena);
-  await p.getByRole('button', { name: 'Entrar' }).click();
-  return p;
-}
-const alerta = (p) => p.locator('p[role=alert]');
-const textoAlerta = async (p) => { await alerta(p).waitFor(); return alerta(p).innerText(); };
 const familiaDe = (nombre) => `(select m.familia_id from membresia m join usuario u on u.id=m.usuario_id where u.nombre='${nombre}' order by m.desde desc limit 1)`;
 const rolDe = (nombre, familiaDeQuien) => sql(`select m.rol from membresia m join usuario u on u.id=m.usuario_id where u.nombre='${nombre}' and m.familia_id=${familiaDe(familiaDeQuien)} limit 1`);
 const colorDe = (nombre) => sql(`select coalesce(color::text,'') from usuario where nombre='${nombre}' order by creado_en desc limit 1`);
@@ -139,7 +28,8 @@ const avatar = (p, nombre) => p.getByRole('img', { name: `Foto de ${nombre}`, ex
 const fondo = (l) => l.evaluate((e) => getComputedStyle(e).backgroundColor);
 const VERDE = 'rgb(46, 125, 50)'; // coloresIntegrante.verde #2E7D32
 
-try {
+
+await correr('Portal: flujos 1, 2 y 7', async () => {
   // =====================================================================
   seccion('Flujo 1: crear cuenta, crear familia e invitar');
   // =====================================================================
@@ -203,6 +93,8 @@ try {
   ok(true, 'Ana crea la familia y ve su inicio');
   ok(await ana.getByText(/^Eres Administrador/).isVisible(), 'Quien crea la familia es Administrador');
 
+  // Invitar se abre desde Perfil (solo para quien puede).
+  await irA(ana, 'Perfil');
   await ana.getByRole('link', { name: /Invitar/ }).click();
   ok(await ana.getByText(/una sola persona y vence en 24 horas/).waitFor().then(() => true, () => false), 'Invitar explica que el código vence en 24 horas y es para una persona');
   await ana.getByRole('button', { name: 'Crear invitación' }).click();
@@ -225,7 +117,9 @@ try {
   await luis.waitForURL('**/inicio');
   await luis.getByRole('heading', { name: 'Familia Prueba' }).waitFor();
   ok(await luis.getByText(/^Eres Miembro/).isVisible(), 'Luis se une como Miembro');
-  ok(!(await luis.getByRole('link', { name: /Invitar/ }).isVisible()), 'Un Miembro no ve Invitar');
+  await irA(luis, 'Perfil');
+  await luis.getByRole('link', { name: /Mi familia/ }).waitFor();
+  ok(!(await luis.getByRole('link', { name: /Invitar/ }).isVisible()), 'Un Miembro no ve Invitar en Perfil');
 
   const beto = await entrar(await cuentaConfirmada('Beto'));
   await beto.waitForURL('**/empezar');
@@ -279,7 +173,12 @@ try {
   await sofia.waitForURL('**/inicio');
   await sofia.getByText(/^Eres Menor/).waitFor();
   ok(true, 'Sofía entra con su usuario (sin correo) y es Menor');
-  ok(!(await sofia.getByRole('link', { name: /Invitar/ }).isVisible()), 'El Menor no ve Invitar');
+  ok(await navegacion(sofia).getByRole('link', { name: 'Finanzas', exact: true }).isVisible(), 'El Menor también tiene la navegación (Finanzas le mostrará solo lo suyo)');
+  await irA(sofia, 'Finanzas');
+  ok(await sofia.getByText('Aquí verás tu gasto diario, tus compras y tu mesada.').isVisible(), 'En Finanzas al Menor se le describen solo sus finanzas');
+  await irA(sofia, 'Perfil');
+  await sofia.getByRole('link', { name: /Mi familia/ }).waitFor();
+  ok(!(await sofia.getByRole('link', { name: /Invitar/ }).isVisible()), 'El Menor no ve Invitar en Perfil');
   await sofia.goto(WEB + '/familia');
   await sofia.getByRole('img', { name: 'Foto de Ana' }).waitFor();
   ok(!(await sofia.getByRole('link', { name: 'Agregar a un Menor' }).isVisible()) && !(await sofia.getByRole('link', { name: 'Invitar a alguien' }).isVisible()),
@@ -315,14 +214,14 @@ try {
   await ana.getByRole('button', { name: /Luis.*Administrador/ }).waitFor();
   ok(rolDe('Luis', 'Ana') === 'administrador', 'Ana hace Administrador a Luis');
   await luis.reload();
-  await luis.getByText(/^Eres Administrador/).waitFor();
+  await luis.getByText(/Eres Administrador\./).waitFor();
   ok(await luis.getByRole('link', { name: /Invitar/ }).isVisible(), 'Luis ve su nuevo rol al recargar y ya puede invitar');
   await ana.getByRole('button', { name: /Luis/ }).click();
   await ana.getByRole('button', { name: 'Hacer Miembro' }).click();
   await ana.getByRole('button', { name: /Luis.*Miembro/ }).waitFor();
   ok(rolDe('Luis', 'Ana') === 'miembro', 'Ana lo regresa a Miembro');
   await luis.reload();
-  await luis.getByText(/^Eres Miembro/).waitFor();
+  await luis.getByText(/Eres Miembro\./).waitFor();
   ok(!(await luis.getByRole('link', { name: /Invitar/ }).isVisible()), 'Luis vuelve a ser Miembro y ya no ve Invitar');
   await ana.getByRole('button', { name: /Ana/ }).click();
   await ana.getByRole('button', { name: 'Hacer Miembro' }).click();
@@ -339,7 +238,7 @@ try {
       await r.continue();
     };
     await ana.route(esLecturaDePerfil, retrasar);
-    await ana.goto(WEB + '/perfil');
+    await ana.goto(WEB + '/perfil/editar');
     await esperar(async () => (await ana.getByLabel('Nombre', { exact: true }).inputValue().catch(() => '')) !== '');
     await ana.getByLabel('Nombre', { exact: true }).fill('Nombre recién escrito');
     await ana.getByRole('radio', { name: /^Turquesa/ }).click();
@@ -352,15 +251,15 @@ try {
   }
 
   // Color propio: Ana elige Verde; Luis ve que Verde ya lo usa alguien y aun así lo elige.
-  await ana.goto(WEB + '/perfil');
+  await ana.goto(WEB + '/perfil/editar');
   await perfilListo(ana);
   await ana.getByRole('radio', { name: /^Verde/ }).click();
   ok(await ana.getByRole('radio', { name: /^Verde/ }).getAttribute('aria-checked') === 'true', 'Ana elige Verde como su color');
   await ana.getByRole('button', { name: 'Guardar' }).click();
-  await ana.waitForURL('**/inicio');
+  await ana.waitForURL('**/perfil');
   ok(colorDe('Ana') === 'verde', 'El color de Ana queda guardado');
 
-  await luis.goto(WEB + '/perfil');
+  await luis.goto(WEB + '/perfil/editar');
   await perfilListo(luis);
   const verdeOcupado = luis.getByRole('radio', { name: 'Verde, ya lo usa alguien' });
   await verdeOcupado.waitFor();
@@ -368,7 +267,7 @@ try {
   ok(await luis.getByText('Puedes repetir; se distinguen por la inicial o la foto.').isVisible(), 'Se le explica que puede repetirlo y que se distinguen por la inicial');
   await verdeOcupado.click();
   await luis.getByRole('button', { name: 'Guardar' }).click();
-  await luis.waitForURL('**/inicio');
+  await luis.waitForURL('**/perfil');
   ok(colorDe('Luis') === 'verde', 'Luis también queda con Verde (el color se puede repetir)');
 
   for (const [quien, p] of [['Ana', ana], ['Luis', luis]]) {
@@ -385,12 +284,12 @@ try {
   seccion('Resto del hito 3: perfil con foto, eliminar al Menor, quitar y salir');
   // =====================================================================
   const foto = join(SALIDA, 'foto.png');
-  const lienzo = await b.newPage({ viewport: { width: 800, height: 600 } });
+  const lienzo = await navegador.newPage({ viewport: { width: 800, height: 600 } });
   await lienzo.setContent('<body style="margin:0;background:linear-gradient(90deg,#0960AE,#C2337A)"></body>');
   await lienzo.screenshot({ path: foto });
   await lienzo.context().close();
 
-  await ana.goto(WEB + '/perfil');
+  await ana.goto(WEB + '/perfil/editar');
   await perfilListo(ana);
   await ana.getByLabel('Nombre', { exact: true }).fill('Ana María');
   await ana.getByLabel('Día').fill('31'); await ana.getByLabel('Mes').fill('2'); await ana.getByLabel('Año').fill('1985');
@@ -400,7 +299,7 @@ try {
   await ana.locator('input[type=file]').setInputFiles(foto);
   await ana.getByRole('button', { name: 'Cambiar foto' }).waitFor();
   await ana.getByRole('button', { name: 'Guardar' }).click();
-  await ana.waitForURL('**/inicio');
+  await ana.waitForURL('**/perfil');
   const perfil = sql(`select nombre||'|'||color||'|'||fecha_nacimiento||'|'||coalesce(foto_ruta,'') from usuario where nombre='Ana María' order by creado_en desc limit 1`);
   ok(perfil.startsWith('Ana María|verde|1985-02-14|') && perfil.endsWith('/avatar.jpg'), 'Perfil guardado: ' + perfil);
   await luis.goto(WEB + '/familia');
@@ -422,21 +321,4 @@ try {
   await ana.getByRole('button', { name: 'Salir de esta familia' }).click();
   await ana.waitForURL('**/empezar');
   ok(true, 'Ana, la última persona, sale y vuelve a Empezar');
-} catch (e) {
-  ok(false, 'La prueba se detuvo: ' + String(e?.message ?? e).split('\n')[0]);
-  console.error(e);
-  for (const [i, p] of paginas.entries()) {
-    if (p.isClosed()) continue;
-    console.error(`  pestaña ${i}: ${p.url()}`);
-    await p.screenshot({ path: join(SALIDA, `error-${i}.png`), fullPage: true }).catch(() => {});
-  }
-} finally {
-  await b.close();
-  const cuenta = (e) => resumen.filter((r) => r.estado === e).length;
-  console.log(`\n${cuenta('ok')} pasaron, ${cuenta('falla')} fallaron, ${cuenta('conocido')} fallos conocidos.`);
-  if (env.GITHUB_STEP_SUMMARY) {
-    const icono = { ok: '✅', falla: '❌', conocido: '⚠️' };
-    const lineas = resumen.map((r) => (r.estado === 'seccion' ? `\n**${r.m}**\n` : `- ${icono[r.estado]} ${r.m}`));
-    appendFileSync(env.GITHUB_STEP_SUMMARY, `### Portal: flujos 1, 2 y 7\n${lineas.join('\n')}\n\n${cuenta('ok')} pasaron, ${cuenta('falla')} fallaron, ${cuenta('conocido')} fallos conocidos.\n`);
-  }
-}
+});

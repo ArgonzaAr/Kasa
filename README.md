@@ -46,3 +46,4 @@ pnpm --filter @kasa/movil start # app móvil con Expo
 - Decisiones de arquitectura (ADR): https://claude.ai/artifact/QTyz1XP3dvC9MWy1ou8xtp
 - Especificación para desarrollo (Fase 1): https://claude.ai/artifact/NJ9o94aFmSrx6oiEv5apzG
 - Plan de la Fase 2 y notas de implementación: [docs/fase-2.md](docs/fase-2.md)
+- Fase 3, navegación y cómo trabajar las secciones en paralelo: [docs/fase-3.md](docs/fase-3.md)

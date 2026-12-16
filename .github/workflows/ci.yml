@@ -117,8 +117,16 @@ jobs:
           cat "$RUNNER_TEMP/portal.log"; exit 1
       - name: Navegador para Playwright
         run: pnpm --filter @kasa/web exec playwright install --with-deps chromium
-      - name: Flujos 1, 2 y 7 en el portal
-        run: node apps/web/pruebas/familia.e2e.mjs
+      # Cada sección tiene su archivo apps/web/pruebas/<sección>.e2e.mjs; corren todos, uno tras otro.
+      - name: Flujos en el portal (familia, navegación y cada sección)
+        run: |
+          fallo=0
+          for f in apps/web/pruebas/*.e2e.mjs; do
+            echo "::group::$f"
+            node "$f" || fallo=1
+            echo "::endgroup::"
+          done
+          exit $fallo
       - name: Función menores (permisos)
         if: ${{ !cancelled() && steps.portal.outcome == 'success' }}
         run: node supabase/tests/funciones/menores.mjs

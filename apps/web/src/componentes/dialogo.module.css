@@ -1,0 +1,63 @@
+.dialogo {
+  margin: auto;
+  width: min(440px, calc(100% - 32px));
+  max-height: calc(100dvh - 32px);
+  border: 1px solid var(--kasa-borde);
+  border-radius: 18px;
+  background: var(--kasa-fondo);
+  color: var(--kasa-tinta);
+  padding: 0;
+}
+.dialogo::backdrop {
+  background: rgb(11 37 64 / 0.45);
+}
+.contenido {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding: 20px 20px 24px;
+}
+.encabezado {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+.titulo {
+  font-size: 22px;
+  font-weight: 700;
+  padding-top: 8px;
+}
+.descripcion {
+  color: var(--kasa-secundario);
+  margin-top: 4px;
+}
+.cerrar {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  flex: none;
+  border-radius: 50%;
+  border: 0;
+  background: var(--kasa-superficie);
+  color: var(--kasa-tinta);
+  cursor: pointer;
+}
+.cerrar:hover {
+  background: var(--kasa-azul-claro);
+}
+
+/* En pantallas angostas el diálogo es una hoja inferior. */
+@media (max-width: 719px) {
+  .dialogo {
+    width: 100%;
+    max-width: none;
+    margin: auto 0 0;
+    border-radius: 18px 18px 0 0;
+    border-bottom: 0;
+  }
+  .contenido {
+    padding-bottom: calc(24px + env(safe-area-inset-bottom));
+  }
+}

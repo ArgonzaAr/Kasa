@@ -2,14 +2,17 @@ import type { InputHTMLAttributes, ReactNode } from "react";
 import { useId } from "react";
 import s from "./formulario.module.css";
 
-export function Pagina({ titulo, subtitulo, children }: { titulo: string; subtitulo?: string; children: ReactNode }) {
+/** Página con título y subtítulo. Sin título (por ejemplo, mientras carga) no muestra encabezado. */
+export function Pagina({ titulo, subtitulo, children }: { titulo?: string; subtitulo?: string; children: ReactNode }) {
   return (
     <main className={s.pagina}>
       <div className={s.tarjeta}>
-        <header>
-          <h1 className={s.titulo}>{titulo}</h1>
-          {subtitulo ? <p className={s.subtitulo}>{subtitulo}</p> : null}
-        </header>
+        {titulo ? (
+          <header>
+            <h1 className={s.titulo}>{titulo}</h1>
+            {subtitulo ? <p className={s.subtitulo}>{subtitulo}</p> : null}
+          </header>
+        ) : null}
         {children}
       </div>
     </main>
