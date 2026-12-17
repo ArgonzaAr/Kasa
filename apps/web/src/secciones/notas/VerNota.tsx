@@ -55,6 +55,8 @@ export function VerNota() {
       if (borrada) await crearNota(supabase(), { duenioId: yo!, familiaId: familia!.id, borrador: b });
       else aplicar({ tipo: "guardada", nota: await actualizarNota(supabase(), editando!, b, familia!.id) });
       dejarAviso("Nota guardada");
+      // La página queda oculta (cacheComponents): al volver a abrirla se ve la nota, no el editor.
+      setEditando(null);
       router.push("/notas");
     }
 
