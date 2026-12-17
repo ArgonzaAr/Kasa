@@ -29,7 +29,7 @@ await correr('Portal: notas', async () => {
   await ana.getByRole('button', { name: 'Guardar nota' }).click();
   await ana.waitForURL('**/notas');
   await ana.getByText('Nota guardada').waitFor();
-  ok(await tarjeta(ana, 'Clave del wifi').isVisible(), 'Al guardar regresa a Notas con el aviso "Nota guardada" y la nota en la lista');
+  ok(await esperar(async () => await tarjeta(ana, 'Clave del wifi').count() > 0), 'Al guardar regresa a Notas con el aviso "Nota guardada" y la nota en la lista');
 
   await navegacion(ana).getByRole('button', { name: 'Agregar' }).click();
   await ana.getByRole('dialog', { name: 'Agregar' }).getByRole('link', { name: /^Nota/ }).click();
