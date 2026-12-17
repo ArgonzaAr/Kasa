@@ -3,4 +3,5 @@ export * from "./roles";
 export * from "./invitacion";
 export * from "./menor";
 export * from "./acceso";
+export * from "./listas";
 export * from "./notas";

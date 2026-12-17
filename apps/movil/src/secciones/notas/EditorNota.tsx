@@ -5,7 +5,7 @@ import {
   LIMITES_NOTA,
   ayudaVisibilidad,
   cambiarTipo,
-  nombreVisibilidad,
+  nombreVisibilidadNota,
   nuevoIdCasilla,
   validarBorrador,
   type BorradorNota,
@@ -128,12 +128,12 @@ export function EditorNota({ inicial, puedeCambiarVisibilidad, textoGuardar, alG
         {etiqueta("Quién la ve")}
         {puedeCambiarVisibilidad ? (
           <Segmentado<Visibilidad> etiqueta="Quién la ve" valor={b.visibilidad}
-            opciones={[{ valor: "familiar", texto: nombreVisibilidad.familiar }, { valor: "personal", texto: nombreVisibilidad.personal }]}
+            opciones={[{ valor: "familiar", texto: nombreVisibilidadNota.familiar }, { valor: "personal", texto: nombreVisibilidadNota.personal }]}
             alCambiar={(visibilidad) => cambiar({ visibilidad })} />
         ) : null}
         <Text style={{ fontFamily: familia.normal, fontSize: 14, color: colores.secundario }}>
           {puedeCambiarVisibilidad ? ayudaVisibilidad[b.visibilidad]
-            : `${nombreVisibilidad[b.visibilidad]}: ${ayudaVisibilidad[b.visibilidad]} Solo quien la escribió puede cambiarlo.`}
+            : `${nombreVisibilidadNota[b.visibilidad]}: ${ayudaVisibilidad[b.visibilidad]} Solo quien la escribió puede cambiarlo.`}
         </Text>
       </View>
 

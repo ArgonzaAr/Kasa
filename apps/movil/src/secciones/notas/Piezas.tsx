@@ -1,6 +1,6 @@
 import { Pressable, Text, View } from "react-native";
 import { espacio, radio, tamano } from "@kasa/compartido/tokens";
-import { haceCuanto, nombreVisibilidad, progresoCasillas, resumenNota, tituloVisible, type Nota } from "@kasa/compartido/dominio";
+import { haceCuanto, nombreVisibilidadNota, progresoCasillas, resumenNota, tituloVisible, type Nota } from "@kasa/compartido/dominio";
 import { useTema, familia } from "../../tema";
 
 /** Casilla tocable de 44 × 44 o más, con estado "marcada" para lectores de pantalla. */
@@ -37,7 +37,7 @@ export function Etiquetas({ nota }: { nota: Nota }) {
   );
   return (
     <>
-      {chip(nombreVisibilidad[nota.visibilidad], nota.visibilidad === "personal")}
+      {chip(nombreVisibilidadNota[nota.visibilidad], nota.visibilidad === "personal")}
       {nota.fijada ? chip("Fijada", false) : null}
     </>
   );
@@ -57,7 +57,7 @@ export function TarjetaNota({ nota, yo, nombres, alPresionar }:
   const titulo = tituloVisible(nota);
   return (
     <Pressable accessibilityRole="button" onPress={alPresionar}
-      accessibilityLabel={[titulo, nombreVisibilidad[nota.visibilidad], nota.fijada ? "fijada" : null, progreso ? `${progreso} hechas` : null, resumen]
+      accessibilityLabel={[titulo, nombreVisibilidadNota[nota.visibilidad], nota.fijada ? "fijada" : null, progreso ? `${progreso} hechas` : null, resumen]
         .filter(Boolean).join(". ")}
       style={({ pressed }) => ({ gap: espacio.s, padding: espacio.l, borderRadius: radio.tarjeta, borderWidth: 1.5, borderColor: colores.borde,
         backgroundColor: pressed ? colores.azulClaro : colores.superficie })}>

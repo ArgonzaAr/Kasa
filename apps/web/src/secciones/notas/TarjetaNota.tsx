@@ -1,12 +1,12 @@
 import Link from "next/link";
-import { haceCuanto, nombreVisibilidad, progresoCasillas, resumenNota, tituloVisible, type Nota } from "@kasa/compartido/dominio";
+import { haceCuanto, nombreVisibilidadNota, progresoCasillas, resumenNota, tituloVisible, type Nota } from "@kasa/compartido/dominio";
 import n from "./notas.module.css";
 
 /** Familiar o Personal, siempre a la vista (principio de UX del plan), y si está fijada. */
 export function Etiquetas({ nota }: { nota: Nota }) {
   return (
     <>
-      <span className={nota.visibilidad === "personal" ? n.chipPersonal : n.chip}>{nombreVisibilidad[nota.visibilidad]}</span>
+      <span className={nota.visibilidad === "personal" ? n.chipPersonal : n.chip}>{nombreVisibilidadNota[nota.visibilidad]}</span>
       {nota.fijada ? <span className={n.chip}>Fijada</span> : null}
     </>
   );

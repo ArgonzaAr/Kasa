@@ -4,10 +4,11 @@
  * y se ordena lo que llega, también en vivo.
  */
 import { esAdulto, type Rol } from "./roles";
+// Mismo tipo que Listas: se exporta desde ./listas para no repetirlo en el índice.
+import type { Visibilidad } from "./listas";
 
 export const LIMITES_NOTA = { titulo: 120, texto: 10000, casillas: 100, casilla: 300 } as const;
 
-export type Visibilidad = "familiar" | "personal";
 export type TipoNota = "texto" | "casillas";
 
 // Tipos (no interfaces) para que el contenido encaje como JSON al guardarlo.
@@ -39,7 +40,7 @@ export interface BorradorNota {
   fijada: boolean;
 }
 
-export const nombreVisibilidad: Record<Visibilidad, string> = { familiar: "Familiar", personal: "Personal" };
+export const nombreVisibilidadNota: Record<Visibilidad, string> = { familiar: "Familiar", personal: "Personal" };
 export const ayudaVisibilidad: Record<Visibilidad, string> = {
   familiar: "La ve toda la familia.",
   personal: "Solo la ves tú. Nadie más, ni quien administra la familia.",
