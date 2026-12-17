@@ -62,7 +62,8 @@ export const seccion = (t) => { console.log(`\n== ${t} ==`); resumen.push({ esta
 export const sql = (q) => execFileSync('psql', [DB, '-Atc', q]).toString().trim();
 /** Marca de tiempo de la corrida, para nombres únicos. */
 export const t = Date.now();
-export const correoDe = (nombre) => `${nombre.toLowerCase()}${t}@prueba.mx`;
+/** Correo de prueba de una persona. Sin acentos: Auth rechaza "sofía…@prueba.mx". */
+export const correoDe = (nombre) => `${nombre.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase()}${t}@prueba.mx`;
 export const esperar = async (fn, ms = 15000, cada = 250) => {
   const fin = Date.now() + ms;
   for (;;) { const v = await fn(); if (v) return v; if (Date.now() > fin) return v; await new Promise((r) => setTimeout(r, cada)); }
