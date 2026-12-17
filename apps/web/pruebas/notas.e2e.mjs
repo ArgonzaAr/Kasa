@@ -130,6 +130,7 @@ await correr('Portal: notas', async () => {
   await sofi.waitForURL('**/notas');
   await tarjeta(sofi, 'Material para la escuela').click();
   await enNota(sofi);
+  await sofi.getByRole('heading', { name: 'Material para la escuela' }).waitFor();
   ok(await sofi.getByRole('button', { name: 'Editar' }).isVisible(), 'Sofía escribe una nota familiar y sí puede editar la suya');
 
   seccion('Fijar, editar y borrar');
