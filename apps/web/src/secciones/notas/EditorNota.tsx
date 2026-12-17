@@ -73,6 +73,9 @@ export function EditorNota({ inicial, puedeCambiarVisibilidad, textoGuardar, alG
       await alGuardar(b);
     } catch (e) {
       setError((e as Error).message);
+    } finally {
+      // Con cacheComponents la página queda oculta (no se desmonta): el botón no debe
+      // quedarse en "Un momento…" para la próxima vez que se abra.
       setGuardando(false);
     }
   }
