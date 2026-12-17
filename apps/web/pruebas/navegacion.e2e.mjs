@@ -42,7 +42,8 @@ await correr('Portal: navegación', async () => {
   ok(chicos.length === 0, 'Todo lo tocable de la navegación mide al menos 44 × 44' + (chicos.length ? ': ' + chicos.join(', ') : ''));
   await p.screenshot({ path: join(SALIDA, 'navegacion-inicio.png') });
 
-  for (const [nombre, aviso] of [['Calendario', 'El calendario llega pronto'], ['Listas', 'Las listas llegan pronto'], ['Notas', 'Las notas llegan pronto'], ['Finanzas', 'Las finanzas llegan pronto']]) {
+  // Notas ya existe (notas.e2e.mjs); aquí solo las secciones que todavía no.
+  for (const [nombre, aviso] of [['Calendario', 'El calendario llega pronto'], ['Listas', 'Las listas llegan pronto'], ['Finanzas', 'Las finanzas llegan pronto']]) {
     await irA(p, nombre);
     await p.getByRole('heading', { name: aviso }).waitFor();
     ok(await actual(p) === nombre && await p.getByRole('heading', { level: 1, name: nombre }).isVisible(),
@@ -57,7 +58,10 @@ await correr('Portal: navegación', async () => {
   await dialogo.waitFor();
   const acciones = (await dialogo.getByRole('link').allInnerTexts()).map((x) => x.split('\n')[0].trim());
   ok(JSON.stringify(acciones) === JSON.stringify(ACCIONES), 'Agregar ofrece Evento, Lista, Nota y Gasto: ' + acciones.join(', '));
-  ok(await dialogo.getByText('Llega pronto').count() === 4, 'Las cuatro acciones avisan que llegan pronto');
+  for (const accion of ['Evento', 'Gasto']) {
+    ok(await dialogo.getByRole('link', { name: new RegExp(`^${accion}`) }).getByText('Llega pronto').count() === 1, `${accion} avisa que llega pronto`);
+  }
+  ok(await dialogo.getByRole('link', { name: /^Nota/ }).getByText('Llega pronto').count() === 0, 'Nota ya está disponible');
   await p.screenshot({ path: join(SALIDA, 'navegacion-agregar.png') });
   await p.keyboard.press('Escape');
   await dialogo.waitFor({ state: 'hidden' });
@@ -68,9 +72,9 @@ await correr('Portal: navegación', async () => {
   ok(true, 'El botón Cerrar (con nombre accesible) cierra el diálogo');
   await agregar.click();
   await dialogo.getByRole('link', { name: /^Nota/ }).click();
-  await p.waitForURL('**/notas');
-  await p.getByRole('heading', { name: 'Las notas llegan pronto' }).waitFor();
-  ok(await dialogo.isHidden(), 'Elegir Nota cierra el diálogo y lleva a Notas, que avisa que llega pronto');
+  await p.waitForURL('**/notas/nueva');
+  await p.getByRole('heading', { level: 1, name: 'Nueva nota' }).waitFor();
+  ok(await dialogo.isHidden() && await actual(p) === 'Notas', 'Elegir Nota cierra el diálogo y abre una nota nueva, con Notas como sección actual');
 
   seccion('Perfil');
   await irA(p, 'Perfil');

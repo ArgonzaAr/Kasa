@@ -1,6 +1,7 @@
-import { Pronto } from "@/componentes/Pronto";
+import { estilos } from "@/componentes/Formulario";
+import { ListaNotas } from "@/secciones/notas/ListaNotas";
 
-/** Notas: todavía no se construye. Esta carpeta es solo de la sección notas. */
+/** Notas. Las pantallas y componentes de la sección viven en `src/secciones/notas`. */
 export default function Notas() {
-  return <Pronto seccion="notas" />;
+  return <main className={estilos.pagina}><ListaNotas /></main>;
 }
