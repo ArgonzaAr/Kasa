@@ -50,7 +50,9 @@ await correr('Portal: navegación', async () => {
   for (const nombre of Object.keys(CONSTRUIDAS)) {
     await irA(p, nombre);
     await p.getByRole('heading', { level: 1, name: nombre }).waitFor();
-    ok(await actual(p) === nombre && await p.getByText(/llegan? pronto/i).count() === 0, `${nombre} abre su página, queda como actual y ya no dice "llega pronto"`);
+    // Next.js 16 (cacheComponents) deja Inicio oculto en el DOM, y ese sí dice "llega pronto": solo cuenta lo visible.
+    ok(await actual(p) === nombre && await p.getByText(/llegan? pronto/i).filter({ visible: true }).count() === 0,
+      `${nombre} abre su página, queda como actual y ya no dice "llega pronto"`);
   }
   for (const [nombre, aviso] of PRONTO) {
     await irA(p, nombre);
