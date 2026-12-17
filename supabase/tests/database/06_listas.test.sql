@@ -4,7 +4,7 @@
 -- Menor; las personales solo su dueño, ni el Administrador.
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(43);
+select plan(45);
 
 -- Personas de prueba ---------------------------------------------------------
 -- ana: Administradora de A | luis: Miembro de A | sofi: Menor de A | beto: Administrador de B
@@ -82,18 +82,24 @@ select throws_ok($$ update public.articulo_lista set agregado_por = '33333333-33
 select lives_ok($$ update public.articulo_lista set texto = 'Leche deslactosada' where id = 'c0000000-0000-0000-0000-000000000001' $$,
   'Sofía edita un artículo que agregó Ana');
 
-select is((with u as (update public.lista set nombre = 'Súper del mes' where id = 'b0000000-0000-0000-0000-000000000001' returning 1)
-           select count(*)::int from u), 1, 'Sofía renombra una lista familiar de Ana');
+select lives_ok($$ update public.lista set nombre = 'Súper del mes' where id = 'b0000000-0000-0000-0000-000000000001' $$,
+  'Sofía renombra una lista familiar de Ana');
+select is((select nombre from public.lista where id = 'b0000000-0000-0000-0000-000000000001'), 'Súper del mes', 'El nombre nuevo queda guardado');
 select throws_ok($$ update public.lista set visibilidad = 'personal', familia_id = null where id = 'b0000000-0000-0000-0000-000000000001' $$,
   '42501', 'Solo el dueño cambia si algo es Familiar o Personal', 'Sofía no vuelve personal una lista de Ana');
 select throws_ok($$ insert into public.articulo_lista (lista_id, texto) values ('b0000000-0000-0000-0000-000000000003', 'Espía') $$,
   '42501', null, 'Sofía no agrega artículos a la lista personal de Luis');
-select is((with u as (update public.lista set nombre = 'Hackeada' where id = 'b0000000-0000-0000-0000-000000000003' returning 1)
-           select count(*)::int from u), 0, 'Sofía no edita la lista personal de Luis');
-select is((with b as (delete from public.articulo_lista where id = 'c0000000-0000-0000-0000-000000000002' returning 1)
-           select count(*)::int from b), 0, 'Sofía no borra artículos de la lista personal de Luis');
-select is((with b as (delete from public.lista where id = 'b0000000-0000-0000-0000-000000000006' returning 1)
-           select count(*)::int from b), 1, 'Sofía borra una lista familiar');
+-- RLS no lanza error al cambiar o borrar lo que no se ve: no toca nada. Se revisa sin RLS.
+update public.lista set nombre = 'Hackeada' where id = 'b0000000-0000-0000-0000-000000000003';
+delete from public.articulo_lista where id = 'c0000000-0000-0000-0000-000000000002';
+reset role;
+select is((select nombre from public.lista where id = 'b0000000-0000-0000-0000-000000000003'), 'Regalos de Luis',
+  'Sofía no edita la lista personal de Luis');
+select is((select count(*)::int from public.articulo_lista where id = 'c0000000-0000-0000-0000-000000000002'), 1,
+  'Sofía no borra artículos de la lista personal de Luis');
+set local role authenticated;
+select lives_ok($$ delete from public.lista where id = 'b0000000-0000-0000-0000-000000000006' $$, 'Sofía borra una lista familiar');
+select is((select count(*)::int from public.lista where id = 'b0000000-0000-0000-0000-000000000006'), 0, 'La lista Fiesta ya no existe');
 
 -- Precio y cantidad solo en Compras (RF-47, RF-48) --------------------------------
 select throws_ok($$ insert into public.articulo_lista (lista_id, texto, precio_centavos) values ('b0000000-0000-0000-0000-000000000002', 'Barrer', 1000) $$,
@@ -124,8 +130,10 @@ set local request.jwt.claims to '{"sub":"11111111-1111-1111-1111-111111111111","
 select is((select count(*)::int from public.lista where visibilidad = 'personal'), 0, 'Ana (Administradora) no ve listas personales de nadie');
 select is((select count(*)::int from public.articulo_lista where id in ('c0000000-0000-0000-0000-000000000002', 'c0000000-0000-0000-0000-000000000003')), 0,
   'Ana no ve artículos de listas personales ajenas');
-select is((with b as (delete from public.lista where id in ('b0000000-0000-0000-0000-000000000003', 'b0000000-0000-0000-0000-000000000004') returning 1)
-           select count(*)::int from b), 0, 'Ana no borra listas personales ajenas');
+delete from public.lista where id in ('b0000000-0000-0000-0000-000000000003', 'b0000000-0000-0000-0000-000000000004');
+reset role;
+select is((select count(*)::int from public.lista where id in ('b0000000-0000-0000-0000-000000000003', 'b0000000-0000-0000-0000-000000000004')), 2,
+  'Ana no borra listas personales ajenas');
 
 -- Artículo ya cobrado (RN-17) --------------------------------------------------------
 reset role;
