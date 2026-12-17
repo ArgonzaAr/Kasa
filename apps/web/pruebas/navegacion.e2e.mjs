@@ -7,6 +7,11 @@ import { WEB, SALIDA, ok, seccion, conFamilia, contexto, entrar, cuentaConfirmad
 
 const SECCIONES = ['Inicio', 'Calendario', 'Listas', 'Notas', 'Finanzas', 'Perfil'];
 const ACCIONES = ['Evento', 'Lista', 'Nota', 'Gasto'];
+// Secciones ya construidas: ni su página ni su acción de Agregar dicen "llega pronto".
+// Cada sección se prueba a fondo en su propio pruebas/<sección>.e2e.mjs.
+const CONSTRUIDAS = { Listas: 'Lista' };
+const PRONTO = [['Calendario', 'El calendario llega pronto'], ['Listas', 'Las listas llegan pronto'], ['Notas', 'Las notas llegan pronto'],
+  ['Finanzas', 'Las finanzas llegan pronto']].filter(([s]) => !(s in CONSTRUIDAS));
 /** Nombre de la sección marcada como actual en la navegación. */
 const actual = async (p) => (await navegacion(p).locator('[aria-current="page"]').innerText()).trim();
 
@@ -42,7 +47,12 @@ await correr('Portal: navegación', async () => {
   ok(chicos.length === 0, 'Todo lo tocable de la navegación mide al menos 44 × 44' + (chicos.length ? ': ' + chicos.join(', ') : ''));
   await p.screenshot({ path: join(SALIDA, 'navegacion-inicio.png') });
 
-  for (const [nombre, aviso] of [['Calendario', 'El calendario llega pronto'], ['Listas', 'Las listas llegan pronto'], ['Notas', 'Las notas llegan pronto'], ['Finanzas', 'Las finanzas llegan pronto']]) {
+  for (const nombre of Object.keys(CONSTRUIDAS)) {
+    await irA(p, nombre);
+    await p.getByRole('heading', { level: 1, name: nombre }).waitFor();
+    ok(await actual(p) === nombre && await p.getByText(/llegan? pronto/i).count() === 0, `${nombre} abre su página, queda como actual y ya no dice "llega pronto"`);
+  }
+  for (const [nombre, aviso] of PRONTO) {
     await irA(p, nombre);
     await p.getByRole('heading', { name: aviso }).waitFor();
     ok(await actual(p) === nombre && await p.getByRole('heading', { level: 1, name: nombre }).isVisible(),
@@ -57,7 +67,11 @@ await correr('Portal: navegación', async () => {
   await dialogo.waitFor();
   const acciones = (await dialogo.getByRole('link').allInnerTexts()).map((x) => x.split('\n')[0].trim());
   ok(JSON.stringify(acciones) === JSON.stringify(ACCIONES), 'Agregar ofrece Evento, Lista, Nota y Gasto: ' + acciones.join(', '));
-  ok(await dialogo.getByText('Llega pronto').count() === 4, 'Las cuatro acciones avisan que llegan pronto');
+  const disponibles = Object.values(CONSTRUIDAS);
+  for (const accion of ACCIONES) {
+    const pronto = await dialogo.getByRole('link', { name: new RegExp(`^${accion}`) }).getByText('Llega pronto').count() === 1;
+    ok(pronto === !disponibles.includes(accion), `${accion} ${disponibles.includes(accion) ? 'ya está disponible' : 'avisa que llega pronto'}`);
+  }
   await p.screenshot({ path: join(SALIDA, 'navegacion-agregar.png') });
   await p.keyboard.press('Escape');
   await dialogo.waitFor({ state: 'hidden' });
