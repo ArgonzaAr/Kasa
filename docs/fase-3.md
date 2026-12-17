@@ -52,7 +52,18 @@ Cada sección tiene sus carpetas y su punto para conectar el +, así que dos per
 - **Pruebas**: `supabase/tests/database/06_listas.test.sql` (pgTAP, 45), `packages/compartido/test/listas.test.ts` (total de $101 del criterio de RF-48) y `apps/web/pruebas/listas.e2e.mjs` (tres personas en vivo, Menor incluido).
 - **Pendiente**: registrar la compra como gasto (RF-49, Fase 4), limpiar hechos y reordenar (RF-22, Podría), marcar artículos sin conexión en el teléfono (S7) y avisos de actividad (RF-45).
 
+## Sprint 1, tarea 2: Notas
+
+- **Qué hace**: notas de texto o con casillas, con título opcional, Familiar o Personal (se elige al crearla y la tarjeta siempre lo dice) y fijadas arriba. La lista se ordena con las fijadas primero y luego por la última edición, y se filtra en Todas, Familiares y Personales. El + abre "Nueva nota"; al guardar o borrar se regresa a Notas con un aviso temporal.
+- **En vivo**: web y móvil escuchan la tabla `nota` con Realtime (`suscribirNotas` en `packages/compartido/src/datos/notas.ts`). Una nota nueva, editada, fijada o una casilla marcada aparece en las otras pantallas sin recargar; un borrado llega solo con el id. Además se vuelve a leer al reconectar y al regresar a la pestaña o a la app, por si algo se perdió sin conexión.
+- **Casillas**: se marcan directo desde la nota, sin entrar a editar. Al editar, si alguien más cambia la nota se avisa ("Si guardas, se queda tu versión") con la opción de ver la versión nueva; si alguien la borra, guardar la crea de nuevo. Nunca se pierde lo escrito.
+- **Permisos** (sin cambios en las políticas de la Fase 2): una nota Familiar la ve toda la familia y la editan o borran su dueño o un adulto (Administrador o Miembro); un Menor solo edita, marca o borra las suyas. Una Personal solo la ve su dueño, ni el Administrador. Solo el dueño cambia Familiar o Personal. La interfaz solo oculta (`puedeEditarNota` en `packages/compartido/src/dominio/notas.ts`).
+- **Base** (`supabase/migrations/20261216000001_notas.sql`): el contenido tiene una de dos formas, `{"tipo":"texto","texto":…}` o `{"tipo":"casillas","casillas":[{"id","texto","hecha"}]}`, y una restricción lo revisa junto con los límites (título 120, texto 10,000, hasta 100 casillas de 300). Las notas con el `{}` de antes pasan a texto vacío. Índice para el orden de la lista. Los tipos generados no cambian.
+- **Pruebas**: `supabase/tests/database/06_notas.test.sql` (39 revisiones pgTAP: forma del contenido, límites, Realtime y permisos por rol), `packages/compartido/test/notas.test.ts` (reglas de dominio) y `apps/web/pruebas/notas.e2e.mjs` (crear, Personal, en vivo entre dos personas, aviso al editar, Menor, fijar y borrar). `navegacion.e2e.mjs` ya no espera "llega pronto" en Notas.
+- **Pendiente de decidir**: si un Menor debería poder marcar casillas de las notas familiares de otros (hoy no, igual que la matriz de permisos). Fotos y adjuntos quedan para la V2.
+
 ## Sin probar
 
 - La app móvil solo se revisó con tipos y con el bundle de Android de CI (`expo export`); falta probarla en un teléfono: barra inferior, hoja del +, VoiceOver y TalkBack, y letra grande del sistema.
 - Listas en el teléfono: marcar y desmarcar con dos teléfonos a la vez (cambios en vivo), teclado decimal de precio y cantidad, VoiceOver y TalkBack en la casilla de cada artículo, letra grande y la confirmación al borrar.
+- Notas en el teléfono: crear de texto y de casillas, Enter para la siguiente casilla, marcar en vivo con otra persona en web, volver a primer plano después de un rato sin conexión, borrar con la alerta del sistema, y que Guardar y Cancelar regresen a Notas también cuando se abrió desde el +.

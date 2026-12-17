@@ -1,0 +1,275 @@
+/* Sección Notas: lista, tarjetas, vista de una nota y editor. Tokens de @kasa/compartido. */
+.columna {
+  width: 100%;
+  max-width: 720px;
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+.angosta {
+  composes: columna;
+  max-width: 560px;
+}
+.encabezado {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+.titulo {
+  font-size: 32px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  overflow-wrap: anywhere;
+}
+.nueva {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 48px;
+  padding: 0 20px;
+  border-radius: 14px;
+  background: var(--kasa-marca);
+  color: var(--kasa-sobre-marca);
+  font-weight: 600;
+  text-decoration: none;
+}
+.nueva:hover {
+  background: var(--kasa-marca-presionada);
+}
+.regresar {
+  align-self: flex-start;
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  font-weight: 600;
+  text-decoration: none;
+}
+.avisoTemporal {
+  padding: 12px 16px;
+  border-radius: 14px;
+  background: var(--kasa-azul-claro);
+  color: var(--kasa-marca-texto);
+  font-weight: 600;
+}
+.grupo {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.grupoTitulo {
+  font-size: 18px;
+  font-weight: 700;
+}
+.tarjetas {
+  list-style: none;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 12px;
+}
+.tarjeta {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  height: 100%;
+  min-height: 120px;
+  padding: 16px;
+  border-radius: 18px;
+  border: 1.5px solid var(--kasa-borde);
+  background: var(--kasa-superficie);
+  color: var(--kasa-tinta);
+  text-decoration: none;
+}
+.tarjeta:hover {
+  background: var(--kasa-azul-claro);
+}
+.tarjetaTitulo {
+  font-size: 17px;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+.tarjetaResumen {
+  flex: 1;
+  color: var(--kasa-secundario);
+  font-size: 15px;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+.meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  color: var(--kasa-secundario);
+  font-size: 14px;
+}
+.chip {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 10px;
+  border-radius: 999px;
+  border: 1.5px solid var(--kasa-borde);
+  background: var(--kasa-fondo);
+  color: var(--kasa-marca-texto);
+  font-size: 13px;
+  font-weight: 600;
+}
+.chipPersonal {
+  composes: chip;
+  background: var(--kasa-azul-claro);
+  border-color: transparent;
+}
+
+/* Vista de una nota */
+.cuerpo {
+  font-size: 17px;
+  line-height: 1.5;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.casillas {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.casilla {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 48px;
+  padding: 4px 8px;
+  border-radius: 14px;
+  cursor: pointer;
+  font-size: 17px;
+}
+.casilla:hover {
+  background: var(--kasa-superficie);
+}
+.casilla input {
+  width: 24px;
+  height: 24px;
+  flex: none;
+  accent-color: var(--kasa-marca);
+  cursor: inherit;
+}
+.casilla:has(input:disabled) {
+  cursor: default;
+}
+.casillaHecha {
+  color: var(--kasa-secundario);
+  text-decoration: line-through;
+}
+.ayuda {
+  color: var(--kasa-secundario);
+  font-size: 15px;
+  line-height: 1.45;
+}
+.acciones {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.acciones > * {
+  flex: 1 1 160px;
+}
+
+/* Editor */
+.area {
+  min-height: 200px;
+  border-radius: 14px;
+  border: 1.5px solid var(--kasa-borde);
+  background: var(--kasa-superficie);
+  color: var(--kasa-tinta);
+  padding: 14px 16px;
+  font: inherit;
+  font-size: 17px;
+  line-height: 1.5;
+  resize: vertical;
+}
+.area:focus {
+  outline: none;
+  border-color: var(--kasa-marca-texto);
+}
+.filaCasilla {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.filaCasilla input[type="checkbox"] {
+  width: 24px;
+  height: 24px;
+  margin: 0 10px;
+  flex: none;
+  accent-color: var(--kasa-marca);
+}
+.entradaCasilla {
+  flex: 1;
+  min-width: 0;
+  height: 48px;
+  border-radius: 14px;
+  border: 1.5px solid var(--kasa-borde);
+  background: var(--kasa-superficie);
+  color: var(--kasa-tinta);
+  padding: 0 14px;
+  font: inherit;
+  font-size: 17px;
+}
+.entradaCasilla:focus {
+  outline: none;
+  border-color: var(--kasa-marca-texto);
+}
+.quitar {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  flex: none;
+  border-radius: 14px;
+  border: 0;
+  background: transparent;
+  color: var(--kasa-secundario);
+  cursor: pointer;
+}
+.quitar:hover {
+  background: var(--kasa-azul-claro);
+}
+.agregarCasilla {
+  align-self: flex-start;
+  min-height: 44px;
+  padding: 0 12px;
+  border-radius: 14px;
+  border: 0;
+  background: transparent;
+  color: var(--kasa-marca-texto);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+.agregarCasilla:hover {
+  background: var(--kasa-azul-claro);
+}
+.interruptor {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 44px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.interruptor input {
+  width: 24px;
+  height: 24px;
+  accent-color: var(--kasa-marca);
+}
+.cambioRemoto {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 16px;
+  border-radius: 14px;
+  background: var(--kasa-azul-claro);
+  color: var(--kasa-tinta);
+}
