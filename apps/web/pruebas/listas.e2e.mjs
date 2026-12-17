@@ -13,6 +13,8 @@ const LIMITE_EN_VIVO = 5000;
 
 const casilla = (p, texto) => p.getByRole('checkbox', { name: new RegExp(`^${texto}`) });
 const formAgregar = (p) => p.getByRole('form', { name: 'Agregar a la lista' });
+/** Next.js 16 (cacheComponents) deja ocultas en el DOM las páginas ya visitadas; getByText y getByLabel también las encuentran. */
+const visible = (l) => l.filter({ visible: true });
 const abrirLista = async (p, nombre) => {
   await irA(p, 'Listas');
   await p.getByRole('heading', { level: 1, name: 'Listas' }).waitFor();
@@ -133,17 +135,17 @@ await correr('Portal: listas', async () => {
   await abrirLista(sofia, 'Por hacer');
   ok(await formAgregar(sofia).getByLabel('Precio (opcional)').count() === 0, 'Una lista de Tareas no pide precio');
   await agregar(sofia, 'Sacar la basura');
-  await sofia.getByText('Cambiar o borrar la lista').click();
-  ok(await sofia.getByRole('radiogroup', { name: '¿Quién la ve?' }).count() === 0 && await sofia.getByText('Solo quien la creó puede volverla personal.').isVisible(),
+  await visible(sofia.getByText('Cambiar o borrar la lista')).click();
+  ok(await sofia.getByRole('radiogroup', { name: '¿Quién la ve?' }).count() === 0 && await visible(sofia.getByText('Solo quien la creó puede volverla personal.')).isVisible(),
     'Quien no creó la lista no puede volverla personal');
-  await sofia.getByLabel('Nombre de la lista').fill('Pendientes de la casa');
+  await visible(sofia.getByLabel('Nombre de la lista')).fill('Pendientes de la casa');
   await sofia.getByRole('button', { name: 'Guardar cambios' }).click();
   await sofia.getByRole('heading', { level: 1, name: 'Pendientes de la casa' }).waitFor();
   ok(true, 'Sofía (Menor) renombra una lista familiar');
 
   await ana.goto(`${WEB}/listas/${regalos}`);
   await ana.getByRole('heading', { level: 1, name: 'Regalos de Navidad' }).waitFor();
-  await ana.getByText('Cambiar o borrar la lista').click();
+  await visible(ana.getByText('Cambiar o borrar la lista')).click();
   await ana.getByRole('button', { name: 'Borrar lista' }).click();
   await ana.waitForURL('**/listas');
   await ana.getByRole('link', { name: /^Súper/ }).waitFor();
