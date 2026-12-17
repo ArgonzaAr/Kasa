@@ -45,6 +45,18 @@ await correr('Portal: notas', async () => {
             (select id from auth.users where email = '${correoDe('Ana')}')`) === 't', 'Lo Personal se guarda sin familia (RN-15)');
   await ana.screenshot({ path: join(SALIDA, 'notas-lista.png') });
 
+  // El portal oculta las páginas en lugar de cerrarlas (cacheComponents): la tercera vez
+  // Nueva nota debe abrir vacía, no con lo de antes ni con el botón en "Un momento…".
+  await ana.getByRole('link', { name: '+ Nueva nota' }).click();
+  await ana.waitForURL('**/notas/nueva');
+  const guardarNota = ana.getByRole('button', { name: 'Guardar nota' });
+  ok(await ana.getByLabel('Título').inputValue() === ''
+      && await ana.getByRole('radio', { name: 'Familiar' }).getAttribute('aria-checked') === 'true'
+      && await guardarNota.count() === 1 && await guardarNota.isEnabled(),
+    'Al volver a Nueva nota, el formulario está vacío, es Familiar y "Guardar nota" está disponible');
+  await ana.getByRole('button', { name: 'Cancelar' }).click();
+  await ana.waitForURL('**/notas');
+
   seccion('Otra persona de la familia');
   async function integrante(nombre, rol) {
     const correo = await cuentaConfirmada(nombre);
@@ -137,6 +149,9 @@ await correr('Portal: notas', async () => {
 
   await tarjeta(ana, 'Clave del wifi de la casa').click();
   await enNota(ana);
+  await ana.getByRole('heading', { name: 'Clave del wifi de la casa' }).waitFor();
+  ok(await ana.getByRole('heading', { name: 'Editar nota' }).count() === 0 && await ana.getByRole('button', { name: 'Editar' }).isVisible(),
+    'Al volver a abrir la nota que editó, Ana ve la nota y no el editor');
   await ana.getByRole('button', { name: 'Borrar' }).click();
   await ana.waitForURL('**/notas');
   await ana.getByText('Nota borrada').waitFor();
