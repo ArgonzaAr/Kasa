@@ -58,8 +58,8 @@ jobs:
             echo "::error::Los tipos no coinciden con las migraciones. Corre 'pnpm db:types' y súbelos."; exit 1; }
 
   # Flujos 1, 2 y 7 de la especificación (cierre de la Fase 2). Todo corre dentro de la
-  # máquina de Actions: Supabase local (base, Auth, buzón Mailpit, Storage y la función
-  # menores) y el portal construido contra esa base. No usa secretos ni toca kasa-dev.
+  # máquina de Actions: Supabase local (base, Auth, buzón Mailpit, Storage y las funciones
+  # menores y avisos) y el portal construido contra esa base. No usa secretos ni toca kasa-dev.
   flujos:
     name: Flujos de punta a punta (portal y Supabase local)
     runs-on: ubuntu-latest
@@ -77,6 +77,9 @@ jobs:
         with:
           version: 3.5.0
       - run: pnpm install --frozen-lockfile --filter @kasa/web...
+      # La función avisos manda a un Expo Push falso que levanta su prueba en :54399 (SPEC 05).
+      - name: Variables locales de las funciones
+        run: echo "EXPO_PUSH_URL=http://host.docker.internal:54399" > supabase/functions/.env
       - name: Levantar Supabase local
         run: supabase start -x studio,postgres-meta,imgproxy,logflare,vector,supavisor
       - name: Llaves locales para el portal y las pruebas
@@ -130,6 +133,9 @@ jobs:
       - name: Función menores (permisos)
         if: ${{ !cancelled() && steps.portal.outcome == 'success' }}
         run: node supabase/tests/funciones/menores.mjs
+      - name: Función avisos (recordatorios, listas y Expo Push simulado)
+        if: ${{ !cancelled() && steps.portal.outcome == 'success' }}
+        run: node supabase/tests/funciones/avisos.mjs
       - name: Bitácoras si algo falló
         if: failure()
         run: |

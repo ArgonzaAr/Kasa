@@ -500,7 +500,9 @@
     }
   },
   // La función menores revisa la sesión de quien llama con getUser (ADR-003).
+  // La función avisos la llama pg_cron con su propia llave y la revisa ella misma (SPEC 05).
   "functions": {
-    "menores": { "verify_jwt": false }
+    "menores": { "verify_jwt": false },
+    "avisos": { "verify_jwt": false }
   }
 }

@@ -98,7 +98,7 @@ export function EditorEvento({ inicial, puedeCambiarVisibilidad, textoGuardar, a
           onChange={(e) => cambiar({ anticipacion: e.target.value as Anticipacion })}>
           {ANTICIPACIONES.map((a) => <option key={a} value={a}>{nombreAnticipacion[a]}</option>)}
         </select>
-        <span id={`${idAviso}-ayuda`} className={estilos.ayuda}>Guardamos tu preferencia; los avisos en el teléfono llegan pronto.</span>
+        <span id={`${idAviso}-ayuda`} className={estilos.ayuda}>Te llega al teléfono como notificación. Puedes apagar los avisos en Perfil, Avisos.</span>
       </div>
 
       <AvisoError mensaje={error} />

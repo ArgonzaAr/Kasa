@@ -12,6 +12,7 @@ import { HojaInferior } from "../../componentes/HojaInferior";
 import { Segmentado } from "../../componentes/Opciones";
 import { AvisoError, Enlace } from "../../componentes/Pantalla";
 import { useTema, familia } from "../../tema";
+import { activarAvisos, type EstadoPermiso } from "../../datos/push";
 import { CampoElegir } from "./Piezas";
 import { SelectorMomento } from "./SelectorMomento";
 
@@ -32,6 +33,7 @@ export function EditorEvento({ inicial, puedeCambiarVisibilidad, textoGuardar, a
   const [error, setError] = useState<string | null>(null);
   const [guardando, setGuardando] = useState(false);
   const [eligiendoAviso, setEligiendoAviso] = useState(false);
+  const [permiso, setPermiso] = useState<EstadoPermiso | null>(null);
   const cambiar = (x: Partial<CamposEvento>) => setCampos((prev) => ({ ...prev, ...x }));
 
   async function guardar() {
@@ -109,7 +111,11 @@ export function EditorEvento({ inicial, puedeCambiarVisibilidad, textoGuardar, a
 
       <View style={{ gap: espacio.xs }}>
         <CampoElegir etiqueta="Avísame" valor={nombreAnticipacion[campos.anticipacion]} vacio="" alPresionar={() => setEligiendoAviso(true)} />
-        {ayuda("Guardamos tu preferencia; los avisos en el teléfono llegan pronto.")}
+        {ayuda(permiso === "negado"
+          ? "Las notificaciones de Kasa están apagadas en este teléfono. Actívalas en Ajustes para que te llegue el aviso."
+          : permiso === "no-disponible"
+            ? "Este aparato no recibe notificaciones; el aviso queda en Perfil, Avisos."
+            : "Te llega como notificación. Puedes apagar los avisos en Perfil, Avisos.")}
       </View>
       <HojaInferior abierta={eligiendoAviso} alCerrar={() => setEligiendoAviso(false)} titulo="Avísame">
         <View accessibilityRole="radiogroup" accessibilityLabel="Avísame">
@@ -120,6 +126,8 @@ export function EditorEvento({ inicial, puedeCambiarVisibilidad, textoGuardar, a
                 onPress={() => {
                   cambiar({ anticipacion: a });
                   setEligiendoAviso(false);
+                  // El permiso se pide aquí, cuando la persona quiere un aviso, y no al abrir la app.
+                  if (a !== "ninguno") void activarAvisos().then(setPermiso);
                 }}
                 style={({ pressed }) => ({ flexDirection: "row", alignItems: "center", justifyContent: "space-between", minHeight: 52,
                   paddingHorizontal: espacio.m, borderRadius: radio.control, backgroundColor: pressed || activo ? colores.azulClaro : "transparent" })}>

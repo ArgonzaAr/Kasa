@@ -14,6 +14,7 @@ export const ICONOS = {
   cerrar: "M6.5 6.5l11 11M17.5 6.5l-11 11",
   reintentar: "M19.5 12a7.5 7.5 0 1 1-2.2-5.3M19.5 4v4h-4",
   siguiente: "M9.5 6l6 6-6 6",
+  avisos: "M6 16.5V11a6 6 0 1 1 12 0v5.5l1.5 2h-15zM10 20.5a2 2 0 0 0 4 0",
 } as const;
 
 export type NombreIcono = keyof typeof ICONOS;

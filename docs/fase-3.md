@@ -84,6 +84,38 @@ Cada sección tiene sus carpetas y su punto para conectar el +, así que dos per
 - **Finanzas**: Inicio no tiene bloque de dinero. Pagos por vencer y total del mes (RF-11 en su parte de dinero, RF-29) llegan con la spec de Finanzas, que agrega su propio bloque.
 - **Pruebas**: `packages/compartido/test/inicio.test.ts` (zona horaria, medianoche, 29 de febrero, orden de listas y notas) y `apps/web/pruebas/inicio.e2e.mjs`. `navegacion.e2e.mjs` revisa que Inicio ya no diga "llega pronto".
 
+## Notificaciones (SPEC 05)
+
+- **Qué hace**:
+  - Los recordatorios de eventos llegan al teléfono a su hora. Los anuales se reprograman solos.
+  - Si alguien agrega algo a una lista familiar, los demás reciben "Luis agregó Leche a Súper". Lo que llega seguido se junta: "Luis agregó 3 cosas a Súper".
+  - Quien administra recibe "Ana se unió a la familia".
+  - Cada quien elige en Perfil → Avisos qué recibe: Recordatorios de eventos, Listas y Familia (esta última solo quien administra). Ahí ve también los últimos 30 avisos.
+  - En el portal no hay push: se ven la bandeja y las preferencias.
+- **Cómo funciona**:
+  - `aviso` es a la vez la bandeja y la cola de envío (`enviado_en` nulo = falta decidir el push).
+  - Disparadores crean los avisos de listas y de familia, y mover un evento recalcula los recordatorios de todos.
+  - `pg_cron` llama cada minuto a la Edge Function `avisos`, que convierte los recordatorios vencidos en avisos (`avisos_preparar`), toma los pendientes con `for update skip locked` (`avisos_por_enviar`), los manda a Expo Push en tandas de 100 y, a los 15 minutos, lee los recibos para borrar los teléfonos que ya no existen.
+  - Un aviso de lista espera 2 minutos sin cambios (o 10 desde el primero) para juntar lo que llega seguido. Un recordatorio con más de 1 hora de atraso no sale por push.
+- **Horas**: un recordatorio de todo el día avisa a las 9:00 de la zona horaria de la familia (`familia.zona_horaria`), como pide RF-44.
+- **Teléfono** (`apps/movil/src/datos/push.ts`):
+  - el permiso se pide al elegir "Avísame" o al prender un aviso, nunca al abrir la app;
+  - el token se registra con `registrar_dispositivo`, que lo reasigna si el teléfono cambia de dueño, y se borra al cerrar sesión;
+  - tocar un aviso abre el evento, la lista o Mi familia, también con la app cerrada;
+  - solo se siguen las rutas de `rutaDeAviso`.
+- **Dónde está**:
+  - base en `supabase/migrations/20261218000001_avisos.sql`;
+  - función en `supabase/functions/avisos`;
+  - datos y dominio en `packages/compartido/src/{datos,dominio}/avisos.ts`;
+  - pantallas en `apps/web/src/secciones/avisos/` y `apps/movil/src/app/(app)/perfil/avisos.tsx`.
+- **Configuración de kasa-dev**: la llave de la función y la dirección en Vault, Firebase y un APK nuevo. Ver `docs/fase-2.md`, "Avisos en kasa-dev".
+- **Pruebas**:
+  - `supabase/tests/database/08_avisos.test.sql` (pgTAP);
+  - `supabase/tests/funciones/avisos.mjs`, que corre contra un Expo Push falso en :54399 (CI pone `EXPO_PUSH_URL` en `supabase/functions/.env`);
+  - `packages/compartido/test/avisos.test.ts`;
+  - `apps/web/pruebas/avisos.e2e.mjs`.
+- **Para Finanzas**: los pagos por vencer y las liquidaciones se agregan como tipos de aviso nuevos (restricciones `aviso_tipo` y `preferencia_tipo`) sobre esta misma función.
+
 ## Sin probar
 
 - La app móvil solo se revisó con tipos y con el bundle de Android de CI (`expo export`); falta probarla en un teléfono: barra inferior, hoja del +, VoiceOver y TalkBack, y letra grande del sistema.
@@ -91,3 +123,4 @@ Cada sección tiene sus carpetas y su punto para conectar el +, así que dos per
 - Notas en el teléfono: crear de texto y de casillas, Enter para la siguiente casilla, marcar en vivo con otra persona en web, volver a primer plano después de un rato sin conexión, borrar con la alerta del sistema, y que Guardar y Cancelar regresen a Notas también cuando se abrió desde el +.
 - Calendario en el teléfono: en un iPhone simulado se vieron Mes, Nuevo evento, un evento y los selectores de fecha y hora con datos simulados. Falta usarlo de verdad en iPhone y Android: elegir fecha y hora, guardar, editar, borrar, cambios en vivo, VoiceOver, TalkBack y letra grande.
 - Inicio en el teléfono: los tres bloques con datos reales, Hoy y Mañana al pasar la medianoche con la app abierta, volver a primer plano, tocar eventos, listas y notas para abrir su pestaña y regresar, VoiceOver y TalkBack (que el cumpleaños automático no se anuncie como botón) y letra grande.
+- Avisos en el teléfono: el permiso al elegir "Avísame", que llegue un recordatorio con la app cerrada y que tocarlo abra el evento, que llegue el aviso de lista, el estado del permiso en Perfil → Avisos (Activar avisos y Abrir Ajustes), cerrar sesión y entrar con otra persona en el mismo teléfono, VoiceOver y TalkBack en los interruptores, y letra grande. Necesita Firebase y un APK nuevo. iOS espera la cuenta de Apple Developer.
