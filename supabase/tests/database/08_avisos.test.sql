@@ -53,9 +53,9 @@ select is((select enviar_en from public.recordatorio where evento_id = 'e0000000
 insert into public.evento (id, familia_id, duenio_id, visibilidad, titulo, tipo, inicio, todo_el_dia, regla_repeticion) values
   ('e0000000-0000-0000-0000-000000000003', 'aaaaaaaa-0000-0000-0000-000000000000', '11111111-1111-1111-1111-111111111111', 'familiar', 'Cumpleaños de la abuela', 'cumpleanios',
    '1950-01-01 12:00Z', true, 'FREQ=YEARLY'),
-  ('e0000000-0000-0000-0000-000000000004', 'aaaaaaaa-0000-0000-0000-000000000000', '11111111-1111-1111-1111-111111111111', 'familiar', 'Dentista',
+  ('e0000000-0000-0000-0000-000000000004', 'aaaaaaaa-0000-0000-0000-000000000000', '11111111-1111-1111-1111-111111111111', 'familiar', 'Dentista', 'evento',
    now() + interval '5 minutes', false, null),
-  ('e0000000-0000-0000-0000-000000000005', 'aaaaaaaa-0000-0000-0000-000000000000', '11111111-1111-1111-1111-111111111111', 'familiar', 'Junta vieja',
+  ('e0000000-0000-0000-0000-000000000005', 'aaaaaaaa-0000-0000-0000-000000000000', '11111111-1111-1111-1111-111111111111', 'familiar', 'Junta vieja', 'evento',
    now() - interval '3 hours', false, null);
 insert into public.recordatorio (usuario_id, evento_id, anticipacion, enviar_en) values
   ('11111111-1111-1111-1111-111111111111', 'e0000000-0000-0000-0000-000000000004', '10 minutes', now() - interval '5 minutes'),

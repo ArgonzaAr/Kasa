@@ -307,10 +307,9 @@ revoke execute on function public.avisos_preparar, public.avisos_por_enviar, pub
 grant execute on function public.avisos_preparar, public.avisos_por_enviar, public.avisos_registrar_envios,
   public.avisos_por_revisar, public.avisos_registrar_recibos to service_role;
 
-revoke execute on all functions in schema privado from public, anon, authenticated;
--- Excepción de la Fase 2: las políticas RLS llaman a estas funciones con el rol de quien consulta.
-grant execute on function privado.familia_de_gasto, privado.familia_de_cuenta, privado.participa_en_gasto
-  to authenticated;
+-- Las funciones internas de esta migración no se llaman desde la API.
+revoke execute on function privado.zona_de, privado.momento_aviso, privado.texto_momento, privado.recalcular_recordatorios,
+  privado.avisar_articulo, privado.avisar_integrante from public, anon, authenticated;
 
 -- Planificador -------------------------------------------------------------------------
 
