@@ -1,6 +1,9 @@
 import { createClient } from "@supabase/supabase-js";
 import { describe, expect, it } from "vitest";
-import { cumpleaniosDeIntegrantes, leerCalendario, leerEventos, REGLA_ANUAL, repetirCadaAnio, type Evento } from "../src/datos";
+import {
+  borradorDeEvento, borrarEvento, calcularAviso, crearEvento, cumpleaniosDeIntegrantes, editarEvento, leerAnticipacion, leerCalendario,
+  leerEventos, puedeEditarEvento, REGLA_ANUAL, repetirCadaAnio, validarEvento, type BorradorEvento, type Evento,
+} from "../src/datos";
 import type { ClienteKasa, Database } from "../src/db";
 
 /** Cliente real con la red simulada: guarda la dirección pedida y responde lo que se le diga. */
@@ -106,5 +109,136 @@ describe("eventos anuales creados a mano", () => {
       : [{ rol: "miembro", desde: "2026-01-01T00:00:00Z", usuario: { id: "u1", nombre: "Ana", color: "rosa", foto_ruta: null, fecha_nacimiento: "1990-12-20" } }]);
     const eventos = await leerCalendario(db, "f1", diciembre);
     expect(eventos.map((e) => [e.id, e.inicio.slice(0, 10)])).toEqual([["e9", "2026-12-15"], ["cumpleanios-u1", "2026-12-20"], ["e1", "2026-12-24"]]);
+  });
+});
+
+/** Simula la base por tabla y método, y guarda lo que se escribió. */
+function baseFalsa(responder: (tabla: string, metodo: string) => { cuerpo: unknown; estado?: number }) {
+  const escrito: { tabla: string; metodo: string; cuerpo: Record<string, unknown> | null }[] = [];
+  const db: ClienteKasa = createClient<Database>("http://kasa.local", "llave", {
+    auth: { persistSession: false, autoRefreshToken: false },
+    global: {
+      fetch: async (url, o) => {
+        const tabla = new URL(String(url)).pathname.split("/").pop()!;
+        const metodo = o?.method ?? "GET";
+        escrito.push({ tabla, metodo, cuerpo: o?.body ? JSON.parse(String(o.body)) : null });
+        const r = responder(tabla, metodo);
+        return new Response(JSON.stringify(r.cuerpo), { status: r.estado ?? 200, headers: { "Content-Type": "application/json" } });
+      },
+    },
+  });
+  return { db, escrito };
+}
+
+const borrador: BorradorEvento = {
+  titulo: "  Cena   familiar ", tipo: "evento", inicio: new Date(2099, 11, 24, 20, 0), fin: null, todoElDia: false,
+  visibilidad: "familiar", anticipacion: "ninguno",
+};
+const quien = { usuarioId: "u1", familiaId: "f1" };
+const guardado: Evento = {
+  id: "e1", duenioId: "u1", color: "morado", visibilidad: "familiar", titulo: "Cena", tipo: "evento",
+  inicio: "2099-12-24T12:00:00Z", fin: null, todoElDia: true, reglaRepeticion: null,
+};
+
+describe("validarEvento", () => {
+  it("pide título y que el fin no sea antes del inicio", () => {
+    expect(validarEvento(borrador)).toBeNull();
+    expect(validarEvento({ ...borrador, titulo: "  " })).toBe("Escribe un título.");
+    expect(validarEvento({ ...borrador, titulo: "a".repeat(121) })).toMatch(/120/);
+    expect(validarEvento({ ...borrador, inicio: new Date(NaN) })).toBe("Elige cuándo empieza.");
+    expect(validarEvento({ ...borrador, fin: new Date(2099, 11, 24, 19, 0) })).toBe("El fin no puede ser antes del inicio.");
+  });
+
+  it("en todo el día compara fechas, no horas", () => {
+    expect(validarEvento({ ...borrador, todoElDia: true, fin: new Date(2099, 11, 24, 1, 0) })).toBeNull();
+  });
+});
+
+describe("crearEvento", () => {
+  it("todo el día se guarda a las 12:00 UTC de su fecha y vuelve al formulario con la misma fecha", async () => {
+    const { db, escrito } = baseFalsa(() => ({ cuerpo: { ...fila, inicio: "2099-12-24T12:00:00+00:00", todo_el_dia: true }, estado: 201 }));
+    const { evento } = await crearEvento(db, { ...quien, borrador: { ...borrador, todoElDia: true } });
+    expect(escrito).toHaveLength(1);
+    expect(escrito[0]!.cuerpo).toMatchObject({ titulo: "Cena familiar", inicio: "2099-12-24T12:00:00.000Z", todo_el_dia: true, regla_repeticion: null, duenio_id: "u1", familia_id: "f1" });
+    const b = borradorDeEvento(evento, "ninguno");
+    expect([b.inicio.getFullYear(), b.inicio.getMonth(), b.inicio.getDate()]).toEqual([2099, 11, 24]);
+  });
+
+  it("personal va sin familia y un cumpleaños se repite cada año", async () => {
+    const { db, escrito } = baseFalsa(() => ({ cuerpo: fila, estado: 201 }));
+    await crearEvento(db, { ...quien, borrador: { ...borrador, visibilidad: "personal", tipo: "cumpleanios" } });
+    expect(escrito[0]!.cuerpo).toMatchObject({ visibilidad: "personal", familia_id: null, regla_repeticion: REGLA_ANUAL });
+  });
+
+  it("guarda el aviso de 1 día antes", async () => {
+    const { db, escrito } = baseFalsa((tabla, metodo) => tabla === "evento"
+      ? { cuerpo: { ...fila, inicio: borrador.inicio.toISOString() }, estado: 201 }
+      : { cuerpo: metodo === "PATCH" ? [] : null, estado: metodo === "POST" ? 201 : 200 });
+    const r = await crearEvento(db, { ...quien, borrador: { ...borrador, anticipacion: "1dia" } });
+    expect(r.recordatorioGuardado).toBe(true);
+    expect(escrito.at(-1)).toEqual({ tabla: "recordatorio", metodo: "POST", cuerpo: {
+      anticipacion: "1 day", enviar_en: new Date(2099, 11, 23, 20, 0).toISOString(), enviado: false, evento_id: "e1", usuario_id: "u1",
+    } });
+  });
+
+  it("si solo falla el aviso, el evento queda creado y lo dice", async () => {
+    const { db } = baseFalsa((tabla) => tabla === "evento" ? { cuerpo: fila, estado: 201 } : { cuerpo: { message: "boom", code: "XX000" }, estado: 400 });
+    expect(await crearEvento(db, { ...quien, borrador: { ...borrador, anticipacion: "1hora" } })).toMatchObject({ evento: { id: "e1" }, recordatorioGuardado: false });
+  });
+});
+
+describe("editar y borrar", () => {
+  it("no manda la visibilidad si no cambió, y Ninguno quita el aviso", async () => {
+    const { db, escrito } = baseFalsa((tabla) => ({ cuerpo: tabla === "evento" ? [fila] : [] }));
+    await editarEvento(db, guardado, { ...quien, borrador });
+    expect(escrito.map((e) => [e.tabla, e.metodo])).toEqual([["evento", "PATCH"], ["recordatorio", "DELETE"]]);
+    expect(escrito[0]!.cuerpo).not.toHaveProperty("visibilidad");
+    expect(escrito[0]!.cuerpo).not.toHaveProperty("familia_id");
+  });
+
+  it("si ya había aviso lo cambia en lugar de duplicarlo", async () => {
+    const { db, escrito } = baseFalsa((tabla) => ({ cuerpo: tabla === "evento" ? [fila] : [{ id: "r1" }] }));
+    await editarEvento(db, guardado, { ...quien, borrador: { ...borrador, anticipacion: "10min" } });
+    expect(escrito.map((e) => e.metodo)).toEqual(["PATCH", "PATCH"]);
+  });
+
+  it("sin fila explica que no se puede", async () => {
+    const { db } = baseFalsa(() => ({ cuerpo: [] }));
+    await expect(editarEvento(db, guardado, { ...quien, borrador })).rejects.toThrow("ya no existe o no lo puedes editar");
+    await expect(borrarEvento(db, guardado)).rejects.toThrow("ya no existe o no lo puedes borrar");
+  });
+
+  it("un cumpleaños automático no se edita ni se borra, y no llega a la red", async () => {
+    const { db, escrito } = baseFalsa(() => ({ cuerpo: [] }));
+    const auto = { ...guardado, esCumpleaniosAuto: true };
+    await expect(editarEvento(db, auto, { ...quien, borrador })).rejects.toThrow("perfil de la persona");
+    await expect(borrarEvento(db, auto)).rejects.toThrow("perfil de la persona");
+    expect(escrito).toEqual([]);
+    expect(puedeEditarEvento(auto, "u1", "administrador")).toBe(false);
+  });
+
+  it("un Menor solo edita los suyos; un adulto, los familiares", () => {
+    expect(puedeEditarEvento(guardado, "u1", "menor")).toBe(true);
+    expect(puedeEditarEvento(guardado, "u2", "menor")).toBe(false);
+    expect(puedeEditarEvento(guardado, "u2", "miembro")).toBe(true);
+    expect(puedeEditarEvento({ ...guardado, visibilidad: "personal" }, "u2", "administrador")).toBe(false);
+  });
+
+  it("lee de vuelta la anticipación guardada", async () => {
+    expect(await leerAnticipacion(baseFalsa(() => ({ cuerpo: [{ anticipacion: "1 day" }] })).db, "u1", "e1")).toBe("1dia");
+    expect(await leerAnticipacion(baseFalsa(() => ({ cuerpo: [] })).db, "u1", "e1")).toBe("ninguno");
+  });
+});
+
+describe("calcularAviso", () => {
+  it("todo el día cuenta desde las 9:00 del dispositivo", () => {
+    expect(calcularAviso(guardado, "al_momento")).toEqual(new Date(2099, 11, 24, 9));
+    expect(calcularAviso(guardado, "1dia")).toEqual(new Date(2099, 11, 23, 9));
+  });
+
+  it("en un anual apunta al próximo aviso que aún no pasa", () => {
+    const anual = { ...guardado, inicio: "1950-12-15T12:00:00Z", reglaRepeticion: REGLA_ANUAL };
+    expect(calcularAviso(anual, "1dia", new Date(2026, 11, 14, 8))).toEqual(new Date(2026, 11, 14, 9));
+    expect(calcularAviso(anual, "1dia", new Date(2026, 11, 14, 10))).toEqual(new Date(2027, 11, 14, 9));
   });
 });
