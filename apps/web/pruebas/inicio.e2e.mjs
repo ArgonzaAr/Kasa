@@ -26,6 +26,8 @@ const insertar = (q) => sql(q).split('\n')[0];
 const bloque = (p, nombre) => p.getByRole('region', { name: nombre, exact: true }).filter({ visible: true });
 const dentro = (p, region, texto) => bloque(p, region).getByText(texto, { exact: false });
 const visible = async (loc) => (await loc.filter({ visible: true }).count()) > 0;
+/** Espera a que aparezca: cada bloque carga por su cuenta. */
+const aparece = async (loc) => Boolean(await esperar(() => visible(loc), 10000));
 const vuelveAInicio = async (p) => {
   await irA(p, 'Inicio');
   await bloque(p, 'Calendario').waitFor();
@@ -63,7 +65,7 @@ await correr('Portal: inicio', async () => {
   sql(`insert into public.nota (familia_id, duenio_id, visibilidad, titulo, contenido) values ('${familiaId}', '${anaId}', 'familiar', 'Recado de hoy', '{"tipo":"texto","texto":"Pasar por pan"}')`);
   await ana.reload();
   await bloque(ana, 'Calendario').waitFor();
-  ok(await visible(dentro(ana, 'Listas activas', 'Súper de la semana')) && await visible(dentro(ana, 'Listas activas', '1 pendiente')),
+  ok(await aparece(dentro(ana, 'Listas activas', 'Súper de la semana')) && await visible(dentro(ana, 'Listas activas', '1 pendiente')),
     'La lista con un pendiente aparece en Listas activas y dice cuántos le faltan');
   await dentro(ana, 'Notas', 'Recado de hoy').first().waitFor();
   const notas = await bloque(ana, 'Notas').getByRole('heading', { level: 3 }).allInnerTexts();
@@ -79,7 +81,7 @@ await correr('Portal: inicio', async () => {
   const luis = await entrar(correoLuis, 'casa1234', await contexto(ANCHO));
   await luis.waitForURL('**/inicio');
   await bloque(luis, 'Calendario').waitFor();
-  ok(await visible(dentro(luis, 'Hoy', 'Posada de la cuadra')), 'Luis ve en su Inicio el evento familiar de Ana');
+  ok(await aparece(dentro(luis, 'Hoy', 'Posada de la cuadra')), 'Luis ve en su Inicio el evento familiar de Ana');
   evento(luisId, 'Cena en casa de los abuelos', 1);
   ok(Boolean(await esperar(() => visible(dentro(ana, 'Mañana', 'Cena en casa de los abuelos')), 10000)),
     'Un evento familiar que Luis crea para mañana aparece en el Mañana de Ana sin recargar');
@@ -117,8 +119,8 @@ await correr('Portal: inicio', async () => {
   const sofi = await entrar(correoSofi, 'casa1234', await contexto(ANCHO));
   await sofi.waitForURL('**/inicio');
   await bloque(sofi, 'Calendario').waitFor();
-  ok(await sofi.getByText(/^Eres Menor\.$/).isVisible() && await visible(dentro(sofi, 'Hoy', 'Posada de la cuadra'))
-    && await visible(dentro(sofi, 'Notas', 'Clave del wifi')),
+  ok(await aparece(dentro(sofi, 'Hoy', 'Posada de la cuadra')) && await aparece(dentro(sofi, 'Notas', 'Clave del wifi'))
+    && await sofi.getByText(/^Eres Menor\.$/).isVisible(),
   'Sofía (Menor) ve los bloques con lo familiar');
   ok(!(await visible(sofi.getByRole('link', { name: 'Invitar a tu familia' }))) && !(await visible(dentro(sofi, 'Calendario', 'Dentista de Luis'))),
     'Sin el estado de Invitar y sin lo personal de otros');
