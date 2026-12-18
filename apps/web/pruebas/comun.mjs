@@ -132,9 +132,15 @@ export async function conFamilia(nombre, nombreFamilia, opciones) {
 }
 /** Navegación principal del portal (barra lateral, o inferior en pantallas angostas). */
 export const navegacion = (p) => p.getByRole('navigation', { name: 'Principal' });
-/** Va a una sección con la navegación principal. */
+/**
+ * Va a una sección con la navegación principal y espera a que quede como actual: hasta
+ * entonces la página anterior sigue a la vista, y con cacheComponents se queda oculta en el
+ * DOM con sus propios enlaces (por ejemplo, Inicio muestra tarjetas de notas y eventos).
+ */
 export async function irA(p, nombre) {
-  await navegacion(p).getByRole('link', { name: nombre, exact: true }).click();
+  const enlace = navegacion(p).getByRole('link', { name: nombre, exact: true });
+  await enlace.click();
+  await enlace.and(navegacion(p).locator('[aria-current="page"]')).waitFor();
 }
 export const alerta = (p) => p.locator('p[role=alert]');
 export const textoAlerta = async (p) => { await alerta(p).waitFor(); return alerta(p).innerText(); };
