@@ -19,7 +19,7 @@ La parte de dinero de RF-11 (pagos por vencer y total del mes, RF-29) se hace en
 
 **Dentro:**
 
-- **Encabezado.** Se quedan el nombre de la familia y "Eres <rol>." (`familia.e2e.mjs` los usa). Se agrega la fecha de hoy en formato largo ("Jueves 18 de diciembre").
+- **Encabezado.** Se quedan el nombre de la familia y "Eres <rol>." (`familia.e2e.mjs` los usa). Se agrega la fecha de hoy en formato largo ("Viernes 18 de diciembre").
 - **Bloque Calendario.**
   - *Hoy*, como línea de tiempo: los de todo el día primero y luego los demás por hora, con su color de integrante (RN-18), título y horario. Los eventos que ya terminaron se ven atenuados, sin desaparecer.
   - *Mañana*, en su propio recuadro con la lista del día.
@@ -62,7 +62,7 @@ Reglas puras nuevas en `packages/compartido/src/dominio/inicio.ts`, exportadas e
     /** Fijadas primero, luego la última edición; hasta `maximo` (3). Reusa ordenarNotas. */
     function ultimasNotas(notas: readonly Nota[], maximo?: number): Nota[];
 
-    /** Fecha larga del encabezado: "Jueves 18 de diciembre". */
+    /** Fecha larga del encabezado: "Viernes 18 de diciembre". */
     function textoHoy(ahora: Date): string;
 
 El rango del bloque Calendario va desde el inicio de hoy hasta el final de mañana, en hora local: `{ desde: hoy 00:00, hasta: pasado mañana 00:00 }`. Para que un evento de todo el día no cambie de fecha, se usa `fechaLocal` y `claveDia` de `dominio/calendario.ts`.
