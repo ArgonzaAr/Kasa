@@ -89,14 +89,14 @@ isOneToOne: false
                   ]
                 },"aviso": {
                   Row: {
-                    "creado_en": string,"cuerpo": string | null,"datos": Json | null,"id": string,"leido": boolean,"tipo": string,"titulo": string,"usuario_id": string
+                    "actualizado_en": string,"agrupa": string | null,"creado_en": string,"cuerpo": string | null,"datos": Json | null,"enviado_en": string | null,"id": string,"leido": boolean,"tipo": string,"titulo": string,"usuario_id": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "creado_en"?: string,"cuerpo"?: string | null,"datos"?: Json | null,"id"?: string,"leido"?: boolean,"tipo": string,"titulo": string,"usuario_id": string
+                    "actualizado_en"?: string,"agrupa"?: string | null,"creado_en"?: string,"cuerpo"?: string | null,"datos"?: Json | null,"enviado_en"?: string | null,"id"?: string,"leido"?: boolean,"tipo": string,"titulo": string,"usuario_id": string
                   }
                   Update: {
-                    "creado_en"?: string,"cuerpo"?: string | null,"datos"?: Json | null,"id"?: string,"leido"?: boolean,"tipo"?: string,"titulo"?: string,"usuario_id"?: string
+                    "actualizado_en"?: string,"agrupa"?: string | null,"creado_en"?: string,"cuerpo"?: string | null,"datos"?: Json | null,"enviado_en"?: string | null,"id"?: string,"leido"?: boolean,"tipo"?: string,"titulo"?: string,"usuario_id"?: string
                   }
                   Relationships: [
                     {
@@ -242,6 +242,32 @@ isOneToOne: false
       columns: ["usuario_id"]
 isOneToOne: false
       referencedRelation: "usuario"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"envio_push": {
+                  Row: {
+                    "aviso_id": string,"creado_en": string,"detalle": string | null,"dispositivo_id": string | null,"estado": string,"id": string,"ticket": string | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "aviso_id": string,"creado_en"?: string,"detalle"?: string | null,"dispositivo_id"?: string | null,"estado": string,"id"?: string,"ticket"?: string | null
+                  }
+                  Update: {
+                    "aviso_id"?: string,"creado_en"?: string,"detalle"?: string | null,"dispositivo_id"?: string | null,"estado"?: string,"id"?: string,"ticket"?: string | null
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "envio_push_aviso_id_fkey"
+      columns: ["aviso_id"]
+isOneToOne: false
+      referencedRelation: "aviso"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "envio_push_dispositivo_id_fkey"
+      columns: ["dispositivo_id"]
+isOneToOne: false
+      referencedRelation: "dispositivo_push"
       referencedColumns: ["id"]
     }
                   ]
@@ -664,6 +690,25 @@ isOneToOne: false
             "aceptar_invitacion":
 { Args: { "p_codigo": string }; Returns: Json
                            },
+"avisos_por_enviar":
+{ Args: { "p_limite"?: number }; Returns: {
+              "aviso_id": string,"cuerpo": string,"datos": Json,"dispositivos": Json,"titulo": string
+            }[]
+                           },
+"avisos_por_revisar":
+{ Args: { "p_limite"?: number }; Returns: {
+              "ticket": string
+            }[]
+                           },
+"avisos_preparar":
+{ Args: Record<PropertyKey, never>; Returns: number
+                           },
+"avisos_registrar_envios":
+{ Args: { "p_envios": Json }; Returns: undefined
+                           },
+"avisos_registrar_recibos":
+{ Args: { "p_recibos": Json }; Returns: undefined
+                           },
 "cambiar_rol":
 { Args: { "p_rol": Database["public"]['Enums']["rol"],"p_usuario": string }; Returns: undefined
                            },
@@ -698,6 +743,9 @@ isOneToOne: false
                            },
 "quitar_miembro":
 { Args: { "p_usuario": string }; Returns: undefined
+                           },
+"registrar_dispositivo":
+{ Args: { "p_plataforma": string,"p_token": string }; Returns: undefined
                            }
           }
           Enums: {
