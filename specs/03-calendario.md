@@ -1,6 +1,6 @@
 # SPEC 03 — Calendario (familiar y personal)
 
-> **Estado:** Borrador
+> **Estado:** Aprobado
 > **Depende de:** ninguna (reusa la navegación, el patrón de datos en vivo de Notas/Listas y la base de la Fase 2, todo ya fusionado)
 > **Fecha:** 2026-12-17
 > **Objetivo:** Dar vida a la sección Calendario en web y móvil para crear, ver y editar eventos y cumpleaños —familiares o personales— con vista de mes y de agenda, color por miembro y preferencia de recordatorio, en vivo.
