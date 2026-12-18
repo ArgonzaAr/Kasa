@@ -4,6 +4,7 @@
  * Cada función lanza ErrorKasa con un mensaje claro.
  */
 import type { ClienteKasa } from "../db";
+import { fechaLocal } from "../dominio/calendario";
 import type { Visibilidad } from "../dominio/listas";
 import { puedeEditarNota } from "../dominio/notas";
 import type { Rol } from "../dominio/roles";
@@ -191,12 +192,6 @@ export interface BorradorEvento {
 }
 
 const mediodiaUtc = (local: Date): Date => new Date(Date.UTC(local.getFullYear(), local.getMonth(), local.getDate(), 12));
-
-/** Fecha para mostrar en el dispositivo: la de un evento de todo el día es siempre la misma, en cualquier zona. */
-export function fechaLocal(iso: string, todoElDia: boolean): Date {
-  const d = new Date(iso);
-  return todoElDia ? new Date(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate()) : d;
-}
 
 export const borradorDeEvento = (e: Evento, anticipacion: Anticipacion): BorradorEvento => ({
   titulo: e.titulo,
