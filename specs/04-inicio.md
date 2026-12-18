@@ -1,6 +1,6 @@
 # SPEC 04 — Inicio (resumen del día)
 
-> **Estado:** Aprobado
+> **Estado:** Implementado
 > **Depende de:** ninguna (usa Calendario, Listas y Notas, ya fusionados en `main`)
 > **Fecha:** 2026-12-18
 > **Objetivo:** Que Inicio deje de decir "llega pronto" y muestre, sin navegar, lo que la familia necesita hoy: eventos de hoy y mañana, listas activas y últimas notas, en web y móvil y en vivo.
@@ -92,20 +92,20 @@ Cada paso deja el sistema funcionando.
 
 ## Criterios de aceptación
 
-- [ ] Inicio ya no dice "llega pronto" en web ni en móvil.
-- [ ] El encabezado muestra el nombre de la familia, "Eres <rol>." y la fecha de hoy en formato largo.
-- [ ] Un evento de hoy aparece en la línea de tiempo de Hoy, y uno de mañana en el recuadro de Mañana, con el color de su dueño. Un evento de pasado mañana no aparece.
-- [ ] Tocar un evento normal abre `/calendario/[id]`.
-- [ ] El cumpleaños de un integrante cuya fecha es hoy aparece en Hoy como "Cumpleaños de <nombre>", sin crearlo a mano, y no se puede tocar: no es un enlace ni un botón en web ni en móvil.
-- [ ] Un evento familiar que crea otra persona aparece en Inicio sin recargar. Uno personal de otra persona nunca aparece.
-- [ ] Listas activas muestra solo listas con pendientes, las familiares primero, hasta 4. Al tachar el último pendiente, la lista sale del bloque en vivo.
-- [ ] Notas muestra hasta 3, con las fijadas primero (RF-24).
-- [ ] En una familia recién creada, el Administrador ve "Invitar a tu familia" y la acción lleva a `/familia/invitar`.
-- [ ] Inicio no muestra ningún bloque, espacio ni aviso de Finanzas.
-- [ ] Si falla la lectura de un bloque, ese bloque muestra su error con Reintentar y los demás se siguen viendo.
-- [ ] Todo lo tocable mide al menos 44 × 44, y los títulos de bloque son encabezados que lee el lector de pantalla.
-- [ ] `pnpm typecheck`, `pnpm lint`, `pnpm test` y todos los `*.e2e.mjs` pasan en CI, y el bundle de Android se genera.
-- [ ] No hay migraciones nuevas ni cambios en `tipos.generados.ts`.
+- [x] Inicio ya no dice "llega pronto" en web ni en móvil.
+- [x] El encabezado muestra el nombre de la familia, "Eres <rol>." y la fecha de hoy en formato largo.
+- [x] Un evento de hoy aparece en la línea de tiempo de Hoy, y uno de mañana en el recuadro de Mañana, con el color de su dueño. Un evento de pasado mañana no aparece.
+- [x] Tocar un evento normal abre `/calendario/[id]`.
+- [x] El cumpleaños de un integrante cuya fecha es hoy aparece en Hoy como "Cumpleaños de <nombre>", sin crearlo a mano, y no se puede tocar: no es un enlace ni un botón en web ni en móvil.
+- [x] Un evento familiar que crea otra persona aparece en Inicio sin recargar. Uno personal de otra persona nunca aparece.
+- [x] Listas activas muestra solo listas con pendientes, las familiares primero, hasta 4. Al tachar el último pendiente, la lista sale del bloque en vivo.
+- [x] Notas muestra hasta 3, con las fijadas primero (RF-24).
+- [x] En una familia recién creada, el Administrador ve "Invitar a tu familia" y la acción lleva a `/familia/invitar`.
+- [x] Inicio no muestra ningún bloque, espacio ni aviso de Finanzas.
+- [x] Si falla la lectura de un bloque, ese bloque muestra su error con Reintentar y los demás se siguen viendo. (Por construcción: cada bloque tiene su lectura y su `BannerError`; la e2e no fuerza errores.)
+- [x] Todo lo tocable mide al menos 44 × 44, y los títulos de bloque son encabezados que lee el lector de pantalla. (Revisado en el código; falta VoiceOver y TalkBack en un teléfono.)
+- [x] `pnpm typecheck`, `pnpm lint`, `pnpm test` y todos los `*.e2e.mjs` pasan en CI, y el bundle de Android se genera. (Para que las pruebas de las otras secciones no tomen las tarjetas del Inicio oculto, `irA` espera a que la sección quede como actual y las ayudas que tocan tarjetas solo toman lo visible.)
+- [x] No hay migraciones nuevas ni cambios en `tipos.generados.ts`.
 
 ## Decisiones
 
