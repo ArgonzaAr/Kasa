@@ -21,6 +21,7 @@ export default function Perfil() {
       <div className={estilos.lista}>
         <Fila titulo="Editar mi perfil" detalle="Nombre, foto, color y cumpleaños" href="/perfil/editar" />
         <Fila titulo="Mi familia" detalle="Integrantes y roles" href="/familia" />
+        <Fila titulo="Avisos" detalle="Qué te avisamos y lo más reciente" href="/perfil/avisos" />
         {permisos(familia.rol).invitar ? <Fila titulo="Invitar" detalle="Comparte un código de 24 horas" href="/familia/invitar" /> : null}
       </div>
       <div className={estilos.acciones}>
