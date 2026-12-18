@@ -74,9 +74,20 @@ Cada sección tiene sus carpetas y su punto para conectar el +, así que dos per
 - **Pruebas**: `supabase/tests/database/07_calendario.test.sql`, `packages/compartido/test/calendario*.test.ts` y `apps/web/pruebas/calendario.e2e.mjs`.
 - **Para la spec 05**: si alguien mueve un evento, los recordatorios de las demás personas conservan la hora anterior (la RLS no deja tocarlos), y los anuales hay que reprogramarlos cada año. Las dos cosas tocan al servidor.
 
+## Inicio (SPEC 04)
+
+- **Qué hace**: el resumen del día (RF-11) en tres bloques. **Calendario**: Hoy como línea de tiempo (los de todo el día primero, luego por hora; lo que ya terminó se atenúa y dice "Ya pasó") y Mañana en su propio recuadro. **Listas activas**: las que tienen pendientes, las familiares primero y luego las de más pendientes, hasta 4. **Notas**: hasta 3, las fijadas primero (RF-24). El encabezado conserva el nombre de la familia y "Eres <rol>." y suma la fecha larga.
+- **Cumpleaños automáticos**: salen en Hoy o Mañana como "Cumpleaños de <nombre>" y no se pueden tocar, igual que en Calendario. Los creados a mano sí abren su evento.
+- **Familia recién creada**: si quien administra está sin nadie más y los tres bloques están vacíos, ve solo "Invitar a tu familia" (lleva a `/familia/invitar`). En cuanto llega algo, aparecen los bloques.
+- **Datos y en vivo**: no hay migración ni `datos/inicio.ts`. Reusa `useCalendario` y `useNotas` de sus secciones y `escucharListas`; las reglas de qué mostrar están en `packages/compartido/src/dominio/inicio.ts`. Cada bloque carga y falla por su cuenta. Hoy y Mañana se recalculan solos al cambiar el día.
+- **Dónde está**: `apps/web/src/secciones/inicio/` y `apps/movil/src/secciones/inicio/` (`Bloques.tsx`, `datos.ts`), con la página en `apps/web/src/app/(app)/inicio/page.tsx` y la pestaña en `apps/movil/src/app/(app)/(pestanas)/inicio.tsx`. `FilaEvento` de Calendario ganó la variante `paso` en las dos apps.
+- **Finanzas**: Inicio no tiene bloque de dinero. Pagos por vencer y total del mes (RF-11 en su parte de dinero, RF-29) llegan con la spec de Finanzas, que agrega su propio bloque.
+- **Pruebas**: `packages/compartido/test/inicio.test.ts` (zona horaria, medianoche, 29 de febrero, orden de listas y notas) y `apps/web/pruebas/inicio.e2e.mjs`. `navegacion.e2e.mjs` revisa que Inicio ya no diga "llega pronto".
+
 ## Sin probar
 
 - La app móvil solo se revisó con tipos y con el bundle de Android de CI (`expo export`); falta probarla en un teléfono: barra inferior, hoja del +, VoiceOver y TalkBack, y letra grande del sistema.
 - Listas en el teléfono: marcar y desmarcar con dos teléfonos a la vez (cambios en vivo), teclado decimal de precio y cantidad, VoiceOver y TalkBack en la casilla de cada artículo, letra grande y la confirmación al borrar.
 - Notas en el teléfono: crear de texto y de casillas, Enter para la siguiente casilla, marcar en vivo con otra persona en web, volver a primer plano después de un rato sin conexión, borrar con la alerta del sistema, y que Guardar y Cancelar regresen a Notas también cuando se abrió desde el +.
 - Calendario en el teléfono: en un iPhone simulado se vieron Mes, Nuevo evento, un evento y los selectores de fecha y hora con datos simulados. Falta usarlo de verdad en iPhone y Android: elegir fecha y hora, guardar, editar, borrar, cambios en vivo, VoiceOver, TalkBack y letra grande.
+- Inicio en el teléfono: los tres bloques con datos reales, Hoy y Mañana al pasar la medianoche con la app abierta, volver a primer plano, tocar eventos, listas y notas para abrir su pestaña y regresar, VoiceOver y TalkBack (que el cumpleaños automático no se anuncie como botón) y letra grande.
