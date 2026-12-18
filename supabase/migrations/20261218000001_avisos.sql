@@ -18,7 +18,6 @@ alter table public.aviso
   add column actualizado_en timestamptz not null default now(),
   add constraint aviso_tipo check (tipo in ('recordatorio', 'lista', 'familia'));
 create index aviso_pendiente_idx on public.aviso (creado_en) where enviado_en is null;
-create index aviso_usuario_idx on public.aviso (usuario_id, creado_en desc);
 
 alter table public.preferencia_aviso
   add constraint preferencia_tipo check (tipo in ('recordatorio', 'lista', 'familia'));
