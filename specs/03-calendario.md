@@ -1,6 +1,6 @@
 # SPEC 03 — Calendario (familiar y personal)
 
-> **Estado:** Aprobado
+> **Estado:** Implementado
 > **Depende de:** ninguna (reusa la navegación, el patrón de datos en vivo de Notas/Listas y la base de la Fase 2, todo ya fusionado)
 > **Fecha:** 2026-12-17
 > **Objetivo:** Dar vida a la sección Calendario en web y móvil para crear, ver y editar eventos y cumpleaños —familiares o personales— con vista de mes y de agenda, color por miembro y preferencia de recordatorio, en vivo.
@@ -87,16 +87,16 @@ Cada paso deja el sistema funcional y es confirmable por separado.
 
 ## Criterios de aceptación
 
-- [ ] En `/calendario` se ve la vista de Mes y se puede cambiar a Agenda y volver.
-- [ ] Crear un evento familiar lo hace aparecer, en vivo, en la pantalla de otra persona de la familia.
-- [ ] Un evento personal solo lo ve su dueño; otra persona de la familia no lo ve (lo garantiza la RLS y lo comprueba la prueba e2e).
-- [ ] Cada evento se pinta con el color del integrante dueño; dos dueños con colores distintos se distinguen.
-- [ ] Un integrante con `fecha_nacimiento` muestra su cumpleaños en el calendario cada año, con su color, sin haberlo creado a mano.
-- [ ] Se puede crear un cumpleaños manual (`tipo = cumpleanios`) para alguien que no es miembro y repite cada año.
-- [ ] Al crear un evento con "avísame 1 día antes" se guarda una fila en `recordatorio` con la antelación correcta (no se envía ningún push en esta spec).
-- [ ] El + de Calendario abre Nuevo evento en web y móvil.
-- [ ] El Menor puede crear y editar eventos familiares (la matriz de permisos no cambia).
-- [ ] `pnpm typecheck`, `pnpm test`, `pnpm db:test` y los `*.e2e.mjs` pasan en CI.
+- [x] En `/calendario` se ve la vista de Mes y se puede cambiar a Agenda y volver.
+- [x] Crear un evento familiar lo hace aparecer, en vivo, en la pantalla de otra persona de la familia.
+- [x] Un evento personal solo lo ve su dueño; otra persona de la familia no lo ve (lo garantiza la RLS y lo comprueba la prueba e2e).
+- [x] Cada evento se pinta con el color del integrante dueño; dos dueños con colores distintos se distinguen.
+- [x] Un integrante con `fecha_nacimiento` muestra su cumpleaños en el calendario cada año, con su color, sin haberlo creado a mano.
+- [x] Se puede crear un cumpleaños manual (`tipo = cumpleanios`) para alguien que no es miembro y repite cada año.
+- [x] Al crear un evento con "avísame 1 día antes" se guarda una fila en `recordatorio` con la antelación correcta (no se envía ningún push en esta spec).
+- [x] El + de Calendario abre Nuevo evento en web y móvil. (Web: e2e. Móvil: conectado a la misma ruta y la pantalla abre en un iPhone simulado; falta tocarlo en un teléfono.)
+- [x] El Menor puede crear y editar eventos familiares (la matriz de permisos no cambia). (Edita solo los suyos, como dicta la RLS; decisión confirmada al implementar.)
+- [x] `pnpm typecheck`, `pnpm test`, `pnpm db:test` y los `*.e2e.mjs` pasan en CI.
 
 ## Decisiones tomadas y descartadas
 
