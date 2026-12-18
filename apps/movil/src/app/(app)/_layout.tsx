@@ -4,6 +4,7 @@ import { BannerError, Esqueleto } from "../../componentes/Estados";
 import { useSesion } from "../../datos/sesion";
 import { useFamilia } from "../../datos/familia";
 import { useTema } from "../../tema";
+import { useAvisosDelTelefono } from "../../datos/push";
 
 /**
  * Todo lo que necesita sesión y familia vive en este grupo. Las pestañas llevan la barra
@@ -24,5 +25,11 @@ export default function AppLayout() {
       </Pantalla>
     );
   }
-  return <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: colores.fondo } }} />;
+  return <ConAvisos fondo={colores.fondo} />;
+}
+
+/** Ya con sesión y familia: el teléfono queda registrado para avisos y tocar uno abre su pantalla. */
+function ConAvisos({ fondo }: { fondo: string }) {
+  useAvisosDelTelefono();
+  return <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: fondo } }} />;
 }
