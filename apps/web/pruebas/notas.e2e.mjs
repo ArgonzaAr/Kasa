@@ -7,7 +7,8 @@ import { join } from 'node:path';
 import { WEB, SALIDA, ok, seccion, conFamilia, contexto, entrar, cuentaConfirmada, correoDe, navegacion, irA, correr, sql, esperar, textoAlerta } from './comun.mjs';
 
 const ANCHO = { viewport: { width: 1280, height: 900 } };
-const tarjeta = (p, titulo) => p.getByRole('link', { name: new RegExp(titulo) });
+// Solo lo visible: Inicio (oculto por cacheComponents) también muestra las tarjetas de las notas.
+const tarjeta = (p, titulo) => p.getByRole('link', { name: new RegExp(titulo) }).filter({ visible: true });
 const enNota = (p) => p.waitForURL(/\/notas\/[0-9a-f-]{36}$/);
 
 await correr('Portal: notas', async () => {
