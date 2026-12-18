@@ -69,7 +69,8 @@ export function eventosPorDia(eventos: readonly Evento[], rango: { desde: Date; 
   return new Map([...dias].sort(([a], [b]) => a.localeCompare(b)));
 }
 
-const hora = (d: Date) => d.toLocaleTimeString("es-MX", { hour: "numeric", minute: "2-digit" });
+/** "8:00 p.m." */
+export const textoHora = (d: Date): string => d.toLocaleTimeString("es-MX", { hour: "numeric", minute: "2-digit" });
 const diaCorto = (d: Date) => d.toLocaleDateString("es-MX", { day: "numeric", month: "short" });
 
 export const textoMes = (d: Date): string => d.toLocaleDateString("es-MX", { month: "long", year: "numeric" });
@@ -84,8 +85,8 @@ export function textoHorario(e: Evento): string {
   const fin = e.fin ? fechaLocal(e.fin, e.todoElDia) : null;
   const variosDias = fin && claveDia(inicio) !== claveDia(fin);
   if (e.todoElDia) return variosDias ? `Todo el día, del ${diaCorto(inicio)} al ${diaCorto(fin)}` : "Todo el día";
-  if (!fin || fin.getTime() === inicio.getTime()) return hora(inicio);
-  return variosDias ? `${diaCorto(inicio)}, ${hora(inicio)} a ${diaCorto(fin)}, ${hora(fin)}` : `${hora(inicio)} a ${hora(fin)}`;
+  if (!fin || fin.getTime() === inicio.getTime()) return textoHora(inicio);
+  return variosDias ? `${diaCorto(inicio)}, ${textoHora(inicio)} a ${diaCorto(fin)}, ${textoHora(fin)}` : `${textoHora(inicio)} a ${textoHora(fin)}`;
 }
 
 /** Día del evento para su página. Uno anual no dice el año: "15 de diciembre, cada año". */
@@ -109,7 +110,8 @@ export interface CamposEvento {
   anticipacion: Anticipacion;
 }
 
-const claveHora = (d: Date) => `${dos(d.getHours())}:${dos(d.getMinutes())}`;
+/** "20:05" en la zona del dispositivo. */
+export const claveHora = (d: Date): string => `${dos(d.getHours())}:${dos(d.getMinutes())}`;
 
 /** Evento nuevo: hoy, a la siguiente hora en punto. */
 export function camposNuevos(ahora: Date): CamposEvento {
@@ -135,7 +137,7 @@ export const camposDeBorrador = (b: BorradorEvento): CamposEvento => ({
 const FECHA_INVALIDA = () => new Date(NaN);
 
 /** Fecha y hora escritas, en la zona del dispositivo. Inválida si no existen (por ejemplo, 31 de febrero). */
-function leerFecha(fecha: string, horaEscrita: string): Date {
+export function leerFecha(fecha: string, horaEscrita: string): Date {
   const f = /^(\d{4})-(\d{1,2})-(\d{1,2})$/.exec(fecha.trim());
   const h = /^(\d{1,2}):(\d{2})$/.exec(horaEscrita.trim());
   if (!f || !h || Number(f[1]) < 1900 || Number(h[1]) > 23 || Number(h[2]) > 59) return FECHA_INVALIDA();
