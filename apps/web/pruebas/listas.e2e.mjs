@@ -18,7 +18,7 @@ const visible = (l) => l.filter({ visible: true });
 const abrirLista = async (p, nombre) => {
   await irA(p, 'Listas');
   await p.getByRole('heading', { level: 1, name: 'Listas' }).waitFor();
-  await p.getByRole('link', { name: new RegExp(`^${nombre}`) }).click();
+  await p.getByRole('link', { name: new RegExp(`^${nombre}`) }).filter({ visible: true }).click();
   await p.getByRole('heading', { level: 1, name: nombre }).waitFor();
 };
 async function agregar(p, texto, precio, cantidad) {
@@ -78,8 +78,8 @@ await correr('Portal: listas', async () => {
   const sofia = await integrante('Sofía', familiaId, 'menor');
   for (const [nombre, p] of [['Luis (Miembro)', luis], ['Sofía (Menor)', sofia]]) {
     await irA(p, 'Listas');
-    await p.getByRole('link', { name: /^Súper/ }).waitFor();
-    ok(await p.getByRole('link', { name: /^Regalos de Navidad/ }).count() === 0, `${nombre} no ve la lista personal de Ana`);
+    await p.getByRole('link', { name: /^Súper/ }).filter({ visible: true }).first().waitFor();
+    ok(await p.getByRole('link', { name: /^Regalos de Navidad/ }).filter({ visible: true }).count() === 0, `${nombre} no ve la lista personal de Ana`);
   }
   await sofia.goto(`${WEB}/listas/${regalos}`);
   await sofia.getByRole('heading', { name: 'Esta lista ya no existe' }).waitFor();
@@ -148,9 +148,9 @@ await correr('Portal: listas', async () => {
   await visible(ana.getByText('Cambiar o borrar la lista')).click();
   await ana.getByRole('button', { name: 'Borrar lista' }).click();
   await ana.waitForURL('**/listas');
-  await ana.getByRole('link', { name: /^Súper/ }).waitFor();
-  ok(await ana.getByRole('link', { name: /^Regalos de Navidad/ }).count() === 0 && sql(`select count(*) from lista where id='${regalos}'`) === '0',
+  await ana.getByRole('link', { name: /^Súper/ }).filter({ visible: true }).first().waitFor();
+  ok(await ana.getByRole('link', { name: /^Regalos de Navidad/ }).filter({ visible: true }).count() === 0 && sql(`select count(*) from lista where id='${regalos}'`) === '0',
     'Ana borra su lista personal y desaparece de Listas');
-  ok(await ana.getByRole('link', { name: /^Pendientes de la casa/ }).isVisible(), 'Ana ve el nombre nuevo que puso Sofía');
+  ok(await ana.getByRole('link', { name: /^Pendientes de la casa/ }).filter({ visible: true }).isVisible(), 'Ana ve el nombre nuevo que puso Sofía');
   await ana.screenshot({ path: join(SALIDA, 'listas-indice.png'), fullPage: true });
 });

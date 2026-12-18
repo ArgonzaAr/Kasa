@@ -1,0 +1,130 @@
+/* Inicio: resumen del día. Tokens de @kasa/compartido. */
+.columna {
+  width: 100%;
+  max-width: 1120px;
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+.encabezado {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.titulo {
+  font-size: 32px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  overflow-wrap: anywhere;
+}
+.fecha {
+  font-size: 18px;
+  font-weight: 600;
+}
+.rol {
+  color: var(--kasa-secundario);
+}
+
+/* Bloques: apilados en pantalla angosta, en columnas en computadora. */
+.bloques {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 24px;
+  align-items: start;
+}
+@media (min-width: 1100px) {
+  .bloques {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+.bloque {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  min-width: 0;
+}
+.bloqueEncabezado {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.bloqueTitulo {
+  font-size: 22px;
+  font-weight: 700;
+}
+.ver {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  font-weight: 600;
+  text-decoration: none;
+  color: var(--kasa-marca-texto);
+}
+.ver:hover {
+  text-decoration: underline;
+}
+
+/* Calendario: hoy como línea de tiempo y mañana en su recuadro. */
+.dia,
+.recuadro {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.recuadro {
+  padding: 16px;
+  border: 1.5px solid var(--kasa-borde);
+  border-radius: 18px;
+}
+.diaTitulo {
+  font-size: 17px;
+  font-weight: 700;
+}
+.lineaDeTiempo {
+  position: relative;
+  padding-left: 16px;
+  border-left: 2px solid var(--kasa-borde);
+}
+.nada {
+  color: var(--kasa-secundario);
+}
+
+/* Listas y notas */
+.filas {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.notas {
+  grid-template-columns: 1fr;
+}
+
+/* Vacío de un bloque: una frase y una acción. */
+.vacio {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 16px;
+  border-radius: 18px;
+  background: var(--kasa-superficie);
+  color: var(--kasa-secundario);
+}
+.accion {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 16px;
+  border-radius: 14px;
+  border: 1.5px solid var(--kasa-borde);
+  background: var(--kasa-fondo);
+  color: var(--kasa-marca-texto);
+  font-weight: 600;
+  text-decoration: none;
+}
+.accion:hover {
+  background: var(--kasa-azul-claro);
+}

@@ -71,10 +71,8 @@ export interface ConexionAccion {
 }
 
 /** Textos del estado vacío de las secciones que todavía no se construyen. */
-export function textoPronto(seccion: Exclude<ClaveSeccion, "perfil">, rol?: Rol | null): { titulo: string; texto: string } {
+export function textoPronto(seccion: Exclude<ClaveSeccion, "inicio" | "perfil">, rol?: Rol | null): { titulo: string; texto: string } {
   switch (seccion) {
-    case "inicio":
-      return { titulo: "El resumen del día llega pronto", texto: "Aquí verás lo que toca hoy: eventos, pendientes y pagos de la casa." };
     case "calendario":
       return { titulo: "El calendario llega pronto", texto: "Aquí verás los eventos y cumpleaños de la familia, y quién se encarga de cada uno." };
     case "listas":

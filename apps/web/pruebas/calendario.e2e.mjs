@@ -14,7 +14,8 @@ function dia(n) {
   return new Date(Date.UTC(a, m - 1, d + n));
 }
 const iso = (d) => d.toISOString().slice(0, 10);
-const evento = (p, titulo) => p.getByRole('link', { name: new RegExp(titulo) });
+// Solo lo visible: Inicio (oculto por cacheComponents) también muestra los eventos de hoy y mañana.
+const evento = (p, titulo) => p.getByRole('link', { name: new RegExp(titulo) }).filter({ visible: true });
 const fila = (p, titulo) => p.getByRole('listitem').filter({ hasText: titulo });
 const colorDe = (p, titulo) => fila(p, titulo).locator('[data-color]').getAttribute('data-color');
 const enEvento = (p) => p.waitForURL(/\/calendario\/[0-9a-f-]{36}$/);

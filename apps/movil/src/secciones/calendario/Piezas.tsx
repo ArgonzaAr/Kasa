@@ -10,9 +10,12 @@ export const fondoDe = (color: ColorIntegrante | null, colores: Paleta) => (colo
 
 export const conMayuscula = (t: string) => t.charAt(0).toLocaleUpperCase("es") + t.slice(1);
 
-/** Un evento en la agenda o en el día elegido. El color siempre va con el nombre de la persona. */
-export function FilaEvento({ evento, yo, personas, alPresionar }:
-  { evento: Evento; yo: string; personas: Map<string, Persona>; alPresionar: () => void }) {
+/**
+ * Un evento en la agenda, en el día elegido o en Inicio. El color siempre va con el nombre de la persona.
+ * `paso`: ya terminó; se atenúa y lo dice en texto, no solo con el tono.
+ */
+export function FilaEvento({ evento, yo, personas, alPresionar, paso = false }:
+  { evento: Evento; yo: string; personas: Map<string, Persona>; alPresionar: () => void; paso?: boolean }) {
   const { colores } = useTema();
   const quien = evento.duenioId === yo ? "Tú" : personas.get(evento.duenioId)?.nombre;
   const partes = [
@@ -21,6 +24,7 @@ export function FilaEvento({ evento, yo, personas, alPresionar }:
     evento.visibilidad === "personal" ? nombreVisibilidadNota.personal : null,
     // En un cumpleaños automático el nombre ya está en el título.
     evento.esCumpleaniosAuto ? null : quien,
+    paso ? "Ya pasó" : null,
   ].filter(Boolean);
   const abre = !evento.esCumpleaniosAuto;
   return (
@@ -28,9 +32,11 @@ export function FilaEvento({ evento, yo, personas, alPresionar }:
       disabled={!abre} onPress={alPresionar}
       style={({ pressed }) => ({ flexDirection: "row", gap: espacio.m, minHeight: 64, paddingVertical: 10, paddingHorizontal: espacio.m,
         borderRadius: radio.tarjeta, backgroundColor: pressed ? colores.azulClaro : colores.superficie })}>
-      <View style={{ width: 6, borderRadius: 3, backgroundColor: fondoDe(evento.color, colores) }} />
+      <View style={{ width: 6, borderRadius: 3, backgroundColor: fondoDe(evento.color, colores), opacity: paso ? 0.4 : 1 }} />
       <View style={{ flex: 1, justifyContent: "center" }}>
-        <Text style={{ fontFamily: familia.seminegrita, fontSize: 17, color: colores.tinta }}>{evento.titulo}</Text>
+        <Text style={{ fontFamily: paso ? familia.normal : familia.seminegrita, fontSize: 17, color: paso ? colores.secundario : colores.tinta }}>
+          {evento.titulo}
+        </Text>
         <Text style={{ fontFamily: familia.normal, fontSize: 14, color: colores.secundario }}>{partes.join(" · ")}</Text>
       </View>
     </Pressable>

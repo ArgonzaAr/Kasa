@@ -295,3 +295,11 @@
   font-weight: 600;
   cursor: pointer;
 }
+/* Inicio: un evento que ya terminó se atenúa sin bajar el contraste del texto (y dice "Ya pasó"). */
+.paso .filaTitulo {
+  color: var(--kasa-secundario);
+  font-weight: 400;
+}
+.paso .franja {
+  opacity: 0.4;
+}
