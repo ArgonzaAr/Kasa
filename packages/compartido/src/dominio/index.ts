@@ -5,3 +5,4 @@ export * from "./menor";
 export * from "./acceso";
 export * from "./listas";
 export * from "./notas";
+export * from "./calendario";

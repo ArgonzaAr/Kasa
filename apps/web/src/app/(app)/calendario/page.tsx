@@ -1,6 +1,7 @@
-import { Pronto } from "@/componentes/Pronto";
+import { estilos } from "@/componentes/Formulario";
+import { VerCalendario } from "@/secciones/calendario/VerCalendario";
 
-/** Calendario: todavía no se construye. Esta carpeta es solo de la sección calendario. */
+/** Calendario. Las pantallas y componentes de la sección viven en `src/secciones/calendario`. */
 export default function Calendario() {
-  return <Pronto seccion="calendario" />;
+  return <main className={estilos.pagina}><VerCalendario /></main>;
 }

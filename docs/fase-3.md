@@ -62,8 +62,21 @@ Cada sección tiene sus carpetas y su punto para conectar el +, así que dos per
 - **Pruebas**: `supabase/tests/database/06_notas.test.sql` (39 revisiones pgTAP: forma del contenido, límites, Realtime y permisos por rol), `packages/compartido/test/notas.test.ts` (reglas de dominio) y `apps/web/pruebas/notas.e2e.mjs` (crear, Personal, en vivo entre dos personas, aviso al editar, Menor, fijar y borrar). `navegacion.e2e.mjs` ya no espera "llega pronto" en Notas.
 - **Pendiente de decidir**: si un Menor debería poder marcar casillas de las notas familiares de otros (hoy no, igual que la matriz de permisos). Fotos y adjuntos quedan para la V2.
 
+## Calendario (SPEC 03)
+
+- **Qué hace**: eventos, citas y cumpleaños, Familiares o Personales, en vista de Mes (por defecto, la semana empieza en domingo) y Agenda (90 días desde hoy, con "Ver 90 días más"). Pantallas `/calendario`, `/calendario/nuevo` y `/calendario/[id]` en web y móvil; el + abre Nuevo evento. Cada evento sale con el color de su dueño y siempre con su nombre.
+- **Cumpleaños**: los de la familia se derivan de `usuario.fecha_nacimiento`, no se guardan y son de solo lectura; los de otras personas se crean a mano (`FREQ=YEARLY`). El 29 de febrero cae en 28 si el año no es bisiesto.
+- **Fechas**: un evento de todo el día se guarda a las 12:00 UTC de su fecha, para que no cambie de día con la zona horaria. Las cuentas de días y del formulario están en `packages/compartido/src/dominio/calendario.ts`; los datos, en `datos/calendario.ts`.
+- **En vivo**: `escucharEventos` avisa con el id y la pantalla vuelve a leer, porque Realtime no trae el color del dueño.
+- **Recordatorio**: solo se guarda la preferencia; el envío es de la spec 05. En todo el día se cuenta desde las 9:00 del dispositivo. Si su momento ya pasó, se guarda como `enviado`.
+- **Permisos** (sin migración nueva): un Menor crea eventos familiares y edita o borra solo los suyos; un adulto, los de toda la familia.
+- **Móvil**: fecha y hora usan `@react-native-community/datetimepicker` (código nativo: hay que compilar un APK nuevo).
+- **Pruebas**: `supabase/tests/database/07_calendario.test.sql`, `packages/compartido/test/calendario*.test.ts` y `apps/web/pruebas/calendario.e2e.mjs`.
+- **Para la spec 05**: si alguien mueve un evento, los recordatorios de las demás personas conservan la hora anterior (la RLS no deja tocarlos), y los anuales hay que reprogramarlos cada año. Las dos cosas tocan al servidor.
+
 ## Sin probar
 
 - La app móvil solo se revisó con tipos y con el bundle de Android de CI (`expo export`); falta probarla en un teléfono: barra inferior, hoja del +, VoiceOver y TalkBack, y letra grande del sistema.
 - Listas en el teléfono: marcar y desmarcar con dos teléfonos a la vez (cambios en vivo), teclado decimal de precio y cantidad, VoiceOver y TalkBack en la casilla de cada artículo, letra grande y la confirmación al borrar.
 - Notas en el teléfono: crear de texto y de casillas, Enter para la siguiente casilla, marcar en vivo con otra persona en web, volver a primer plano después de un rato sin conexión, borrar con la alerta del sistema, y que Guardar y Cancelar regresen a Notas también cuando se abrió desde el +.
+- Calendario en el teléfono: en un iPhone simulado se vieron Mes, Nuevo evento, un evento y los selectores de fecha y hora con datos simulados. Falta usarlo de verdad en iPhone y Android: elegir fecha y hora, guardar, editar, borrar, cambios en vivo, VoiceOver, TalkBack y letra grande.
