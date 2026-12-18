@@ -1,6 +1,6 @@
 # SPEC 05 — Notificaciones (recordatorios y avisos de listas)
 
-> **Estado:** Aprobado
+> **Estado:** Implementado (falta la prueba en un teléfono)
 > **Depende de:** ninguna (usa Calendario y Listas, ya fusionados en `main`)
 > **Fecha:** 2026-12-18
 > **Objetivo:** Que los recordatorios de eventos que la gente ya guarda lleguen de verdad al teléfono, que la familia se entere cuando alguien agrega algo a una lista, que quien administra sepa cuando alguien se une y que cada quien elija qué avisos recibe. Con esto cierra la Fase 3 (Organización).
@@ -109,7 +109,7 @@ create table public.envio_push (
    La URL de Expo sale de una variable (`EXPO_PUSH_URL`) para poder probarla contra un servidor simulado. Si existe `EXPO_ACCESS_TOKEN`, se manda como `Authorization: Bearer`. La prueba va en `supabase/tests/funciones/avisos.mjs`, con un Expo Push falso local. Commit propio.
 3. **Datos y dominio compartidos.** Crear `datos/avisos.ts` y `dominio/avisos.ts`, exportarlos y probarlos en `test/avisos.test.ts`. Commit propio.
 4. **Web: Avisos en Perfil.** Página `/perfil/avisos` con Preferencias y Recientes. Agregar la fila "Avisos" en Perfil y quitar el "llegan pronto" del formulario de evento. Commit propio.
-5. **Móvil: push.** Instalar `expo-notifications` y `expo-device` con `npx expo install` y agregar el plugin en `app.json`, junto con `extra.eas.projectId`. Crear el canal de Android "Kasa" antes de pedir el token. Pedir permiso al elegir "Avísame" o al prender una preferencia. Registrar y olvidar el token, mostrar el aviso con la app abierta (`setNotificationHandler`) y, al tocarlo, abrir su pantalla en frío y en caliente (`useLastNotificationResponse` en el layout raíz). Commit propio.
+5. **Móvil: push.** Instalar `expo-notifications` y `expo-device` con `npx expo install` y agregar el plugin en `app.json`. (Al implementar: el `projectId` no se sube; lo escribe `eas init --force` al compilar el APK.) Crear el canal de Android "Kasa" antes de pedir el token. Pedir permiso al elegir "Avísame" o al prender una preferencia. Registrar y olvidar el token, mostrar el aviso con la app abierta (`setNotificationHandler`) y, al tocarlo, abrir su pantalla en frío y en caliente (`useLastNotificationResponse` en el layout raíz). Commit propio.
 6. **Móvil: Avisos en Perfil.** La misma pantalla que en web, más el estado del permiso del sistema. Commit propio.
 7. **CI y despliegue.**
    - `ci.yml` sirve también la función `avisos` en el trabajo de punta a punta.
@@ -131,28 +131,28 @@ create table public.envio_push (
 
 ## Criterios de aceptación
 
-- [ ] Un recordatorio cuyo momento llega se convierte en un aviso para su dueño, se manda por push a sus teléfonos y queda `enviado`.
-- [ ] Un recordatorio anual, después de enviarse, queda programado para el año siguiente.
-- [ ] Al mover un evento, cambia el `enviar_en` de los recordatorios de todas las personas que lo tienen, no solo el de quien lo editó.
-- [ ] Un recordatorio de todo el día "1 día antes" se envía a las 9:00 de la zona horaria de la familia del día anterior.
-- [ ] Agregar un artículo a una lista familiar crea un aviso para cada integrante menos quien lo agregó. Tres artículos de la misma persona en 10 minutos dan un solo aviso.
-- [ ] Agregar a una lista personal no crea avisos.
-- [ ] Cuando alguien entra a la familia, cada Administrador recibe "<nombre> se unió a la familia", que abre Mi familia. Quien entra y los Miembros no lo reciben.
-- [ ] Con "Listas" apagado, esa persona no recibe push de listas y sí de recordatorios (criterio de RF-45).
-- [ ] Un token que Expo reporta como `DeviceNotRegistered` se borra de `dispositivo_push`.
-- [ ] La función rechaza llamadas sin la llave secreta.
-- [ ] En el teléfono (Android, APK de prueba), el permiso se pide al elegir "Avísame" y no al abrir la app. Un aviso llega con la app cerrada y, al tocarlo, abre el evento o la lista.
-- [ ] Perfil → Avisos muestra las preferencias y los avisos recientes en web y móvil. Lo no leído se distingue también por texto, y todo lo tocable mide al menos 44 × 44.
-- [ ] El formulario de evento ya no dice "los avisos en el teléfono llegan pronto".
-- [ ] `pnpm typecheck`, `pnpm lint`, `pnpm test`, `pnpm db:test`, la prueba de la función y todos los `*.e2e.mjs` pasan en CI, y el bundle de Android se genera.
-- [ ] `tipos.generados.ts` coincide con el esquema (CI lo compara).
+- [x] Un recordatorio cuyo momento llega se convierte en un aviso para su dueño, se manda por push a sus teléfonos y queda `enviado`.
+- [x] Un recordatorio anual, después de enviarse, queda programado para el año siguiente.
+- [x] Al mover un evento, cambia el `enviar_en` de los recordatorios de todas las personas que lo tienen, no solo el de quien lo editó.
+- [x] Un recordatorio de todo el día "1 día antes" se envía a las 9:00 de la zona horaria de la familia del día anterior.
+- [x] Agregar un artículo a una lista familiar crea un aviso para cada integrante menos quien lo agregó. Tres artículos de la misma persona en 10 minutos dan un solo aviso.
+- [x] Agregar a una lista personal no crea avisos.
+- [x] Cuando alguien entra a la familia, cada Administrador recibe "<nombre> se unió a la familia", que abre Mi familia. Quien entra y los Miembros no lo reciben.
+- [x] Con "Listas" apagado, esa persona no recibe push de listas y sí de recordatorios (criterio de RF-45).
+- [x] Un token que Expo reporta como `DeviceNotRegistered` se borra de `dispositivo_push`.
+- [x] La función rechaza llamadas sin la llave secreta.
+- [ ] En el teléfono (Android, APK de prueba), el permiso se pide al elegir "Avísame" y no al abrir la app. Un aviso llega con la app cerrada y, al tocarlo, abre el evento o la lista. (Pendiente: necesita Firebase y un APK nuevo. El código está hecho y el bundle de Android se genera.)
+- [x] Perfil → Avisos muestra las preferencias y los avisos recientes en web y móvil. Lo no leído se distingue también por texto, y todo lo tocable mide al menos 44 × 44. (Web, en la e2e. Móvil, revisado en el código; falta probarlo en el teléfono.)
+- [x] El formulario de evento ya no dice "los avisos en el teléfono llegan pronto".
+- [x] `pnpm typecheck`, `pnpm lint`, `pnpm test`, `pnpm db:test`, la prueba de la función y todos los `*.e2e.mjs` pasan en CI, y el bundle de Android se genera.
+- [x] `tipos.generados.ts` coincide con el esquema (CI lo compara).
 
 ## Lo que hace el dueño (no lo puede hacer Claude)
 
 1. **Firebase para Android**: crear el proyecto, descargar la llave de cuenta de servicio de FCM V1 y subirla a EAS (Credentials del proyecto en expo.dev). Sin esto, el push no llega a Android.
-2. **`projectId` de EAS**: confirmar el del proyecto que ya compila el APK (`npx eas-cli@latest project:info`) para ponerlo en `app.json`.
+2. ~~**`projectId` de EAS**~~: ya no hace falta. `app-de-prueba.yml` corre `eas init --force`, que lo escribe al compilar.
 3. **kasa-dev**:
-   - crear en Vault `project_url` y `avisos_llave` (una llave secreta nueva del proyecto);
+   - crear en Vault `project_url` y `avisos_llave`. Al implementar, `avisos_llave` es una cadena aleatoria que también se guarda como secreto `AVISOS_LLAVE` de la función: así no depende del sistema nuevo de llaves de Supabase. En local y en CI la función acepta la llave de servicio. Los pasos están en `docs/fase-2.md`, "Avisos en kasa-dev";
    - opcionalmente, el secreto `EXPO_ACCESS_TOKEN` de la función, si se activa la seguridad reforzada de Expo Push.
 4. **Compilar un APK nuevo** (`app-de-prueba.yml`), porque `expo-notifications` es código nativo. En Expo Go no hay push en Android.
 5. **iOS**: cuando exista la cuenta de Apple Developer, generar la llave de APNs con `eas credentials`. No bloquea esta spec.
