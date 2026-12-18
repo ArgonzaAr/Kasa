@@ -37,6 +37,9 @@ await correr('Portal: navegación', async () => {
   const nombres = (await navegacion(p).getByRole('link').allInnerTexts()).map((x) => x.trim()).filter((x) => SECCIONES.includes(x));
   ok(JSON.stringify(nombres) === JSON.stringify(SECCIONES), 'La barra lateral tiene Inicio, Calendario, Listas, Notas, Finanzas y Perfil: ' + nombres.join(', '));
   ok(await actual(p) === 'Inicio', 'Inicio aparece como la sección actual (aria-current)');
+  // Inicio ya está construido (SPEC 04): su resumen se prueba a fondo en inicio.e2e.mjs.
+  await p.getByRole('heading', { level: 2, name: 'Calendario' }).or(p.getByRole('heading', { name: 'Tu familia empieza aquí' })).first().waitFor();
+  ok(await p.getByText(/llegan? pronto/i).filter({ visible: true }).count() === 0, 'Inicio ya no dice "llega pronto"');
   const pesos = await navegacion(p).getByRole('link', { name: 'Inicio', exact: true }).evaluate((e) => getComputedStyle(e).fontWeight);
   ok(Number(pesos) >= 700, `La sección actual también se distingue por el peso del texto, no solo por color (${pesos})`);
   const chicos = [];
@@ -50,7 +53,7 @@ await correr('Portal: navegación', async () => {
   for (const nombre of Object.keys(CONSTRUIDAS)) {
     await irA(p, nombre);
     await p.getByRole('heading', { level: 1, name: nombre }).waitFor();
-    // Next.js 16 (cacheComponents) deja Inicio oculto en el DOM, y ese sí dice "llega pronto": solo cuenta lo visible.
+    // Next.js 16 (cacheComponents) deja ocultas en el DOM las páginas ya visitadas: solo cuenta lo visible.
     ok(await actual(p) === nombre && await p.getByText(/llegan? pronto/i).filter({ visible: true }).count() === 0,
       `${nombre} abre su página, queda como actual y ya no dice "llega pronto"`);
   }
