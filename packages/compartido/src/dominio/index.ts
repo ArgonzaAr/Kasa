@@ -7,3 +7,4 @@ export * from "./listas";
 export * from "./notas";
 export * from "./calendario";
 export * from "./inicio";
+export * from "./avisos";
