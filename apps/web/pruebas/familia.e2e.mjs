@@ -93,10 +93,11 @@ await correr('Portal: flujos 1, 2 y 7', async () => {
   ok(true, 'Ana crea la familia y ve su inicio');
   ok(await ana.getByText(/^Eres Administrador/).isVisible(), 'Quien crea la familia es Administrador');
 
-  // Invitar se abre desde Perfil (solo para quien puede). Inicio queda oculto en el DOM
-  // (cacheComponents) con su propio "Invitar a tu familia": solo cuenta lo visible.
+  // Invitar se abre desde Perfil (solo para quien puede). Se espera a Perfil: Inicio tiene
+  // su propio "Invitar a tu familia" y queda oculto en el DOM (cacheComponents).
   await irA(ana, 'Perfil');
-  await ana.getByRole('link', { name: /Invitar/ }).filter({ visible: true }).click();
+  await ana.getByRole('heading', { level: 1, name: 'Perfil' }).waitFor();
+  await ana.getByRole('link', { name: /^Invitar(?! a tu familia)/ }).filter({ visible: true }).click();
   ok(await ana.getByText(/una sola persona y vence en 24 horas/).waitFor().then(() => true, () => false), 'Invitar explica que el código vence en 24 horas y es para una persona');
   await ana.getByRole('button', { name: 'Crear invitación' }).click();
   const codigo = await ana.locator('[data-codigo]').getAttribute('data-codigo');
