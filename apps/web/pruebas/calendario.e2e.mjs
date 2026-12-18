@@ -140,7 +140,7 @@ await correr('Portal: calendario', async () => {
   const anio = fiesta.getUTCFullYear() + 1, mes = fiesta.getUTCMonth();
   const saltos = (anio - dia(0).getUTCFullYear()) * 12 + mes - dia(0).getUTCMonth();
   for (let i = 0; i < saltos; i++) await ana.getByRole('button', { name: 'Mes siguiente' }).click();
-  await ana.getByRole('heading', { name: `${MESES[mes]} de ${anio}` }).waitFor();
+  await ana.getByRole('heading', { name: new RegExp(`^${MESES[mes]} de ${anio}$`, 'i') }).waitFor();
   const numero = mes === 1 && fiesta.getUTCDate() === 29 ? 28 : fiesta.getUTCDate();
   const otroAnio = ana.getByRole('button', { name: new RegExp(`\\b${numero} de ${MESES[mes]} de ${anio}, 2 eventos`) });
   await otroAnio.click();
