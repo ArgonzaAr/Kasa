@@ -38,7 +38,7 @@ jobs:
         with:
           version: 3.5.0
       - name: Vincular el proyecto
-        run: supabase link --project-ref "$PROYECTO" --password "$SUPABASE_DB_PASSWORD"
+        run: supabase link --project-ref "$PROYECTO"
       - name: Migraciones pendientes
         run: supabase migration list --remote --password "$SUPABASE_DB_PASSWORD"
       - name: Aplicar migraciones
@@ -46,4 +46,4 @@ jobs:
       # La función revisa por sí misma la sesión de quien llama (getUser), por eso
       # no depende de la verificación de JWT de la puerta de entrada.
       - name: Desplegar funciones
-        run: supabase functions deploy menores --project-ref "$PROYECTO" --use-api --no-verify-jwt --yes
+        run: supabase functions deploy menores --remote="$PROYECTO" --use-api --no-verify-jwt --yes
