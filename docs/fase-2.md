@@ -66,3 +66,19 @@ Decisiones tomadas al pasar el diagrama entidad-relación a migraciones. Ninguna
 - **Flujo 7**: hacer Administrador a un Miembro y regresarlo (lo ve al recargar), la única Administradora no puede dejar de serlo, elegir color propio, ver que un color ya lo usa alguien y repetirlo; con el mismo color, los avatares se distinguen por la inicial (RN-18; con foto se muestra la foto, como dice ADR-007).
 - **Fallos conocidos**: se marcan con `falloConocido` en la prueba; no tumban el trabajo pero salen como advertencia en el PR y en el resumen. Hoy no hay ninguno. El que se encontró (Editar mi perfil leía el perfil dos veces al abrir y, si la segunda lectura tardaba, pisaba el nombre o el color ya cambiados) se corrigió en web y móvil, y quedó como prueba de regresión.
 - **Sin cubrir aquí**: la app móvil (estos flujos solo se prueban en el portal) y el reenvío del correo de confirmación.
+
+## Avisos en kasa-dev (SPEC 05)
+
+La función `avisos` se despliega sola con `desplegar-base.yml`, y la migración `20261218000001_avisos.sql` deja programado `pg_cron` cada minuto. Para que de verdad corra y el push llegue, en kasa-dev se hace una sola vez a mano:
+
+1. **Llave de la función.** Inventa una cadena larga y aleatoria (por ejemplo, `openssl rand -hex 32`) y guárdala en dos lugares:
+   - en Vault (SQL Editor): `select vault.create_secret('<la cadena>', 'avisos_llave');`
+   - como secreto de la función: `npx supabase secrets set AVISOS_LLAVE=<la cadena> --project-ref zuxebkqpwohnqhqomkyt`
+2. **Dirección del proyecto en Vault**: `select vault.create_secret('https://zuxebkqpwohnqhqomkyt.supabase.co', 'project_url');`. Sin estos dos secretos, `privado.llamar_avisos()` no hace nada: los avisos se acumulan en la bandeja, pero no salen por push.
+3. **Firebase (Android).** Crea un proyecto en Firebase, descarga la llave de la cuenta de servicio de FCM V1 y súbela en expo.dev, en el proyecto `kasa` > Credentials > Android > FCM V1 service account key.
+4. **APK nuevo.** Corre `app-de-prueba.yml`, porque `expo-notifications` es código nativo. El `projectId` de EAS lo pone `eas init` al compilar. En Expo Go de Android no hay push.
+5. **Opcional.** Si activas la seguridad reforzada de Expo Push (expo.dev > Access tokens), guarda el token: `npx supabase secrets set EXPO_ACCESS_TOKEN=<token> --project-ref zuxebkqpwohnqhqomkyt`.
+6. **iOS.** Necesita la cuenta de Apple Developer de pago para la llave de APNs (`eas credentials`). El código ya está listo.
+
+Para revisar que corre: `select * from cron.job_run_details where jobid = (select jobid from cron.job where jobname = 'avisos') order by start_time desc limit 5;` y las bitácoras de la función en el panel (Edge Functions > avisos > Logs).
+
