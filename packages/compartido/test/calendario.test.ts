@@ -1,8 +1,8 @@
 import { createClient } from "@supabase/supabase-js";
 import { describe, expect, it } from "vitest";
 import {
-  borradorDeEvento, borrarEvento, calcularAviso, crearEvento, cumpleaniosDeIntegrantes, editarEvento, leerAnticipacion, leerCalendario,
-  leerEventos, puedeEditarEvento, REGLA_ANUAL, repetirCadaAnio, validarEvento, type BorradorEvento, type Evento,
+  borradorDeEvento, borrarEvento, calcularAviso, crearEvento, cumpleaniosDeIntegrantes, editarEvento, escucharEventos, leerAnticipacion,
+  leerCalendario, leerEventos, puedeEditarEvento, REGLA_ANUAL, repetirCadaAnio, validarEvento, type BorradorEvento, type Evento,
 } from "../src/datos";
 import type { ClienteKasa, Database } from "../src/db";
 
@@ -240,5 +240,33 @@ describe("calcularAviso", () => {
     const anual = { ...guardado, inicio: "1950-12-15T12:00:00Z", reglaRepeticion: REGLA_ANUAL };
     expect(calcularAviso(anual, "1dia", new Date(2026, 11, 14, 8))).toEqual(new Date(2026, 11, 14, 9));
     expect(calcularAviso(anual, "1dia", new Date(2026, 11, 14, 10))).toEqual(new Date(2027, 11, 14, 9));
+  });
+});
+
+describe("escucharEventos", () => {
+  it("avisa con el id de lo guardado y lo borrado, al conectar y al fallar, y deja de escuchar", () => {
+    let cambio!: (p: unknown) => void;
+    let estado!: (e: string) => void;
+    const quitados: unknown[] = [];
+    const canal = {
+      on: (_tipo: string, _filtro: unknown, f: typeof cambio) => { cambio = f; return canal; },
+      subscribe: (f: typeof estado) => { estado = f; return canal; },
+    };
+    const db = { channel: () => canal, removeChannel: async (c: unknown) => { quitados.push(c); } } as unknown as ClienteKasa;
+    const visto: unknown[] = [];
+    const dejar = escucharEventos(db, { alCambiar: (c) => visto.push(c), alConectar: () => visto.push("conectado"), alFallar: () => visto.push("fallo") });
+
+    estado("SUBSCRIBED");
+    cambio({ eventType: "INSERT", new: { id: "a" }, old: {} });
+    cambio({ eventType: "UPDATE", new: { id: "a" }, old: { id: "a" } });
+    cambio({ eventType: "DELETE", new: {}, old: { id: "a" } });
+    cambio({ eventType: "DELETE", new: {}, old: {} });
+    estado("CHANNEL_ERROR");
+    estado("SUBSCRIBED");
+    expect(visto).toEqual([
+      "conectado", { tipo: "guardado", id: "a" }, { tipo: "guardado", id: "a" }, { tipo: "borrado", id: "a" }, "fallo", "conectado",
+    ]);
+    dejar();
+    expect(quitados).toEqual([canal]);
   });
 });

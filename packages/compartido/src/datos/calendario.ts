@@ -361,3 +361,32 @@ export async function borrarEvento(db: ClienteKasa, evento: Pick<Evento, "id" | 
   if (error) fallar(error, "No se pudo borrar el evento. Vuelve a intentarlo.");
   if (!data?.length) throw new ErrorKasa("No se pudo borrar: el evento ya no existe o no lo puedes borrar.", "sin_fila");
 }
+
+// En vivo ------------------------------------------------------------------------
+
+/** Solo el id: Realtime no trae el color del dueño ni repite los anuales, así que la pantalla vuelve a leer. */
+export type CambioEvento = { tipo: "guardado"; id: string } | { tipo: "borrado"; id: string };
+
+export interface OpcionesEscucharEventos {
+  /** Altas y cambios llegan filtrados por RLS; un borrado llega de cualquiera, así que ignora los que no tengas. */
+  alCambiar: (cambio: CambioEvento) => void;
+  /** Al conectarse o reconectarse: vuelve a leer para no perder lo que pasó sin conexión. */
+  alConectar?: () => void;
+  /** Si el canal falla; Supabase reintenta solo. */
+  alFallar?: () => void;
+}
+
+/** Escucha en vivo los eventos. Devuelve la función para dejar de escuchar. */
+export function escucharEventos(db: ClienteKasa, o: OpcionesEscucharEventos): () => void {
+  const canal = db.channel(`eventos-${Math.random().toString(36).slice(2, 10)}`)
+    .on("postgres_changes", { event: "*", schema: "public", table: "evento" }, (p) => {
+      const borrado = p.eventType === "DELETE";
+      const id = ((borrado ? p.old : p.new) as { id?: string }).id;
+      if (id) o.alCambiar({ tipo: borrado ? "borrado" : "guardado", id });
+    })
+    .subscribe((estado) => {
+      if (estado === "SUBSCRIBED") o.alConectar?.();
+      else if (estado === "CHANNEL_ERROR" || estado === "TIMED_OUT") o.alFallar?.();
+    });
+  return () => { void db.removeChannel(canal); };
+}
