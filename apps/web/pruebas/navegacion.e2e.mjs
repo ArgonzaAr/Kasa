@@ -9,7 +9,7 @@ const SECCIONES = ['Inicio', 'Calendario', 'Listas', 'Notas', 'Finanzas', 'Perfi
 const ACCIONES = ['Evento', 'Lista', 'Nota', 'Gasto'];
 // Secciones ya construidas: ni su página ni su acción de Agregar dicen "llega pronto".
 // Cada sección se prueba a fondo en su propio pruebas/<sección>.e2e.mjs.
-const CONSTRUIDAS = { Listas: 'Lista', Notas: 'Nota' };
+const CONSTRUIDAS = { Calendario: 'Evento', Listas: 'Lista', Notas: 'Nota' };
 const PRONTO = [['Calendario', 'El calendario llega pronto'], ['Listas', 'Las listas llegan pronto'], ['Notas', 'Las notas llegan pronto'],
   ['Finanzas', 'Las finanzas llegan pronto']].filter(([s]) => !(s in CONSTRUIDAS));
 /** Nombre de la sección marcada como actual en la navegación. */
@@ -87,6 +87,11 @@ await correr('Portal: navegación', async () => {
   await p.waitForURL('**/notas/nueva');
   await p.getByRole('heading', { level: 1, name: 'Nueva nota' }).waitFor();
   ok(await dialogo.isHidden() && await actual(p) === 'Notas', 'Elegir Nota cierra el diálogo y abre una nota nueva, con Notas como sección actual');
+  await agregar.click();
+  await dialogo.getByRole('link', { name: /^Evento/ }).click();
+  await p.waitForURL('**/calendario/nuevo');
+  await p.getByRole('heading', { level: 1, name: 'Nuevo evento' }).waitFor();
+  ok(await dialogo.isHidden() && await actual(p) === 'Calendario', 'Elegir Evento abre un evento nuevo, con Calendario como sección actual');
 
   seccion('Perfil');
   await irA(p, 'Perfil');
