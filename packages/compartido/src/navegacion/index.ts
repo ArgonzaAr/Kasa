@@ -3,8 +3,6 @@
  * Aquí viven solo los nombres, rutas, íconos y textos; cada plataforma dibuja
  * su barra y conecta las acciones del + en su carpeta `src/secciones/<sección>`.
  */
-import type { Rol } from "../dominio/roles";
-
 export * from "./iconos";
 import type { NombreIcono } from "./iconos";
 
@@ -68,22 +66,6 @@ export interface ConexionAccion {
   disponible: boolean;
   /** A dónde lleva al elegirla. Mientras no esté disponible, a la sección (que dice que llega pronto). */
   ruta: string;
-}
-
-/** Textos del estado vacío de las secciones que todavía no se construyen. */
-export function textoPronto(seccion: Exclude<ClaveSeccion, "inicio" | "perfil">, rol?: Rol | null): { titulo: string; texto: string } {
-  switch (seccion) {
-    case "calendario":
-      return { titulo: "El calendario llega pronto", texto: "Aquí verás los eventos y cumpleaños de la familia, y quién se encarga de cada uno." };
-    case "listas":
-      return { titulo: "Las listas llegan pronto", texto: "Aquí armarán juntos las compras, las tareas y lo que haga falta." };
-    case "notas":
-      return { titulo: "Las notas llegan pronto", texto: "Aquí dejarán avisos y recados para toda la familia." };
-    case "finanzas":
-      return rol === "menor"
-        ? { titulo: "Tus finanzas llegan pronto", texto: "Aquí verás tu gasto diario, tus compras y tu mesada." }
-        : { titulo: "Las finanzas llegan pronto", texto: "Aquí verán los gastos de la casa, lo que hay por pagar y quién le debe a quién." };
-  }
 }
 
 /** Aviso corto de una acción del + que todavía no existe. */

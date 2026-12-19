@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { ACCIONES_AGREGAR, ICONOS, SECCIONES, SECCIONES_ANTES_DEL_MAS, seccionDeRuta, textoPronto } from "../src/navegacion";
+import { ACCIONES_AGREGAR, ICONOS, SECCIONES, SECCIONES_ANTES_DEL_MAS, seccionDeRuta } from "../src/navegacion";
 
 describe("Navegación (especificación, sección 2)", () => {
   it("la barra tiene seis secciones y el + va entre Listas y Notas", () => {
@@ -20,9 +20,5 @@ describe("Navegación (especificación, sección 2)", () => {
     expect(seccionDeRuta("/perfil/editar")).toBe("perfil");
     expect(seccionDeRuta("/familia/invitar")).toBe("perfil");
     expect(seccionDeRuta("/empezar")).toBeNull();
-  });
-  it("al Menor se le describen solo sus finanzas", () => {
-    expect(textoPronto("finanzas", "menor").texto).toContain("mesada");
-    expect(textoPronto("finanzas", "miembro").texto).toContain("por pagar");
   });
 });
