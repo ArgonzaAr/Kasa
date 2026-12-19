@@ -116,6 +116,15 @@ Cada sección tiene sus carpetas y su punto para conectar el +, así que dos per
   - `apps/web/pruebas/avisos.e2e.mjs`.
 - **Para Finanzas**: los pagos por vencer y las liquidaciones se agregan como tipos de aviso nuevos (restricciones `aviso_tipo` y `preferencia_tipo`) sobre esta misma función.
 
+## Guardar un evento rápido en el teléfono (SPEC 06)
+
+- **Qué pasó**: en un Android con datos móviles, guardar un evento con "Avísame" se quedaba cargando. El evento llegaba a la base unos 3 minutos después, mientras que sin aviso se guardaba enseguida.
+- **Qué cambió**:
+  - **El permiso y el registro del teléfono** se piden después de guardar, no al elegir "Avísame". El registro va de uno en uno.
+  - **Cada petición a Supabase tiene 20 segundos como máximo** (`fetchConLimite` en `packages/compartido/src/db/limite.ts`, para web y móvil). Las lecturas y `guardar_evento` se reintentan una vez; lo demás falla con "No hubo respuesta. Revisa tu conexión…". Storage no tiene límite y Auth no se reintenta.
+  - **Guardar un evento es un solo viaje**: la RPC `guardar_evento` crea o edita el evento y guarda, cambia o quita mi recordatorio en una transacción, con los permisos de quien llama. El id del evento nuevo lo pone la app, así que reintentar no duplica. Hay un recordatorio por persona y evento (índice único).
+- **Pruebas**: `supabase/tests/database/09_guardar_evento.test.sql`, `packages/compartido/test/limite.test.ts` y las de `calendario.test.ts`. `calendario.e2e.mjs` sigue cubriendo crear, editar, el recordatorio y "Ninguno".
+
 ## Sin probar
 
 - La app móvil solo se revisó con tipos y con el bundle de Android de CI (`expo export`); falta probarla en un teléfono: barra inferior, hoja del +, VoiceOver y TalkBack, y letra grande del sistema.
@@ -124,3 +133,4 @@ Cada sección tiene sus carpetas y su punto para conectar el +, así que dos per
 - Calendario en el teléfono: en un iPhone simulado se vieron Mes, Nuevo evento, un evento y los selectores de fecha y hora con datos simulados. Falta usarlo de verdad en iPhone y Android: elegir fecha y hora, guardar, editar, borrar, cambios en vivo, VoiceOver, TalkBack y letra grande.
 - Inicio en el teléfono: los tres bloques con datos reales, Hoy y Mañana al pasar la medianoche con la app abierta, volver a primer plano, tocar eventos, listas y notas para abrir su pestaña y regresar, VoiceOver y TalkBack (que el cumpleaños automático no se anuncie como botón) y letra grande.
 - Avisos en el teléfono: el permiso al elegir "Avísame", que llegue un recordatorio con la app cerrada y que tocarlo abra el evento, que llegue el aviso de lista, el estado del permiso en Perfil → Avisos (Activar avisos y Abrir Ajustes), cerrar sesión y entrar con otra persona en el mismo teléfono, VoiceOver y TalkBack en los interruptores, y letra grande. Necesita Firebase y un APK nuevo. iOS espera la cuenta de Apple Developer.
+- Guardar un evento con "Avísame" en un Android con datos móviles después de la SPEC 06: que tarde segundos y que el aviso llegue a su hora.

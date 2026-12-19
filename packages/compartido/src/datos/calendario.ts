@@ -3,7 +3,7 @@
  * base (RLS de `evento`); aquí solo se traduce y se explica en español.
  * Cada función lanza ErrorKasa con un mensaje claro.
  */
-import type { ClienteKasa } from "../db";
+import { MENSAJE_SIN_RESPUESTA, type ClienteKasa } from "../db";
 import { fechaLocal } from "../dominio/calendario";
 import type { Visibilidad } from "../dominio/listas";
 import { puedeEditarNota } from "../dominio/notas";
@@ -285,68 +285,66 @@ export async function leerAnticipacion(db: ClienteKasa, usuarioId: string, event
   return ANTICIPACIONES.find((a) => a !== "ninguno" && INTERVALO[a] === intervalo) ?? "ninguno";
 }
 
-/** Guarda, cambia o quita mi aviso de un evento. */
-async function guardarAnticipacion(db: ClienteKasa, usuarioId: string, evento: Evento, anticipacion: Anticipacion): Promise<boolean> {
-  if (anticipacion === "ninguno") {
-    const { error } = await db.from("recordatorio").delete().eq("evento_id", evento.id).eq("usuario_id", usuarioId);
-    return !error;
-  }
-  const aviso = calcularAviso(evento, anticipacion);
-  const fila = {
-    anticipacion: INTERVALO[anticipacion],
-    enviar_en: aviso.toISOString(),
-    // Si su momento ya pasó no queda pendiente: así nadie recibe después un aviso viejo.
-    enviado: aviso <= new Date(),
-  };
-  const { data, error } = await db.from("recordatorio").update(fila).eq("evento_id", evento.id).eq("usuario_id", usuarioId).select("id");
-  if (error) return false;
-  if (data.length) return true;
-  const alta = await db.from("recordatorio").insert({ ...fila, evento_id: evento.id, usuario_id: usuarioId });
-  return !alta.error;
-}
-
 /** El evento ya quedó guardado aunque `recordatorioGuardado` sea false: avisa, pero no lo vuelvas a crear. */
 export interface EventoGuardado {
   evento: Evento;
   recordatorioGuardado: boolean;
 }
 
-export async function crearEvento(db: ClienteKasa, datos: { usuarioId: string; familiaId: string; borrador: BorradorEvento }): Promise<EventoGuardado> {
-  const { usuarioId, familiaId, borrador } = datos;
-  const problema = validarEvento(borrador);
-  if (problema) throw new ErrorKasa(problema);
-  const { data, error } = await db.from("evento").insert({
-    ...filaDesdeBorrador(borrador),
-    duenio_id: usuarioId,
-    visibilidad: borrador.visibilidad,
-    // Lo Personal no lleva familia: así sigue a su dueño (RN-15).
-    familia_id: borrador.visibilidad === "familiar" ? familiaId : null,
-  }).select(COLUMNAS).single();
-  if (error) fallar(error, "No se pudo guardar el evento. Vuelve a intentarlo.");
-  const evento = aEvento(data);
-  const recordatorioGuardado = borrador.anticipacion === "ninguno" || await guardarAnticipacion(db, usuarioId, evento, borrador.anticipacion);
-  return { evento, recordatorioGuardado };
+/** Id de un evento nuevo, puesto por la app para que reintentar el guardado no lo duplique (SPEC 06). */
+export function nuevoIdEvento(): string {
+  const c = (globalThis as { crypto?: { randomUUID?: () => string } }).crypto;
+  if (c?.randomUUID) return c.randomUUID();
+  // Hermes (React Native) no siempre trae crypto: UUID v4 con Math.random, suficiente para un id.
+  return "xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx".replace(/[xy]/g, (x) => {
+    const r = Math.floor(Math.random() * 16);
+    return (x === "x" ? r : (r & 0x3) | 0x8).toString(16);
+  });
 }
 
-/** Guarda los cambios y mi aviso. Familiar o Personal solo se manda si cambió: quien no es el dueño no lo puede tocar. */
+/**
+ * Crea o edita el evento y guarda, cambia o quita mi aviso, en un solo viaje a la base
+ * (RPC guardar_evento, SPEC 06). El momento del aviso lo calcula la base: con hora, el
+ * inicio menos la antelación; todo el día, las 9:00 de la familia menos la antelación.
+ */
+async function guardar(db: ClienteKasa, id: string, familiaId: string, borrador: BorradorEvento, visibilidad: Visibilidad): Promise<EventoGuardado> {
+  const f = filaDesdeBorrador(borrador);
+  const { data, error } = await db.rpc("guardar_evento", {
+    p_id: id,
+    p_familia: familiaId,
+    p_titulo: f.titulo,
+    p_tipo: f.tipo,
+    p_inicio: f.inicio,
+    p_fin: f.fin as string,
+    p_todo_el_dia: f.todo_el_dia,
+    p_regla: f.regla_repeticion as string,
+    p_visibilidad: visibilidad,
+    p_anticipacion: (borrador.anticipacion === "ninguno" ? null : INTERVALO[borrador.anticipacion]) as string,
+  });
+  if (error) {
+    if (error.message?.includes(MENSAJE_SIN_RESPUESTA)) throw new ErrorKasa(MENSAJE_SIN_RESPUESTA, "sin_respuesta");
+    fallar(error, "No se pudo guardar el evento. Vuelve a intentarlo.");
+  }
+  return { evento: aEvento(data as unknown as FilaEvento), recordatorioGuardado: true };
+}
+
+export async function crearEvento(db: ClienteKasa, datos: { usuarioId: string; familiaId: string; borrador: BorradorEvento }): Promise<EventoGuardado> {
+  const { familiaId, borrador } = datos;
+  const problema = validarEvento(borrador);
+  if (problema) throw new ErrorKasa(problema);
+  // Lo Personal no lleva familia: así sigue a su dueño (RN-15). La base lo pone en null.
+  return guardar(db, nuevoIdEvento(), familiaId, borrador, borrador.visibilidad);
+}
+
+/** Guarda los cambios y mi aviso. Solo el dueño cambia Familiar o Personal (lo revisa la base). Si alguien lo borró, guardar lo crea de nuevo. */
 export async function editarEvento(
   db: ClienteKasa, original: Evento, datos: { usuarioId: string; familiaId: string; borrador: BorradorEvento },
 ): Promise<EventoGuardado> {
   revisarEditable(original);
-  const { usuarioId, familiaId, borrador } = datos;
+  const { familiaId, borrador } = datos;
   const problema = validarEvento(borrador);
   if (problema) throw new ErrorKasa(problema);
-  const { data, error } = await db.from("evento").update({
-    ...filaDesdeBorrador(borrador),
-    ...(borrador.visibilidad !== original.visibilidad
-      ? { visibilidad: borrador.visibilidad, familia_id: borrador.visibilidad === "familiar" ? familiaId : null }
-      : {}),
-  }).eq("id", original.id).select(COLUMNAS).maybeSingle();
-  if (error) fallar(error, "No se pudo guardar el evento. Vuelve a intentarlo.");
-  // Sin fila: se borró, o la política no deja editarlo (por ejemplo, un Menor con un evento ajeno).
-  if (!data) throw new ErrorKasa("No se pudo guardar: el evento ya no existe o no lo puedes editar.", "sin_fila");
-  const evento = aEvento(data);
-  return { evento, recordatorioGuardado: await guardarAnticipacion(db, usuarioId, evento, borrador.anticipacion) };
+  return guardar(db, original.id, familiaId, borrador, borrador.visibilidad);
 }
 
 /** Borra el evento; la base quita en cascada sus recordatorios. */

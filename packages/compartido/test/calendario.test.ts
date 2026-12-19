@@ -2,7 +2,7 @@ import { createClient } from "@supabase/supabase-js";
 import { describe, expect, it } from "vitest";
 import {
   borradorDeEvento, borrarEvento, calcularAviso, crearEvento, cumpleaniosDeIntegrantes, editarEvento, escucharEventos, leerAnticipacion,
-  leerCalendario, leerEventos, puedeEditarEvento, REGLA_ANUAL, repetirCadaAnio, validarEvento, type BorradorEvento, type Evento,
+  leerCalendario, leerEventos, nuevoIdEvento, puedeEditarEvento, REGLA_ANUAL, repetirCadaAnio, validarEvento, type BorradorEvento, type Evento,
 } from "../src/datos";
 import type { ClienteKasa, Database } from "../src/db";
 
@@ -155,56 +155,59 @@ describe("validarEvento", () => {
 });
 
 describe("crearEvento", () => {
-  it("todo el día se guarda a las 12:00 UTC de su fecha y vuelve al formulario con la misma fecha", async () => {
-    const { db, escrito } = baseFalsa(() => ({ cuerpo: { ...fila, inicio: "2099-12-24T12:00:00+00:00", todo_el_dia: true }, estado: 201 }));
-    const { evento } = await crearEvento(db, { ...quien, borrador: { ...borrador, todoElDia: true } });
+  it("guarda todo en un solo viaje: el evento, su aviso y un id puesto por la app", async () => {
+    const { db, escrito } = baseFalsa(() => ({ cuerpo: { ...fila, inicio: borrador.inicio.toISOString() } }));
+    const r = await crearEvento(db, { ...quien, borrador: { ...borrador, anticipacion: "1dia" } });
     expect(escrito).toHaveLength(1);
-    expect(escrito[0]!.cuerpo).toMatchObject({ titulo: "Cena familiar", inicio: "2099-12-24T12:00:00.000Z", todo_el_dia: true, regla_repeticion: null, duenio_id: "u1", familia_id: "f1" });
+    expect(escrito[0]!.tabla).toBe("guardar_evento");
+    expect(escrito[0]!.cuerpo).toMatchObject({ p_titulo: "Cena familiar", p_familia: "f1", p_visibilidad: "familiar", p_anticipacion: "1 day",
+      p_todo_el_dia: false, p_regla: null, p_fin: null });
+    expect(String(escrito[0]!.cuerpo!.p_id)).toMatch(/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/);
+    expect(r).toMatchObject({ evento: { id: "e1", color: "morado" }, recordatorioGuardado: true });
+  });
+
+  it("todo el día se guarda a las 12:00 UTC de su fecha y vuelve al formulario con la misma fecha", async () => {
+    const { db, escrito } = baseFalsa(() => ({ cuerpo: { ...fila, inicio: "2099-12-24T12:00:00+00:00", todo_el_dia: true } }));
+    const { evento } = await crearEvento(db, { ...quien, borrador: { ...borrador, todoElDia: true } });
+    expect(escrito[0]!.cuerpo).toMatchObject({ p_inicio: "2099-12-24T12:00:00.000Z", p_todo_el_dia: true, p_anticipacion: null });
     const b = borradorDeEvento(evento, "ninguno");
     expect([b.inicio.getFullYear(), b.inicio.getMonth(), b.inicio.getDate()]).toEqual([2099, 11, 24]);
   });
 
-  it("personal va sin familia y un cumpleaños se repite cada año", async () => {
-    const { db, escrito } = baseFalsa(() => ({ cuerpo: fila, estado: 201 }));
+  it("un cumpleaños se repite cada año y lo personal lo dice", async () => {
+    const { db, escrito } = baseFalsa(() => ({ cuerpo: fila }));
     await crearEvento(db, { ...quien, borrador: { ...borrador, visibilidad: "personal", tipo: "cumpleanios" } });
-    expect(escrito[0]!.cuerpo).toMatchObject({ visibilidad: "personal", familia_id: null, regla_repeticion: REGLA_ANUAL });
+    expect(escrito[0]!.cuerpo).toMatchObject({ p_visibilidad: "personal", p_regla: REGLA_ANUAL });
   });
 
-  it("guarda el aviso de 1 día antes", async () => {
-    const { db, escrito } = baseFalsa((tabla, metodo) => tabla === "evento"
-      ? { cuerpo: { ...fila, inicio: borrador.inicio.toISOString() }, estado: 201 }
-      : { cuerpo: metodo === "PATCH" ? [] : null, estado: metodo === "POST" ? 201 : 200 });
-    const r = await crearEvento(db, { ...quien, borrador: { ...borrador, anticipacion: "1dia" } });
-    expect(r.recordatorioGuardado).toBe(true);
-    expect(escrito.at(-1)).toEqual({ tabla: "recordatorio", metodo: "POST", cuerpo: {
-      anticipacion: "1 day", enviar_en: new Date(2099, 11, 23, 20, 0).toISOString(), enviado: false, evento_id: "e1", usuario_id: "u1",
-    } });
+  it("dos eventos nuevos llevan ids distintos", () => {
+    expect(nuevoIdEvento()).not.toBe(nuevoIdEvento());
   });
 
-  it("si solo falla el aviso, el evento queda creado y lo dice", async () => {
-    const { db } = baseFalsa((tabla) => tabla === "evento" ? { cuerpo: fila, estado: 201 } : { cuerpo: { message: "boom", code: "XX000" }, estado: 400 });
-    expect(await crearEvento(db, { ...quien, borrador: { ...borrador, anticipacion: "1hora" } })).toMatchObject({ evento: { id: "e1" }, recordatorioGuardado: false });
+  it("si la red no responde, lo dice así", async () => {
+    const sinRed: ClienteKasa = createClient<Database>("http://kasa.local", "llave", {
+      auth: { persistSession: false, autoRefreshToken: false },
+      global: { fetch: async () => { throw new Error("No hubo respuesta. Revisa tu conexión y vuelve a intentarlo."); } },
+    });
+    await expect(crearEvento(sinRed, { ...quien, borrador })).rejects.toThrow("No hubo respuesta. Revisa tu conexión");
   });
 });
 
 describe("editar y borrar", () => {
-  it("no manda la visibilidad si no cambió, y Ninguno quita el aviso", async () => {
-    const { db, escrito } = baseFalsa((tabla) => ({ cuerpo: tabla === "evento" ? [fila] : [] }));
+  it("edita con el mismo id del evento, en un solo viaje, y Ninguno quita el aviso", async () => {
+    const { db, escrito } = baseFalsa(() => ({ cuerpo: fila }));
     await editarEvento(db, guardado, { ...quien, borrador });
-    expect(escrito.map((e) => [e.tabla, e.metodo])).toEqual([["evento", "PATCH"], ["recordatorio", "DELETE"]]);
-    expect(escrito[0]!.cuerpo).not.toHaveProperty("visibilidad");
-    expect(escrito[0]!.cuerpo).not.toHaveProperty("familia_id");
+    expect(escrito.map((e) => [e.tabla, e.metodo])).toEqual([["guardar_evento", "POST"]]);
+    expect(escrito[0]!.cuerpo).toMatchObject({ p_id: "e1", p_anticipacion: null });
   });
 
-  it("si ya había aviso lo cambia en lugar de duplicarlo", async () => {
-    const { db, escrito } = baseFalsa((tabla) => ({ cuerpo: tabla === "evento" ? [fila] : [{ id: "r1" }] }));
-    await editarEvento(db, guardado, { ...quien, borrador: { ...borrador, anticipacion: "10min" } });
-    expect(escrito.map((e) => e.metodo)).toEqual(["PATCH", "PATCH"]);
+  it("si la base no deja editarlo, lo explica", async () => {
+    const { db } = baseFalsa(() => ({ cuerpo: { message: "No puedes editar este evento", code: "42501" }, estado: 403 }));
+    await expect(editarEvento(db, guardado, { ...quien, borrador })).rejects.toThrow("No tienes permiso para cambiar este evento.");
   });
 
-  it("sin fila explica que no se puede", async () => {
+  it("borrar sin fila explica que no se puede", async () => {
     const { db } = baseFalsa(() => ({ cuerpo: [] }));
-    await expect(editarEvento(db, guardado, { ...quien, borrador })).rejects.toThrow("ya no existe o no lo puedes editar");
     await expect(borrarEvento(db, guardado)).rejects.toThrow("ya no existe o no lo puedes borrar");
   });
 

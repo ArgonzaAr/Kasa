@@ -735,6 +735,9 @@ isOneToOne: false
 "es_miembro":
 { Args: { "p_familia": string }; Returns: boolean
                            },
+"guardar_evento":
+{ Args: { "p_anticipacion": string,"p_familia": string,"p_fin": string,"p_id": string,"p_inicio": string,"p_regla": string,"p_tipo": Database["public"]['Enums']["tipo_evento"],"p_titulo": string,"p_todo_el_dia": boolean,"p_visibilidad": Database["public"]['Enums']["visibilidad"] }; Returns: Json
+                           },
 "mi_familia":
 { Args: Record<PropertyKey, never>; Returns: string
                            },
