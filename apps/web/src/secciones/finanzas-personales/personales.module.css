@@ -1,0 +1,230 @@
+/* Finanzas personales: movimientos del mes, uno solo y formulario. Tokens de @kasa/compartido. */
+.columna {
+  width: 100%;
+  max-width: 720px;
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+.angosta {
+  composes: columna;
+  max-width: 560px;
+}
+.encabezado {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+.titulo {
+  font-size: 32px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  overflow-wrap: anywhere;
+}
+.nuevo {
+  display: inline-flex;
+  align-items: center;
+  min-height: 48px;
+  padding: 0 20px;
+  border-radius: 14px;
+  background: var(--kasa-marca);
+  color: var(--kasa-sobre-marca);
+  font-weight: 600;
+  text-decoration: none;
+}
+.nuevo:hover {
+  background: var(--kasa-marca-presionada);
+}
+.regresar {
+  align-self: flex-start;
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  font-weight: 600;
+  text-decoration: none;
+}
+.avisoTemporal {
+  padding: 12px 16px;
+  border-radius: 14px;
+  background: var(--kasa-azul-claro);
+  color: var(--kasa-marca-texto);
+  font-weight: 600;
+}
+.ayuda {
+  color: var(--kasa-secundario);
+  font-size: 15px;
+  line-height: 1.45;
+}
+
+/* Mes y Actualizar */
+.barraMes {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+.nombreMes {
+  flex: 1;
+  text-align: center;
+  font-size: 18px;
+  font-weight: 700;
+}
+.nombreMes::first-letter {
+  text-transform: uppercase;
+}
+.flecha,
+.actualizar {
+  min-width: 44px;
+  min-height: 44px;
+  border: 0;
+  border-radius: 14px;
+  background: transparent;
+  color: var(--kasa-marca-texto);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+.flecha {
+  font-size: 24px;
+}
+.sinFlecha {
+  width: 44px;
+}
+.actualizar {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0 12px;
+}
+.actualizar:disabled {
+  color: var(--kasa-secundario);
+  cursor: default;
+}
+.flecha:hover,
+.actualizar:hover:not(:disabled) {
+  background: var(--kasa-azul-claro);
+}
+
+/* Resumen del mes */
+.resumen {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+.diferencia {
+  font-size: clamp(26px, 6vw, 34px);
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  overflow-wrap: anywhere;
+}
+.totales {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+.totales > div {
+  flex: 1 1 160px;
+  padding: 14px 16px;
+  border-radius: 18px;
+  background: var(--kasa-superficie);
+}
+.totales dt {
+  color: var(--kasa-secundario);
+  font-size: 14px;
+}
+.totales dd {
+  margin: 0;
+  font-size: 20px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+.enlace {
+  align-self: flex-start;
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--kasa-marca-texto);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+/* Lista de movimientos */
+.grupo {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.grupoTitulo {
+  font-size: 18px;
+  font-weight: 700;
+}
+.lista {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.fila {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 64px;
+  padding: 10px 12px;
+  border-radius: 18px;
+  background: var(--kasa-superficie);
+  color: var(--kasa-tinta);
+  text-decoration: none;
+}
+.fila:hover {
+  background: var(--kasa-azul-claro);
+}
+.filaTexto {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.filaTitulo {
+  font-size: 17px;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+.filaDetalle {
+  color: var(--kasa-secundario);
+  font-size: 14px;
+  overflow-wrap: anywhere;
+}
+.monto {
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+/* Un movimiento */
+.datos {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.datos dt {
+  color: var(--kasa-secundario);
+  font-size: 14px;
+}
+.datos dd {
+  margin: 0;
+  font-size: 17px;
+  overflow-wrap: anywhere;
+}
+.acciones {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.acciones > * {
+  flex: 1 1 160px;
+}
