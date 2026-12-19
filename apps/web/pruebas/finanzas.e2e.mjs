@@ -18,7 +18,8 @@ const maniana = new Date(Date.UTC(anio, mes - 1, Number(hoy.slice(8)) + 1)).toIS
 
 const idDe = (nombre) => sql(`select id from auth.users where email = '${correoDe(nombre)}'`);
 const region = (p, nombre) => p.getByRole('region', { name: nombre, exact: true }).filter({ visible: true });
-const filas = (p) => p.getByRole('main').filter({ visible: true }).locator('a[href^="/finanzas/"]:not([href$="/nuevo"])');
+// Sin el enlace "Mío" del control De la casa / Mío (SPEC 13).
+const filas = (p) => p.getByRole('main').filter({ visible: true }).locator('a[href^="/finanzas/"]:not([href$="/nuevo"]):not([href="/finanzas/personal"])');
 /** La suma que se ve arriba: "Total del mes", "Suma con estos filtros" o "Tus gastos". */
 const suma = async (p, etiqueta, monto) => Boolean(await esperar(async () => (await region(p, etiqueta).locator('p').nth(1).textContent().catch(() => '')) === monto, 10000));
 const boton = (p, nombre) => p.getByRole('button', { name: nombre, exact: true }).filter({ visible: true });

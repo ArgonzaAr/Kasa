@@ -58,6 +58,33 @@
   line-height: 1.45;
 }
 
+/* De la casa / Mío */
+.control {
+  display: flex;
+  gap: 4px;
+  padding: 4px;
+  border-radius: 14px;
+  background: var(--kasa-superficie);
+}
+.lado {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  border: 1px solid transparent;
+  border-radius: 10px;
+  color: var(--kasa-secundario);
+  font-weight: 500;
+  text-decoration: none;
+}
+.lado[aria-current="page"] {
+  border-color: var(--kasa-borde);
+  background: var(--kasa-fondo);
+  color: var(--kasa-marca-texto);
+  font-weight: 600;
+}
+
 /* Mes y Actualizar */
 .barraMes {
   display: flex;

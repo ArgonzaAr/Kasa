@@ -10,6 +10,7 @@ import { Icono } from "@/componentes/Icono";
 import { useCuenta } from "@/lib/cuenta";
 import { useHoy } from "@/secciones/calendario/datos";
 import { tomarAviso, useGastosDelMes } from "./datos";
+import { ControlFinanzas } from "./ControlFinanzas";
 import { FilaGasto } from "./FilaGasto";
 import { FiltrosGastos } from "./FiltrosGastos";
 import { ResumenMes } from "./ResumenMes";
@@ -65,6 +66,7 @@ function Contenido({ familiaId, yo, rol }: { familiaId: string; yo: string; rol:
         <h1 className={f.titulo}>Finanzas</h1>
         <Link className={f.nuevo} href="/finanzas/nuevo">+ Nuevo gasto</Link>
       </header>
+      {adulto ? <ControlFinanzas actual="casa" /> : null}
       <div role="status" aria-live="polite">{aviso ? <p className={f.avisoTemporal}>{aviso}</p> : null}</div>
       <div className={f.barraMes}>
         <button type="button" className={f.flecha} aria-label="Mes anterior" onClick={() => mover(-1)}>‹</button>

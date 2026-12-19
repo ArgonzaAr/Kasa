@@ -1,0 +1,34 @@
+/* Resumen de Mío. Lo demás usa los estilos de la sección Finanzas (../finanzas/finanzas.module.css). */
+.resumen {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+.diferencia {
+  font-size: clamp(26px, 6vw, 34px);
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  overflow-wrap: anywhere;
+}
+.totales {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+.totales > div {
+  flex: 1 1 160px;
+  padding: 14px 16px;
+  border-radius: 18px;
+  background: var(--kasa-superficie);
+}
+.totales dt {
+  color: var(--kasa-secundario);
+  font-size: 14px;
+}
+.totales dd {
+  margin: 0;
+  font-size: 20px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
