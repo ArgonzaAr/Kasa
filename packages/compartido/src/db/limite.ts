@@ -19,7 +19,7 @@ export class SinRespuesta extends Error {
 }
 
 /** RPC que se pueden repetir sin duplicar nada (llevan su propio id). */
-const RPC_REPETIBLES = ["guardar_evento"];
+const RPC_REPETIBLES = ["guardar_evento", "guardar_gasto"];
 
 const urlDe = (entrada: RequestInfo | URL): string =>
   typeof entrada === "string" ? entrada : entrada instanceof URL ? entrada.href : entrada.url;
