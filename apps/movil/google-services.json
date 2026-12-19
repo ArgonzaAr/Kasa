@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "1082819985379",
+    "project_id": "kasa-b91ef",
+    "storage_bucket": "kasa-b91ef.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:1082819985379:android:684f037709a962031baad6",
+        "android_client_info": {
+          "package_name": "app.kasa.movil"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyD049ToE0Fp50LUFQAa6KdxWJYU4-FfoG8"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
