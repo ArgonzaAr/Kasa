@@ -2,7 +2,7 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { claveDia, movimientoNuevo } from "@kasa/compartido/dominio";
-import { crearMovimiento, nuevoIdEvento } from "@kasa/compartido/datos";
+import { crearMovimiento, nuevoId } from "@kasa/compartido/datos";
 import { supabase } from "@/lib/supabase";
 import { dejarAviso, useMiId } from "./datos";
 import { EditorMovimiento } from "./EditorMovimiento";
@@ -20,7 +20,7 @@ export function NuevoMovimiento() {
 function Formulario({ yo, alTerminar }: { yo: string; alTerminar: () => void }) {
   const router = useRouter();
   // Un id por formulario: volver a tocar Guardar después de un error no duplica el movimiento.
-  const [id] = useState(nuevoIdEvento);
+  const [id] = useState(nuevoId);
   const [inicial] = useState(() => movimientoNuevo(claveDia(new Date())));
   function salir() {
     alTerminar();

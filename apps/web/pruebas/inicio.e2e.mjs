@@ -1,6 +1,7 @@
 // Inicio en el portal (SPEC 04): resumen del día con Calendario de hoy y mañana, Listas
 // activas y Notas; familia recién creada con Invitar; en vivo entre dos personas; lo
-// Personal de otro no aparece; cumpleaños automático que no se toca; Menor; sin Finanzas.
+// Personal de otro no aparece; cumpleaños automático que no se toca; Menor; Finanzas solo
+// para adultos (lo demás de Finanzas se prueba en finanzas.e2e.mjs).
 // Contra Supabase local (base, Auth y Realtime). Requisitos y variables: ver comun.mjs.
 // Uso: node apps/web/pruebas/inicio.e2e.mjs
 import { join } from 'node:path';
@@ -124,9 +125,8 @@ await correr('Portal: inicio', async () => {
   'Sofía (Menor) ve los bloques con lo familiar');
   ok(!(await visible(sofi.getByRole('link', { name: 'Invitar a tu familia' }))) && !(await visible(dentro(sofi, 'Calendario', 'Dentista de Luis'))),
     'Sin el estado de Invitar y sin lo personal de otros');
-  for (const [p, quien] of [[ana, 'Ana'], [sofi, 'Sofía']]) {
-    const principal = p.getByRole('main').filter({ visible: true });
-    ok(await principal.getByText(/finanzas|por pagar|total del mes|gastado/i).count() === 0, `El Inicio de ${quien} no muestra nada de Finanzas`);
-  }
+  ok(await aparece(dentro(ana, 'Finanzas', 'Todavía no hay gastos este mes')) && await bloque(ana, 'Finanzas').getByRole('link', { name: 'Registrar gasto' }).isVisible(),
+    'Ana ve el bloque de Finanzas, vacío y con Registrar gasto');
+  ok(await sofi.getByRole('main').filter({ visible: true }).getByText(/finanzas|gasto/i).count() === 0, 'El Inicio de Sofía (Menor) no muestra nada de Finanzas');
   await sofi.screenshot({ path: join(SALIDA, 'inicio-menor.png'), fullPage: true });
 });

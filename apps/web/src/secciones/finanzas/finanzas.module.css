@@ -1,0 +1,291 @@
+/* Sección Finanzas: gastos del mes, un gasto y formulario. Tokens de @kasa/compartido. */
+.columna {
+  width: 100%;
+  max-width: 720px;
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+.angosta {
+  composes: columna;
+  max-width: 560px;
+}
+.encabezado {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+.titulo {
+  font-size: 32px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  overflow-wrap: anywhere;
+}
+.nuevo {
+  display: inline-flex;
+  align-items: center;
+  min-height: 48px;
+  padding: 0 20px;
+  border-radius: 14px;
+  background: var(--kasa-marca);
+  color: var(--kasa-sobre-marca);
+  font-weight: 600;
+  text-decoration: none;
+}
+.nuevo:hover {
+  background: var(--kasa-marca-presionada);
+}
+.regresar {
+  align-self: flex-start;
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  font-weight: 600;
+  text-decoration: none;
+}
+.avisoTemporal {
+  padding: 12px 16px;
+  border-radius: 14px;
+  background: var(--kasa-azul-claro);
+  color: var(--kasa-marca-texto);
+  font-weight: 600;
+}
+.ayuda {
+  color: var(--kasa-secundario);
+  font-size: 15px;
+  line-height: 1.45;
+}
+
+/* Mes y Actualizar */
+.barraMes {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+.nombreMes {
+  flex: 1;
+  text-align: center;
+  font-size: 18px;
+  font-weight: 700;
+}
+.nombreMes::first-letter {
+  text-transform: uppercase;
+}
+.flecha,
+.actualizar {
+  min-width: 44px;
+  min-height: 44px;
+  border: 0;
+  border-radius: 14px;
+  background: transparent;
+  color: var(--kasa-marca-texto);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+.flecha {
+  font-size: 24px;
+}
+.sinFlecha {
+  width: 44px;
+}
+.actualizar {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0 12px;
+}
+.actualizar:disabled {
+  color: var(--kasa-secundario);
+  cursor: default;
+}
+.flecha:hover,
+.actualizar:hover:not(:disabled) {
+  background: var(--kasa-azul-claro);
+}
+
+/* Total y barras por categoría */
+.resumen {
+  display: flex;
+  flex-direction: column;
+}
+.etiquetaTotal {
+  color: var(--kasa-secundario);
+  font-weight: 600;
+}
+.total {
+  font-size: clamp(36px, 10vw, 48px);
+  font-weight: 700;
+  letter-spacing: -0.04em;
+  overflow-wrap: anywhere;
+}
+.barras {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-top: 16px;
+}
+.barraTexto {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.barraNombre {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.barra {
+  display: block;
+  height: 10px;
+  margin-top: 6px;
+  border-radius: 10px;
+  background: var(--kasa-azul-claro);
+  overflow: hidden;
+}
+.barra > span {
+  display: block;
+  height: 100%;
+  min-width: 4px;
+  border-radius: 10px;
+  background: var(--kasa-marca);
+}
+
+/* Filtros */
+.filtros {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.grupoChips {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.etiquetaChips {
+  font-size: 15px;
+  font-weight: 600;
+}
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.chip {
+  min-height: 44px;
+  padding: 0 16px;
+  border: 1.5px solid var(--kasa-borde);
+  border-radius: 999px;
+  background: var(--kasa-fondo);
+  color: var(--kasa-tinta);
+  font: inherit;
+  cursor: pointer;
+}
+.chip:hover {
+  background: var(--kasa-superficie);
+}
+.chip[aria-pressed="true"] {
+  border-color: var(--kasa-marca-texto);
+  background: var(--kasa-azul-claro);
+  color: var(--kasa-marca-texto);
+  font-weight: 600;
+}
+.enlace {
+  align-self: flex-start;
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--kasa-marca-texto);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+/* Lista de gastos */
+.grupo {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.grupoTitulo {
+  font-size: 18px;
+  font-weight: 700;
+}
+.lista {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.fila {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 64px;
+  padding: 10px 12px;
+  border-radius: 18px;
+  background: var(--kasa-superficie);
+  color: var(--kasa-tinta);
+  text-decoration: none;
+}
+.fila:hover {
+  background: var(--kasa-azul-claro);
+}
+.icono {
+  flex: none;
+  color: var(--kasa-marca-texto);
+  line-height: 0;
+}
+.filaTexto {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.filaTitulo {
+  font-size: 17px;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+.filaDetalle {
+  color: var(--kasa-secundario);
+  font-size: 14px;
+  overflow-wrap: anywhere;
+}
+.monto {
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+/* Un gasto */
+.datos {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.datos dt {
+  color: var(--kasa-secundario);
+  font-size: 14px;
+}
+.datos dd {
+  margin: 0;
+  font-size: 17px;
+  overflow-wrap: anywhere;
+}
+.acciones {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.acciones > * {
+  flex: 1 1 160px;
+}

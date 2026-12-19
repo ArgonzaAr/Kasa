@@ -1,5 +1,5 @@
-// Recorrido de la navegación del portal (Fase 3): barra lateral, Agregar, secciones que
-// llegan pronto, Perfil y que sin familia no hay navegación. Contra Supabase local.
+// Recorrido de la navegación del portal (Fase 3): barra lateral, Agregar, las
+// secciones, Perfil y que sin familia no hay navegación. Contra Supabase local.
 // Requisitos y variables: ver comun.mjs.
 // Uso: node apps/web/pruebas/navegacion.e2e.mjs
 import { join } from 'node:path';
@@ -9,9 +9,7 @@ const SECCIONES = ['Inicio', 'Calendario', 'Listas', 'Notas', 'Finanzas', 'Perfi
 const ACCIONES = ['Evento', 'Lista', 'Nota', 'Gasto'];
 // Secciones ya construidas: ni su página ni su acción de Agregar dicen "llega pronto".
 // Cada sección se prueba a fondo en su propio pruebas/<sección>.e2e.mjs.
-const CONSTRUIDAS = { Calendario: 'Evento', Listas: 'Lista', Notas: 'Nota' };
-const PRONTO = [['Calendario', 'El calendario llega pronto'], ['Listas', 'Las listas llegan pronto'], ['Notas', 'Las notas llegan pronto'],
-  ['Finanzas', 'Las finanzas llegan pronto']].filter(([s]) => !(s in CONSTRUIDAS));
+const CONSTRUIDAS = { Calendario: 'Evento', Listas: 'Lista', Notas: 'Nota', Finanzas: 'Gasto' };
 /** Nombre de la sección marcada como actual en la navegación. */
 const actual = async (p) => (await navegacion(p).locator('[aria-current="page"]').innerText()).trim();
 
@@ -56,12 +54,6 @@ await correr('Portal: navegación', async () => {
     // Next.js 16 (cacheComponents) deja ocultas en el DOM las páginas ya visitadas: solo cuenta lo visible.
     ok(await actual(p) === nombre && await p.getByText(/llegan? pronto/i).filter({ visible: true }).count() === 0,
       `${nombre} abre su página, queda como actual y ya no dice "llega pronto"`);
-  }
-  for (const [nombre, aviso] of PRONTO) {
-    await irA(p, nombre);
-    await p.getByRole('heading', { name: aviso }).waitFor();
-    ok(await actual(p) === nombre && await p.getByRole('heading', { level: 1, name: nombre }).isVisible(),
-      `${nombre} abre su página, queda como actual y avisa: "${aviso}"`);
   }
   await p.screenshot({ path: join(SALIDA, 'navegacion-finanzas.png') });
 

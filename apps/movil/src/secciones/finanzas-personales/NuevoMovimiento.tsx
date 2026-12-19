@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { claveDia, movimientoNuevo } from "@kasa/compartido/dominio";
-import { crearMovimiento, nuevoIdEvento } from "@kasa/compartido/datos";
+import { crearMovimiento, nuevoId } from "@kasa/compartido/datos";
 import { Pantalla } from "../../componentes/Pantalla";
 import { supabase } from "../../datos/supabase";
 import { dejarAviso, irAPersonales, useMiId } from "./datos";
@@ -18,7 +18,7 @@ export function NuevoMovimiento() {
 
 function Formulario({ yo }: { yo: string }) {
   // Un id por formulario: volver a tocar Guardar después de un error no duplica el movimiento.
-  const [id] = useState(nuevoIdEvento);
+  const [id] = useState(nuevoId);
   const [inicial] = useState(() => movimientoNuevo(claveDia(new Date())));
   return (
     <EditorMovimiento inicial={inicial} textoGuardar="Guardar" alCancelar={irAPersonales}

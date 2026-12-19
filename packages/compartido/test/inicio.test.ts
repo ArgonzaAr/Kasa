@@ -135,7 +135,7 @@ describe("textos", () => {
 });
 
 describe("soloInvitar", () => {
-  const vacio = { rol: "administrador" as const, integrantes: 1, eventos: 0, listas: 0, notas: 0 };
+  const vacio = { rol: "administrador" as const, integrantes: 1, eventos: 0, listas: 0, notas: 0, gastos: 0 };
 
   it("quien administra, sin nadie más y con todo vacío", () => {
     expect(soloInvitar(vacio)).toBe(true);
@@ -144,6 +144,8 @@ describe("soloInvitar", () => {
   it("no, si ya hay alguien más, algo en un bloque, otro rol o algo cargando", () => {
     expect(soloInvitar({ ...vacio, integrantes: 2 })).toBe(false);
     expect(soloInvitar({ ...vacio, notas: 1 })).toBe(false);
+    expect(soloInvitar({ ...vacio, gastos: 85000 })).toBe(false);
+    expect(soloInvitar({ ...vacio, gastos: null })).toBe(false);
     expect(soloInvitar({ ...vacio, rol: "miembro" })).toBe(false);
     expect(soloInvitar({ ...vacio, rol: "menor" })).toBe(false);
     expect(soloInvitar({ ...vacio, eventos: null })).toBe(false);

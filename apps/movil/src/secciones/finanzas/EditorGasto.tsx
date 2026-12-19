@@ -1,0 +1,105 @@
+import { useState } from "react";
+import { Pressable, Text, View } from "react-native";
+import { espacio, tamano } from "@kasa/compartido/tokens";
+import {
+  claveDia, esAdulto, LARGO_NOTA_GASTO, NOMBRE_SIN_CATEGORIA, TODA_LA_CASA, validarGasto, type BorradorGasto, type Categoria, type Rol,
+} from "@kasa/compartido/dominio";
+import type { Integrante } from "@kasa/compartido/datos";
+import { Boton } from "../../componentes/Boton";
+import { Campo } from "../../componentes/Campo";
+import { AvisoError } from "../../componentes/Pantalla";
+import { useTema, familia } from "../../tema";
+import { SelectorMomento } from "../calendario/SelectorMomento";
+import { Elegir } from "./Piezas";
+
+interface Props {
+  inicial: BorradorGasto;
+  rol: Rol;
+  yo: string;
+  categorias: Categoria[];
+  integrantes: Integrante[];
+  /** Nombre de quien pagó si ya no es una opción (salió de la familia, o es un Menor que lo registró). */
+  nombrar: (id: string) => string;
+  /** Al editar, lo opcional se ve desde el principio. */
+  editando?: boolean;
+  textoGuardar: string;
+  /** `hoy` es el día del dispositivo al guardar. */
+  alGuardar: (b: BorradorGasto, hoy: string) => Promise<void>;
+  alCancelar: () => void;
+}
+
+/** Formulario de un gasto (nuevo o editado). Solo el monto es obligatorio. Si guardar falla, lo escrito se queda. Igual que en web. */
+export function EditorGasto({ inicial, rol, yo, categorias, integrantes, nombrar, editando = false, textoGuardar, alGuardar, alCancelar }: Props) {
+  const { colores } = useTema();
+  const [campos, setCampos] = useState(inicial);
+  const [mas, setMas] = useState(editando);
+  const [error, setError] = useState<string | null>(null);
+  const [guardando, setGuardando] = useState(false);
+  // Mientras no se elija otra, la fecha es la de hoy, aunque el formulario lleve abierto desde ayer.
+  const [fechaElegida, setFechaElegida] = useState(editando);
+  const cambiar = (x: Partial<BorradorGasto>) => setCampos((prev) => ({ ...prev, ...x }));
+  const adulto = esAdulto(rol);
+
+  const opcion = (i: Integrante) => ({ valor: i.id, texto: i.id === yo ? "Yo" : i.nombre });
+  const pagan = integrantes.filter((i) => esAdulto(i.rol)).map(opcion);
+  if (!pagan.some((o) => o.valor === inicial.pagoUsuarioId)) pagan.push({ valor: inicial.pagoUsuarioId, texto: nombrar(inicial.pagoUsuarioId) });
+  const para = [{ valor: "", texto: TODA_LA_CASA }, ...integrantes.map(opcion)];
+  const quien = inicial.beneficiarioId;
+  if (quien && !para.some((o) => o.valor === quien)) para.push({ valor: quien, texto: nombrar(quien) });
+  const menor = integrantes.find((i) => i.id === campos.beneficiarioId && i.rol === "menor");
+
+  async function guardar() {
+    const hoy = claveDia(new Date());
+    const borrador = fechaElegida ? campos : { ...campos, fecha: hoy };
+    const problema = validarGasto(borrador, hoy);
+    setError(problema);
+    if (problema) return;
+    setGuardando(true);
+    try {
+      await alGuardar(borrador, hoy);
+    } catch (e) {
+      setError((e as Error).message);
+    } finally {
+      setGuardando(false);
+    }
+  }
+
+  const fecha = fechaElegida ? campos.fecha : claveDia(new Date());
+  return (
+    <View style={{ gap: espacio.l }}>
+      <Campo etiqueta="Monto" keyboardType="decimal-pad" placeholder="0.00" value={campos.monto} onChangeText={(monto) => cambiar({ monto })} />
+      <Elegir etiqueta="Categoría" valor={campos.categoriaId ?? ""} alCambiar={(v) => cambiar({ categoriaId: v || null })}
+        opciones={[
+          ...categorias.map((c) => ({ valor: c.id, texto: c.nombre })),
+          ...(inicial.categoriaId ? [] : [{ valor: "", texto: NOMBRE_SIN_CATEGORIA }]),
+        ]} />
+      {adulto ? <Elegir etiqueta="Quién pagó" valor={campos.pagoUsuarioId} opciones={pagan} alCambiar={(pagoUsuarioId) => cambiar({ pagoUsuarioId })} /> : null}
+
+      <Pressable accessibilityRole="button" accessibilityState={{ expanded: mas }} onPress={() => setMas(!mas)} hitSlop={8}
+        style={{ alignSelf: "flex-start", minHeight: tamano.toqueMinimo, justifyContent: "center" }}>
+        <Text style={{ fontFamily: familia.seminegrita, fontSize: 16, color: colores.marcaTexto }}>{mas ? "Menos opciones" : "Más opciones"}</Text>
+      </Pressable>
+      {mas ? (
+        <>
+          <SelectorMomento etiqueta="Fecha" modo="fecha" valor={fecha} sugerido={fecha} maximo={new Date()}
+            alCambiar={(elegida) => {
+              setFechaElegida(true);
+              cambiar({ fecha: elegida });
+            }} />
+          {adulto ? (
+            <Elegir etiqueta="Para quién" valor={campos.beneficiarioId ?? ""} opciones={para} alCambiar={(v) => cambiar({ beneficiarioId: v || null })}
+              ayuda={menor ? `${menor.nombre} podrá ver este gasto.` : undefined} />
+          ) : null}
+          <Campo etiqueta="Nota (opcional)" value={campos.nota} maxLength={LARGO_NOTA_GASTO} placeholder="Por ejemplo: Súper de la semana"
+            onChangeText={(nota) => cambiar({ nota })} />
+        </>
+      ) : null}
+
+      <AvisoError mensaje={error} />
+      <View style={{ gap: espacio.s }}>
+        <Boton texto={textoGuardar} alPresionar={() => void guardar()} cargando={guardando} />
+        <Boton texto="Cancelar" variante="secundario" alPresionar={alCancelar} deshabilitado={guardando} />
+      </View>
+    </View>
+  );
+}

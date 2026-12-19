@@ -177,8 +177,8 @@ await correr('Portal: flujos 1, 2 y 7', async () => {
   ok(true, 'Sofía entra con su usuario (sin correo) y es Menor');
   ok(await navegacion(sofia).getByRole('link', { name: 'Finanzas', exact: true }).isVisible(), 'El Menor también tiene la navegación (Finanzas le mostrará solo lo suyo)');
   await irA(sofia, 'Finanzas');
-  await sofia.getByRole('heading', { name: 'Tus finanzas llegan pronto' }).waitFor();
-  ok(await sofia.getByText('Aquí verás tu gasto diario, tus compras y tu mesada.').isVisible(), 'En Finanzas al Menor se le describen solo sus finanzas');
+  await sofia.getByRole('heading', { name: /Aún no hay gastos en/ }).waitFor();
+  ok(await sofia.getByText('Aquí verás lo que gastas y lo que se compra para ti.').isVisible(), 'En Finanzas al Menor se le describen solo sus gastos');
   await irA(sofia, 'Perfil');
   await sofia.getByRole('link', { name: /Mi familia/ }).waitFor();
   ok(!(await sofia.getByRole('link', { name: /Invitar/ }).isVisible()), 'El Menor no ve Invitar en Perfil');

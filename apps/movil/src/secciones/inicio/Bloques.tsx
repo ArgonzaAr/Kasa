@@ -1,10 +1,10 @@
 import type { ReactNode } from "react";
 import { Pressable, Text, View } from "react-native";
 import { router, type Href } from "expo-router";
-import type { Evento, Persona, ResumenLista } from "@kasa/compartido/datos";
+import type { Evento, Persona, ResumenGastos, ResumenLista } from "@kasa/compartido/datos";
 import { dinero, formatear } from "@kasa/compartido/dinero";
 import {
-  eventosDeHoyYManiana, listasActivas, nombreVisibilidadNota, textoPendientes, ultimasNotas, yaPaso, type Nota,
+  eventosDeHoyYManiana, listasActivas, mesDe, nombreMes, nombreVisibilidadNota, sumarMeses, textoPendientes, ultimasNotas, yaPaso, type Nota,
 } from "@kasa/compartido/dominio";
 import { espacio, radio, tamano } from "@kasa/compartido/tokens";
 import { BannerError, Esqueleto } from "../../componentes/Estados";
@@ -14,13 +14,13 @@ import { FilaEvento } from "../calendario/Piezas";
 import { TarjetaNota } from "../notas/Piezas";
 
 /**
- * Los tres bloques de Inicio (RF-11). Cada uno muestra su carga, su vacío y su error por
+ * Los bloques de Inicio (RF-11 y RF-29). Cada uno muestra su carga, su vacío y su error por
  * su cuenta: si falla uno, los otros se siguen viendo. Mismos nombres y props que en web.
  */
 
 /** Lo que cada bloque recibe de su hook: null mientras carga. */
 interface Lectura<T> {
-  datos: T[] | null;
+  datos: T | null;
   error: string | null;
   recargar: () => void;
 }
@@ -80,7 +80,7 @@ function Nada({ texto }: { texto: string }) {
 }
 
 export function BloqueCalendario({ lectura, ahora, yo, personas }:
-  { lectura: Lectura<Evento>; ahora: Date; yo: string; personas: Map<string, Persona> }) {
+  { lectura: Lectura<Evento[]>; ahora: Date; yo: string; personas: Map<string, Persona> }) {
   const { colores } = useTema();
   const { hoy, maniana } = eventosDeHoyYManiana(lectura.datos ?? [], ahora);
   const abrir = (e: Evento) => ir(`/calendario/${e.id}`);
@@ -118,7 +118,7 @@ function detalleLista(l: ResumenLista): string {
   return partes.join(". ");
 }
 
-export function BloqueListas({ lectura }: { lectura: Lectura<ResumenLista> }) {
+export function BloqueListas({ lectura }: { lectura: Lectura<ResumenLista[]> }) {
   const activas = listasActivas(lectura.datos ?? []);
   return (
     <Bloque titulo="Listas activas" ver={{ texto: "Ver todas", ruta: "/listas" }}>
@@ -137,7 +137,7 @@ export function BloqueListas({ lectura }: { lectura: Lectura<ResumenLista> }) {
   );
 }
 
-export function BloqueNotas({ lectura, yo, nombres }: { lectura: Lectura<Nota>; yo: string; nombres: Map<string, string> }) {
+export function BloqueNotas({ lectura, yo, nombres }: { lectura: Lectura<Nota[]>; yo: string; nombres: Map<string, string> }) {
   const notas = ultimasNotas(lectura.datos ?? []);
   return (
     <Bloque titulo="Notas" ver={{ texto: "Ver notas", ruta: "/notas" }}>
@@ -148,6 +148,29 @@ export function BloqueNotas({ lectura, yo, nombres }: { lectura: Lectura<Nota>; 
         <View style={{ gap: espacio.m }}>
           {notas.map((x) => <TarjetaNota key={x.id} nota={x} yo={yo} nombres={nombres} alPresionar={() => ir(`/notas/${x.id}`)} />)}
         </View>
+      )}
+    </Bloque>
+  );
+}
+
+/** Lo gastado del 1 a hoy y el mes anterior completo (RF-29). Solo para adultos. */
+export function BloqueFinanzas({ lectura, hoy }: { lectura: Lectura<ResumenGastos>; hoy: string }) {
+  const { colores } = useTema();
+  const r = lectura.datos;
+  const mes = mesDe(hoy);
+  return (
+    <Bloque titulo="Finanzas" ver={{ texto: "Ver finanzas", ruta: "/finanzas" }}>
+      <Estado lectura={lectura} etiqueta="Cargando los gastos" />
+      {r === null ? null : r.totalCentavos === 0 && r.anteriorCentavos === 0 ? (
+        <Vacio texto="Todavía no hay gastos este mes." accion={{ texto: "Registrar gasto", ruta: "/finanzas/nuevo" }} />
+      ) : (
+        <Pressable accessibilityRole="button" onPress={() => ir("/finanzas")}
+          style={({ pressed }) => ({ gap: espacio.xs, padding: espacio.l, borderRadius: radio.tarjeta, backgroundColor: pressed ? colores.azulClaro : colores.superficie })}>
+          <Text style={{ fontFamily: familia.negrita, fontSize: 22, color: colores.tinta }}>{nombreMes(mes)}: {formatear(dinero(r.totalCentavos))}</Text>
+          <Text style={{ fontFamily: familia.normal, fontSize: 15, color: colores.secundario }}>
+            {nombreMes(sumarMeses(mes, -1))} completo: {formatear(dinero(r.anteriorCentavos))}
+          </Text>
+        </Pressable>
       )}
     </Bloque>
   );

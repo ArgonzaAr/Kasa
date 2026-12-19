@@ -15,6 +15,13 @@ export const ICONOS = {
   reintentar: "M19.5 12a7.5 7.5 0 1 1-2.2-5.3M19.5 4v4h-4",
   siguiente: "M9.5 6l6 6-6 6",
   avisos: "M6 16.5V11a6 6 0 1 1 12 0v5.5l1.5 2h-15zM10 20.5a2 2 0 0 0 4 0",
+  // Categorías de gasto: la clave es la que guarda la base en `categoria.icono`.
+  comida: "M5 3.5v5a2.5 2.5 0 0 0 5 0v-5M7.5 3.5v17M17 20.5v-17c-2.5 1.5-3.5 4.5-3.5 8.5H17",
+  casa: "M4 11.5l8-7 8 7M6 10v10h12V10M10 20v-5.5h4V20",
+  transporte: "M4 16.5v-4l2-5.5h12l2 5.5v4zM4 12.5h16M6.5 16.5V19M17.5 16.5V19",
+  escuela: "M2.5 9.5L12 5l9.5 4.5L12 14zM6.5 11.5v5c3 2.5 8 2.5 11 0v-5M21.5 9.5v5",
+  salud: "M9.5 4h5v5.5H20v5h-5.5V20h-5v-5.5H4v-5h5.5z",
+  otros: "M12 20.5a8.5 8.5 0 1 0 0-17 8.5 8.5 0 0 0 0 17zM8 12h.01M12 12h.01M16 12h.01",
 } as const;
 
 export type NombreIcono = keyof typeof ICONOS;

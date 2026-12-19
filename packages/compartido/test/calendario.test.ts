@@ -2,7 +2,7 @@ import { createClient } from "@supabase/supabase-js";
 import { describe, expect, it } from "vitest";
 import {
   borradorDeEvento, borrarEvento, calcularAviso, crearEvento, cumpleaniosDeIntegrantes, editarEvento, escucharEventos, leerAnticipacion,
-  leerCalendario, leerEventos, nuevoIdEvento, puedeEditarEvento, REGLA_ANUAL, repetirCadaAnio, validarEvento, type BorradorEvento, type Evento,
+  leerCalendario, leerEventos, nuevoId, puedeEditarEvento, REGLA_ANUAL, repetirCadaAnio, validarEvento, type BorradorEvento, type Evento,
 } from "../src/datos";
 import type { ClienteKasa, Database } from "../src/db";
 
@@ -181,7 +181,7 @@ describe("crearEvento", () => {
   });
 
   it("dos eventos nuevos llevan ids distintos", () => {
-    expect(nuevoIdEvento()).not.toBe(nuevoIdEvento());
+    expect(nuevoId()).not.toBe(nuevoId());
   });
 
   it("si la red no responde, lo dice así", async () => {
