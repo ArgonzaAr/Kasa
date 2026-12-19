@@ -10,6 +10,7 @@ import { AvisoError, Enlace, Pantalla } from "../../../../componentes/Pantalla";
 import { Boton } from "../../../../componentes/Boton";
 import { BannerError, Esqueleto, EstadoVacio } from "../../../../componentes/Estados";
 import { supabase } from "../../../../datos/supabase";
+import { activarAvisos } from "../../../../datos/push";
 import { useSesion } from "../../../../datos/sesion";
 import { useFamilia } from "../../../../datos/familia";
 import { useTema, familia as fuente } from "../../../../tema";
@@ -60,6 +61,8 @@ function Contenido({ id, yo, familiaId, rol }: { id: string; yo: string; familia
       const r = borrado ? await crearEvento(supabase, datos) : await editarEvento(supabase, editando!.evento, datos);
       dejarAviso(avisoGuardado(r.recordatorioGuardado));
       irACalendario();
+      // Después de guardar, sin esperar (SPEC 06).
+      if (borrador.anticipacion !== "ninguno") void activarAvisos();
     }
 
     return (

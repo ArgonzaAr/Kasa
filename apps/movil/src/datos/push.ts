@@ -1,6 +1,6 @@
 /**
  * Avisos al teléfono (SPEC 05) con expo-notifications. El permiso se pide en contexto
- * (al elegir "Avísame" o al prender un aviso), nunca al abrir la app. El token de Expo se
+ * (después de guardar un evento con "Avísame" o al prender un aviso), nunca al abrir la app. El token de Expo se
  * registra en la base con `registrar_dispositivo` y se borra al cerrar sesión.
  * En Expo Go de Android no hay push: hace falta el APK de prueba (desarrollo).
  */
@@ -55,8 +55,17 @@ export async function estadoPermiso(): Promise<EstadoPermiso> {
   return p.canAskAgain ? "sin-preguntar" : "negado";
 }
 
-/** Registra el token de este teléfono para quien tiene la sesión. */
-async function registrar(): Promise<void> {
+let enCurso: Promise<void> | null = null;
+
+/** Registra el token de este teléfono para quien tiene la sesión. De uno en uno: si ya hay uno en curso, se reutiliza. */
+function registrar(): Promise<void> {
+  enCurso ??= registrarAhora().finally(() => {
+    enCurso = null;
+  });
+  return enCurso;
+}
+
+async function registrarAhora(): Promise<void> {
   const projectId = Constants.expoConfig?.extra?.eas?.projectId ?? Constants.easConfig?.projectId;
   if (!projectId) throw new Error("Falta el projectId de EAS");
   const { data: token } = await Notifications.getExpoPushTokenAsync({ projectId });
@@ -65,8 +74,8 @@ async function registrar(): Promise<void> {
 }
 
 /**
- * Pide el permiso (si hace falta) y registra el teléfono. Se llama al elegir "Avísame" o al
- * prender un aviso. Nunca lanza: devuelve cómo quedó para que la pantalla lo explique.
+ * Pide el permiso (si hace falta) y registra el teléfono. Se llama después de guardar un
+ * evento con "Avísame" (no mientras se llena el formulario, SPEC 06) o al prender un aviso. Nunca lanza: devuelve cómo quedó para que la pantalla lo explique.
  */
 export async function activarAvisos(): Promise<EstadoPermiso> {
   try {
