@@ -15,6 +15,8 @@ interface Props {
   valor: string;
   /** Dónde abre el selector si aún no hay valor. Mismo formato. */
   sugerido: string;
+  /** Último día que se puede elegir (solo fecha). */
+  maximo?: Date;
   alCambiar: (valor: string) => void;
 }
 
@@ -25,7 +27,7 @@ const esValida = (d: Date) => !Number.isNaN(d.getTime());
  * Elige una fecha o una hora con el selector del sistema: diálogo en Android, hoja inferior
  * en iOS. El selector no existe en la vista web de Expo; ahí se escribe.
  */
-export function SelectorMomento({ etiqueta, modo, valor, sugerido, alCambiar }: Props) {
+export function SelectorMomento({ etiqueta, modo, valor, sugerido, maximo, alCambiar }: Props) {
   const { modo: tema, colores } = useTema();
   const [enHoja, setEnHoja] = useState<Date | null>(null);
   const mode = modo === "fecha" ? "date" : "time";
@@ -44,7 +46,7 @@ export function SelectorMomento({ etiqueta, modo, valor, sugerido, alCambiar }: 
     const propuesta = esValida(actual) ? actual : aFecha(modo, sugerido);
     const inicial = esValida(propuesta) ? propuesta : new Date();
     if (Platform.OS === "android") {
-      DateTimePickerAndroid.open({ value: inicial, mode, firstDayOfWeek: 0, onValueChange: (_e, d) => alCambiar(aTexto(d)) });
+      DateTimePickerAndroid.open({ value: inicial, mode, firstDayOfWeek: 0, maximumDate: maximo, onValueChange: (_e, d) => alCambiar(aTexto(d)) });
     } else setEnHoja(inicial);
   }
 
@@ -58,7 +60,7 @@ export function SelectorMomento({ etiqueta, modo, valor, sugerido, alCambiar }: 
       <CampoElegir etiqueta={etiqueta} valor={texto} vacio="Sin elegir" alPresionar={abrir} />
       {enHoja ? (
         <HojaInferior abierta alCerrar={() => setEnHoja(null)} titulo={etiqueta}>
-          <DateTimePicker value={enHoja} mode={mode} display={modo === "fecha" ? "inline" : "spinner"} locale="es-MX"
+          <DateTimePicker value={enHoja} mode={mode} maximumDate={maximo} display={modo === "fecha" ? "inline" : "spinner"} locale="es-MX"
             themeVariant={tema === "oscuro" ? "dark" : "light"} accentColor={colores.marcaTexto} onValueChange={(_e, d) => setEnHoja(d)} />
           <Boton texto="Listo" alPresionar={() => {
             alCambiar(aTexto(enHoja));

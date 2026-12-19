@@ -6,9 +6,8 @@ import { BarraInferior } from "../../../navegacion/BarraInferior";
 import { HojaAgregar } from "../../../navegacion/HojaAgregar";
 
 /**
- * Las seis pestañas. Cada sección es su propia ruta: `inicio.tsx`, `finanzas.tsx`,
- * `perfil.tsx`, y las carpetas `calendario/`, `listas/` y `notas/`, cada una con su
- * propia pila para sus pantallas internas (la barra sigue visible).
+ * Las seis pestañas. Cada sección es su propia ruta: `inicio.tsx`, `perfil.tsx`, y las
+ * carpetas `calendario/`, `listas/`, `notas/` y `finanzas/`, cada una con su propia pila para sus pantallas internas (la barra sigue visible).
  */
 export default function PestanasLayout() {
   const [agregando, setAgregando] = useState(false);
