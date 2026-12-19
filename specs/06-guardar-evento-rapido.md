@@ -74,13 +74,13 @@ En la prueba con un Android con datos móviles, tras la SPEC 05:
 
 ## Criterios de aceptación
 
-- [ ] Guardar un evento con "Avísame" hace **un solo** viaje a la base (una llamada a `guardar_evento`).
-- [ ] Repetir el guardado del mismo evento, como al reintentar, no crea un evento ni un recordatorio de más.
-- [ ] El recordatorio queda con el mismo `enviar_en` que hoy: con hora, inicio menos antelación; todo el día, 9:00 de la familia menos antelación.
-- [ ] Una petición que no responde en 20 segundos se corta. Si es segura, se reintenta una vez; si no, la pantalla muestra un error y conserva lo escrito.
-- [ ] En el teléfono, elegir "Avísame" no pide el permiso ni registra el teléfono. Eso pasa después de guardar.
+- [x] Guardar un evento con "Avísame" hace **un solo** viaje a la base (una llamada a `guardar_evento`).
+- [x] Repetir el guardado del mismo evento, como al reintentar, no crea un evento ni un recordatorio de más.
+- [x] El recordatorio queda con el mismo `enviar_en` que hoy: con hora, inicio menos antelación; todo el día, 9:00 de la familia menos antelación.
+- [x] Una petición que no responde en 20 segundos se corta. Si es segura, se reintenta una vez; si no, la pantalla muestra un error y conserva lo escrito.
+- [x] En el teléfono, elegir "Avísame" no pide el permiso ni registra el teléfono. Eso pasa después de guardar.
 - [ ] Prueba en el teléfono con datos móviles: un evento con "Avísame" se guarda en segundos, y el aviso llega a su hora.
-- [ ] `pnpm typecheck`, `pnpm lint`, `pnpm test`, `pnpm db:test`, todos los `*.e2e.mjs` y el bundle de Android pasan en CI. Los tipos coinciden con el esquema.
+- [x] `pnpm typecheck`, `pnpm lint`, `pnpm test`, `pnpm db:test`, todos los `*.e2e.mjs` y el bundle de Android pasan en CI. Los tipos coinciden con el esquema.
 
 ## Decisiones
 
