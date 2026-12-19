@@ -1,6 +1,6 @@
 # SPEC 06 — Guardar un evento con "Avísame" sin esperar minutos
 
-> **Estado:** Aprobado (pedido directo del dueño el 2026-12-18, después del diagnóstico en el teléfono)
+> **Estado:** Implementado (probado en un Android el 2026-12-18)
 > **Depende de:** PR #22 (`google-services.json`), para que el APK de prueba tenga Firebase
 > **Fecha:** 2026-12-18
 > **Objetivo:** Que guardar un evento en el teléfono, con o sin "Avísame", tarde segundos y no minutos, y que si la red falla la app lo diga en lugar de quedarse cargando.
@@ -79,7 +79,7 @@ En la prueba con un Android con datos móviles, tras la SPEC 05:
 - [x] El recordatorio queda con el mismo `enviar_en` que hoy: con hora, inicio menos antelación; todo el día, 9:00 de la familia menos antelación.
 - [x] Una petición que no responde en 20 segundos se corta. Si es segura, se reintenta una vez; si no, la pantalla muestra un error y conserva lo escrito.
 - [x] En el teléfono, elegir "Avísame" no pide el permiso ni registra el teléfono. Eso pasa después de guardar.
-- [ ] Prueba en el teléfono con datos móviles: un evento con "Avísame" se guarda en segundos, y el aviso llega a su hora.
+- [x] Prueba en el teléfono con datos móviles: un evento con "Avísame" se guarda en segundos, y el aviso llega a su hora.
 - [x] `pnpm typecheck`, `pnpm lint`, `pnpm test`, `pnpm db:test`, todos los `*.e2e.mjs` y el bundle de Android pasan en CI. Los tipos coinciden con el esquema.
 
 ## Decisiones

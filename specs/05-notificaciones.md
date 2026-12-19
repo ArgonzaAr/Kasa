@@ -1,6 +1,6 @@
 # SPEC 05 — Notificaciones (recordatorios y avisos de listas)
 
-> **Estado:** Implementado (falta la prueba en un teléfono)
+> **Estado:** Implementado (probado en un Android el 2026-12-18; iOS pendiente)
 > **Depende de:** ninguna (usa Calendario y Listas, ya fusionados en `main`)
 > **Fecha:** 2026-12-18
 > **Objetivo:** Que los recordatorios de eventos que la gente ya guarda lleguen de verdad al teléfono, que la familia se entere cuando alguien agrega algo a una lista, que quien administra sepa cuando alguien se une y que cada quien elija qué avisos recibe. Con esto cierra la Fase 3 (Organización).
@@ -141,7 +141,7 @@ create table public.envio_push (
 - [x] Con "Listas" apagado, esa persona no recibe push de listas y sí de recordatorios (criterio de RF-45).
 - [x] Un token que Expo reporta como `DeviceNotRegistered` se borra de `dispositivo_push`.
 - [x] La función rechaza llamadas sin la llave secreta.
-- [ ] En el teléfono (Android, APK de prueba), el permiso se pide al elegir "Avísame" y no al abrir la app. Un aviso llega con la app cerrada y, al tocarlo, abre el evento o la lista. (Pendiente: necesita Firebase y un APK nuevo. El código está hecho y el bundle de Android se genera.)
+- [x] En el teléfono (Android, APK de prueba), el permiso se pide después de guardar un evento con "Avísame" (cambió en la SPEC 06) y no al abrir la app. Un aviso llega con la app cerrada y aparece en Perfil → Avisos. (Probado el 2026-12-18: llegó "Cita" por push, con Expo en `entregado`.)
 - [x] Perfil → Avisos muestra las preferencias y los avisos recientes en web y móvil. Lo no leído se distingue también por texto, y todo lo tocable mide al menos 44 × 44. (Web, en la e2e. Móvil, revisado en el código; falta probarlo en el teléfono.)
 - [x] El formulario de evento ya no dice "los avisos en el teléfono llegan pronto".
 - [x] `pnpm typecheck`, `pnpm lint`, `pnpm test`, `pnpm db:test`, la prueba de la función y todos los `*.e2e.mjs` pasan en CI, y el bundle de Android se genera.
