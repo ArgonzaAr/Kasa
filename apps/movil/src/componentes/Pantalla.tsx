@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { KeyboardAvoidingView, Platform, Pressable, ScrollView, Text, View } from "react-native";
+import { KeyboardAvoidingView, Platform, Pressable, RefreshControl, ScrollView, Text, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { router } from "expo-router";
 import { espacio, tamano } from "@kasa/compartido/tokens";
@@ -11,16 +11,22 @@ interface Props {
   atras?: boolean;
   /** Dentro de una pestaña: la barra inferior ya respeta el borde de abajo. */
   enPestana?: boolean;
+  /** Deslizar hacia abajo para refrescar; `activo` mientras se lee. */
+  refrescar?: { activo: boolean; alRefrescar: () => void };
   children: ReactNode;
 }
 
 /** Pantalla de formulario: título, contenido desplazable y teclado que no tapa campos. */
-export function Pantalla({ titulo, subtitulo, atras = true, enPestana = false, children }: Props) {
+export function Pantalla({ titulo, subtitulo, atras = true, enPestana = false, refrescar, children }: Props) {
   const { colores } = useTema();
   return (
     <SafeAreaView edges={enPestana ? ["top", "left", "right"] : undefined} style={{ flex: 1, backgroundColor: colores.fondo }}>
       <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === "ios" ? "padding" : undefined}>
-        <ScrollView contentContainerStyle={{ padding: espacio.xl, gap: espacio.xl }} keyboardShouldPersistTaps="handled">
+        <ScrollView contentContainerStyle={{ padding: espacio.xl, gap: espacio.xl }} keyboardShouldPersistTaps="handled"
+          refreshControl={refrescar ? (
+            <RefreshControl refreshing={refrescar.activo} onRefresh={refrescar.alRefrescar}
+              tintColor={colores.marcaTexto} colors={[colores.marcaTexto]} progressBackgroundColor={colores.superficie} />
+          ) : undefined}>
           {atras && router.canGoBack() ? (
             <Pressable
               accessibilityRole="button"

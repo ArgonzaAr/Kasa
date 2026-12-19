@@ -738,6 +738,9 @@ isOneToOne: false
 "guardar_evento":
 { Args: { "p_anticipacion": string,"p_familia": string,"p_fin": string,"p_id": string,"p_inicio": string,"p_regla": string,"p_tipo": Database["public"]['Enums']["tipo_evento"],"p_titulo": string,"p_todo_el_dia": boolean,"p_visibilidad": Database["public"]['Enums']["visibilidad"] }; Returns: Json
                            },
+"guardar_gasto":
+{ Args: { "p_beneficiario": string,"p_categoria": string,"p_familia": string,"p_fecha": string,"p_id": string,"p_monto": number,"p_nota": string,"p_nuevo": boolean,"p_pago": string }; Returns: Json
+                           },
 "mi_familia":
 { Args: Record<PropertyKey, never>; Returns: string
                            },
@@ -749,6 +752,11 @@ isOneToOne: false
                            },
 "registrar_dispositivo":
 { Args: { "p_plataforma": string,"p_token": string }; Returns: undefined
+                           },
+"resumen_gastos":
+{ Args: { "p_familia": string,"p_hoy": string }; Returns: {
+              "anterior_centavos": number,"total_centavos": number
+            }[]
                            }
           }
           Enums: {

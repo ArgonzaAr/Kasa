@@ -102,6 +102,26 @@
   grid-template-columns: 1fr;
 }
 
+/* Finanzas: lo gastado en el mes y en el anterior. */
+.gastos {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 16px;
+  border-radius: 18px;
+  background: var(--kasa-superficie);
+  color: var(--kasa-tinta);
+  text-decoration: none;
+}
+.gastos:hover {
+  background: var(--kasa-azul-claro);
+}
+.gastosMes {
+  font-size: 22px;
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+
 /* Vacío de un bloque: una frase y una acción. */
 .vacio {
   display: flex;

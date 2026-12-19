@@ -52,7 +52,7 @@ export const textoPendientes = (n: number): string => (n === 1 ? "1 pendiente" :
 
 /**
  * ¿Inicio muestra solo "Invitar a tu familia"? Cuando quien administra está sin nadie
- * más y los tres bloques ya cargaron vacíos (secuencia de Fase 0: "Inicio vacío con
+ * más y los bloques ya cargaron vacíos (secuencia de Fase 0: "Inicio vacío con
  * botón Invitar"). Mientras algo carga, no: se ven los bloques.
  */
 export function soloInvitar(o: {
@@ -61,6 +61,8 @@ export function soloInvitar(o: {
   eventos: number | null;
   listas: number | null;
   notas: number | null;
+  /** Centavos gastados en este mes y el anterior. */
+  gastos: number | null;
 }): boolean {
-  return permisos(o.rol).invitar && o.integrantes === 1 && o.eventos === 0 && o.listas === 0 && o.notas === 0;
+  return permisos(o.rol).invitar && o.integrantes === 1 && o.eventos === 0 && o.listas === 0 && o.notas === 0 && o.gastos === 0;
 }

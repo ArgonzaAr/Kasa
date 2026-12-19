@@ -67,7 +67,7 @@ Se publica como `.ts` sin build (`transpilePackages` en `next.config.ts`). Subru
 - `dominio`: roles, invitaciones, Menor, validaciones y mensajes de acceso en español (`acceso.ts`), `URL_PORTAL`.
 - `dinero`: montos como enteros en centavos con moneda. Nunca flotantes.
 - `tokens`: colores claro/oscuro, forma, CSS; una prueba verifica contraste AA.
-- `navegacion`: secciones, acciones del +, íconos y textos de "llega pronto".
+- `navegacion`: secciones, acciones del +, íconos (también los de categorías de gasto) y el aviso "Llega pronto".
 
 Cada app crea su cliente: web en `apps/web/src/lib/supabase.ts` (sesión en localStorage, solo en el navegador) y móvil en `apps/movil/src/datos/supabase.ts` (AsyncStorage, auto-refresh según `AppState`).
 
@@ -106,4 +106,4 @@ Las dos apps replican pantallas y componentes con el mismo nombre y props (`Esqu
 - Ramas y pull requests; nada directo a `main`.
 - **Next.js 16 y Expo SDK 58 traen cambios incompatibles con lo que recuerdas.** Antes de tocar APIs, lee `apps/web/AGENTS.md` (docs en `node_modules/next/dist/docs/`) y `apps/movil/AGENTS.md` (docs versionados de Expo). No edites `ios/`/`android/` (se generan); configura en `app.json`.
 - Accesibilidad: todo lo tocable mide al menos 44×44, botones de solo ícono con nombre accesible, la sección actual se marca con `aria-current="page"` / estado seleccionado y no solo con color.
-- Plan y decisiones: `docs/fase-2.md`, `docs/fase-3.md` y los enlaces del `README.md` (requerimientos, ADR, especificación). Las referencias tipo RN-15, ADR-003 o P07 apuntan a esos documentos.
+- Plan y decisiones: `docs/fase-2.md`, `docs/fase-3.md`, `docs/fase-4.md` y los enlaces del `README.md` (requerimientos, ADR, especificación). Las referencias tipo RN-15, ADR-003 o P07 apuntan a esos documentos.

@@ -2,7 +2,7 @@ import { useMemo } from "react";
 import { Text, View } from "react-native";
 import { router, type Href } from "expo-router";
 import type { Persona } from "@kasa/compartido/datos";
-import { nombreRol, rangoInicio, soloInvitar, sumarDias, textoHoy, type Rol } from "@kasa/compartido/dominio";
+import { claveDia, nombreRol, permisos, rangoInicio, soloInvitar, sumarDias, textoHoy, type Rol } from "@kasa/compartido/dominio";
 import { espacio } from "@kasa/compartido/tokens";
 import { Pantalla } from "../../../componentes/Pantalla";
 import { EstadoVacio } from "../../../componentes/Estados";
@@ -10,11 +10,12 @@ import { useFamilia } from "../../../datos/familia";
 import { useSesion } from "../../../datos/sesion";
 import { useTema, familia as fuente } from "../../../tema";
 import { useCalendario } from "../../../secciones/calendario/datos";
+import { useResumenGastos } from "../../../secciones/finanzas/datos";
 import { useNotas } from "../../../secciones/notas/datos";
-import { BloqueCalendario, BloqueListas, BloqueNotas } from "../../../secciones/inicio/Bloques";
+import { BloqueCalendario, BloqueFinanzas, BloqueListas, BloqueNotas } from "../../../secciones/inicio/Bloques";
 import { useAhora, useIntegrantes, useListas } from "../../../secciones/inicio/datos";
 
-/** Inicio, el resumen del día (RF-11): calendario de hoy y mañana, listas activas y últimas notas, en vivo. */
+/** Inicio, el resumen del día (RF-11): calendario de hoy y mañana, listas activas y últimas notas, en vivo, y lo gastado en el mes. */
 export default function Inicio() {
   const { familia } = useFamilia();
   const { sesion } = useSesion();
@@ -35,6 +36,9 @@ function Contenido({ familiaId, familiaNombre, rol, yo }: { familiaId: string; f
   const calendario = useCalendario(familiaId, desde, hasta);
   const listas = useListas();
   const notas = useNotas();
+  const hoy = claveDia(ahora);
+  const { finanzasFamiliares } = permisos(rol);
+  const gastos = useResumenGastos(familiaId, hoy, finanzasFamiliares);
   const integrantes = useIntegrantes(familiaId);
 
   const personas = useMemo(() => new Map<string, Persona>((integrantes ?? []).map((x) => [x.id, { nombre: x.nombre, color: x.color }])), [integrantes]);
@@ -46,6 +50,7 @@ function Contenido({ familiaId, familiaNombre, rol, yo }: { familiaId: string; f
     eventos: calendario.eventos?.length ?? null,
     listas: listas.listas?.filter((l) => l.pendientes > 0).length ?? null,
     notas: notas.notas?.length ?? null,
+    gastos: gastos.resumen && gastos.resumen.totalCentavos + gastos.resumen.anteriorCentavos,
   });
 
   return (
@@ -61,6 +66,9 @@ function Contenido({ familiaId, familiaNombre, rol, yo }: { familiaId: string; f
             ahora={ahora} yo={yo} personas={personas} />
           <BloqueListas lectura={{ datos: listas.listas, error: listas.error, recargar: () => void listas.recargar() }} />
           <BloqueNotas lectura={{ datos: notas.notas, error: notas.error, recargar: () => void notas.recargar() }} yo={yo} nombres={nombres} />
+          {finanzasFamiliares ? (
+            <BloqueFinanzas lectura={{ datos: gastos.resumen, error: gastos.error, recargar: () => void gastos.recargar() }} hoy={hoy} />
+          ) : null}
         </View>
       )}
     </Pantalla>

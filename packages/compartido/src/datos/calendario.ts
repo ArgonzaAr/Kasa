@@ -10,6 +10,7 @@ import { puedeEditarNota } from "../dominio/notas";
 import type { Rol } from "../dominio/roles";
 import type { ColorIntegrante } from "../tokens";
 import { ErrorKasa, listarIntegrantes, type Integrante } from "./familia";
+import { nuevoId } from "./id";
 
 export type TipoEvento = "evento" | "cita" | "cumpleanios";
 
@@ -291,17 +292,6 @@ export interface EventoGuardado {
   recordatorioGuardado: boolean;
 }
 
-/** Id de un evento nuevo, puesto por la app para que reintentar el guardado no lo duplique (SPEC 06). */
-export function nuevoIdEvento(): string {
-  const c = (globalThis as { crypto?: { randomUUID?: () => string } }).crypto;
-  if (c?.randomUUID) return c.randomUUID();
-  // Hermes (React Native) no siempre trae crypto: UUID v4 con Math.random, suficiente para un id.
-  return "xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx".replace(/[xy]/g, (x) => {
-    const r = Math.floor(Math.random() * 16);
-    return (x === "x" ? r : (r & 0x3) | 0x8).toString(16);
-  });
-}
-
 /**
  * Crea o edita el evento y guarda, cambia o quita mi aviso, en un solo viaje a la base
  * (RPC guardar_evento, SPEC 06). El momento del aviso lo calcula la base: con hora, el
@@ -333,7 +323,7 @@ export async function crearEvento(db: ClienteKasa, datos: { usuarioId: string; f
   const problema = validarEvento(borrador);
   if (problema) throw new ErrorKasa(problema);
   // Lo Personal no lleva familia: así sigue a su dueño (RN-15). La base lo pone en null.
-  return guardar(db, nuevoIdEvento(), familiaId, borrador, borrador.visibilidad);
+  return guardar(db, nuevoId(), familiaId, borrador, borrador.visibilidad);
 }
 
 /** Guarda los cambios y mi aviso. Solo el dueño cambia Familiar o Personal (lo revisa la base). Si alguien lo borró, guardar lo crea de nuevo. */

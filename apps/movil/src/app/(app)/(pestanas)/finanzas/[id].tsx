@@ -1,0 +1,127 @@
+import { useState } from "react";
+import { Alert, Text, View } from "react-native";
+import { useLocalSearchParams } from "expo-router";
+import { dinero, formatear } from "@kasa/compartido/dinero";
+import {
+  borradorDeGasto, nombreCategoria, nombrePersona, puedeEditarGasto, TODA_LA_CASA, textoFechaGasto, type Gasto, type Rol,
+} from "@kasa/compartido/dominio";
+import { borrarGasto, editarGasto } from "@kasa/compartido/datos";
+import { espacio } from "@kasa/compartido/tokens";
+import { Boton } from "../../../../componentes/Boton";
+import { BannerError, Esqueleto, EstadoVacio } from "../../../../componentes/Estados";
+import { AvisoError, Pantalla } from "../../../../componentes/Pantalla";
+import { useFamilia } from "../../../../datos/familia";
+import { useSesion } from "../../../../datos/sesion";
+import { supabase } from "../../../../datos/supabase";
+import { useTema, familia as fuente } from "../../../../tema";
+import { useHoy } from "../../../../secciones/calendario/datos";
+import { dejarAviso, irAFinanzas, useGasto, useOpcionesGasto } from "../../../../secciones/finanzas/datos";
+import { EditorGasto } from "../../../../secciones/finanzas/EditorGasto";
+
+/** Un gasto; Editar y Borrar para los adultos. Igual que en web. */
+export default function VerGasto() {
+  const { id } = useLocalSearchParams<{ id: string }>();
+  const { sesion } = useSesion();
+  const { familia } = useFamilia();
+  if (!familia || !sesion) return null;
+  return <Contenido key={id} id={id} yo={sesion.user.id} familiaId={familia.id} rol={familia.rol} />;
+}
+
+function Contenido({ id, yo, familiaId, rol }: { id: string; yo: string; familiaId: string; rol: Rol }) {
+  const { colores } = useTema();
+  const hoy = useHoy();
+  const { leido, error, recargar } = useGasto(id, familiaId);
+  const { opciones, error: errorOpciones, recargar: recargarOpciones } = useOpcionesGasto(familiaId);
+  const [editando, setEditando] = useState<Gasto | null>(null);
+  const [errorAccion, setErrorAccion] = useState<string | null>(null);
+  const [borrando, setBorrando] = useState(false);
+
+  const fallo = error ?? errorOpciones;
+  const reintentar = () => {
+    void recargar();
+    void recargarOpciones();
+  };
+
+  if (!leido || !opciones) {
+    return (
+      <Pantalla titulo="" enPestana>
+        {fallo ? <BannerError mensaje={fallo} alReintentar={reintentar} /> : <Esqueleto filas={2} etiqueta="Cargando el gasto" />}
+      </Pantalla>
+    );
+  }
+  const { gasto, personas } = leido;
+
+  if (editando) {
+    return (
+      <Pantalla titulo="Editar gasto" atras={false} enPestana>
+        <EditorGasto inicial={borradorDeGasto(editando)} rol={rol} yo={yo} categorias={opciones.categorias} integrantes={opciones.integrantes}
+          nombrar={(x) => nombrePersona(x, yo, personas)} editando textoGuardar="Guardar cambios" alCancelar={() => setEditando(null)}
+          alGuardar={async (borrador, dia) => {
+            await editarGasto(supabase, { id, familiaId, borrador, hoy: dia });
+            dejarAviso("Gasto guardado");
+            irAFinanzas();
+          }} />
+      </Pantalla>
+    );
+  }
+
+  if (!gasto) {
+    return (
+      <Pantalla titulo="" enPestana>
+        <EstadoVacio icono="finanzas" titulo="Este gasto ya no está" texto="Se borró o no lo puedes ver."
+          accion={{ texto: "Ir a Finanzas", alPresionar: irAFinanzas }} />
+      </Pantalla>
+    );
+  }
+
+  async function borrar() {
+    setBorrando(true);
+    setErrorAccion(null);
+    try {
+      await borrarGasto(supabase, id);
+      dejarAviso("Gasto borrado");
+      irAFinanzas();
+    } catch (e) {
+      setErrorAccion((e as Error).message);
+      void recargar();
+    } finally {
+      setBorrando(false);
+    }
+  }
+  const confirmarBorrar = () => Alert.alert("¿Borrar este gasto?", "No se puede deshacer.", [
+    { text: "Cancelar", style: "cancel" },
+    { text: "Borrar", style: "destructive", onPress: () => void borrar() },
+  ]);
+
+  const dato = (nombre: string, valor: string) => (
+    <View accessible accessibilityLabel={`${nombre}: ${valor}`}>
+      <Text style={{ fontFamily: fuente.normal, fontSize: 14, color: colores.secundario }}>{nombre}</Text>
+      <Text style={{ fontFamily: fuente.normal, fontSize: 17, color: colores.tinta }}>{valor}</Text>
+    </View>
+  );
+
+  return (
+    <Pantalla titulo={formatear(dinero(gasto.montoCentavos, gasto.moneda))} enPestana>
+      {fallo ? <BannerError mensaje={fallo} alReintentar={reintentar} /> : null}
+      <View style={{ gap: espacio.m }}>
+        {dato("Categoría", nombreCategoria(gasto.categoriaId, opciones.categorias))}
+        {dato("Quién pagó", nombrePersona(gasto.pagoUsuarioId, yo, personas))}
+        {dato("Para quién", gasto.beneficiarioId ? nombrePersona(gasto.beneficiarioId, yo, personas) : TODA_LA_CASA)}
+        {dato("Fecha", textoFechaGasto(gasto.fecha, hoy))}
+        {gasto.nota ? dato("Nota", gasto.nota) : null}
+        {gasto.creadoPor ? dato("Lo registró", nombrePersona(gasto.creadoPor, yo, personas)) : null}
+      </View>
+      <AvisoError mensaje={errorAccion} />
+      {puedeEditarGasto(rol) ? (
+        <View style={{ gap: espacio.s }}>
+          <Boton texto="Editar" alPresionar={() => setEditando(gasto)} />
+          <Boton texto="Borrar" variante="secundario" deshabilitado={borrando} alPresionar={confirmarBorrar} />
+        </View>
+      ) : (
+        <Text style={{ fontFamily: fuente.normal, fontSize: 15, lineHeight: 22, color: colores.secundario }}>
+          Si algo está mal, pídele a un adulto que lo corrija.
+        </Text>
+      )}
+    </Pantalla>
+  );
+}

@@ -1,10 +1,10 @@
 import type { ReactNode } from "react";
 import { useId } from "react";
 import Link from "next/link";
-import type { Evento, Persona, ResumenLista } from "@kasa/compartido/datos";
+import type { Evento, Persona, ResumenGastos, ResumenLista } from "@kasa/compartido/datos";
 import { dinero, formatear } from "@kasa/compartido/dinero";
 import {
-  eventosDeHoyYManiana, listasActivas, nombreVisibilidadNota, textoPendientes, ultimasNotas, yaPaso, type Nota,
+  eventosDeHoyYManiana, listasActivas, mesDe, nombreMes, nombreVisibilidadNota, sumarMeses, textoPendientes, ultimasNotas, yaPaso, type Nota,
 } from "@kasa/compartido/dominio";
 import { BannerError, Esqueleto } from "@/componentes/Estados";
 import { Icono } from "@/componentes/Icono";
@@ -16,13 +16,13 @@ import n from "@/secciones/notas/notas.module.css";
 import i from "./inicio.module.css";
 
 /**
- * Los tres bloques de Inicio (RF-11). Cada uno muestra su carga, su vacío y su error por
+ * Los bloques de Inicio (RF-11 y RF-29). Cada uno muestra su carga, su vacío y su error por
  * su cuenta: si falla uno, los otros se siguen viendo. Mismos nombres y props que en móvil.
  */
 
 /** Lo que cada bloque recibe de su hook: null mientras carga. */
 interface Lectura<T> {
-  datos: T[] | null;
+  datos: T | null;
   error: string | null;
   recargar: () => void;
 }
@@ -57,7 +57,7 @@ function estado<T>(l: Lectura<T>, etiqueta: string): ReactNode {
 }
 
 export function BloqueCalendario({ lectura, ahora, yo, personas }:
-  { lectura: Lectura<Evento>; ahora: Date; yo: string; personas: Map<string, Persona> }) {
+  { lectura: Lectura<Evento[]>; ahora: Date; yo: string; personas: Map<string, Persona> }) {
   const { hoy, maniana } = eventosDeHoyYManiana(lectura.datos ?? [], ahora);
   return (
     <Bloque titulo="Calendario" ver={{ texto: "Ver calendario", href: "/calendario" }}>
@@ -95,7 +95,7 @@ function detalleLista(l: ResumenLista): string {
   return partes.join(". ");
 }
 
-export function BloqueListas({ lectura }: { lectura: Lectura<ResumenLista> }) {
+export function BloqueListas({ lectura }: { lectura: Lectura<ResumenLista[]> }) {
   const activas = listasActivas(lectura.datos ?? []);
   return (
     <Bloque titulo="Listas activas" ver={{ texto: "Ver todas", href: "/listas" }}>
@@ -117,7 +117,7 @@ export function BloqueListas({ lectura }: { lectura: Lectura<ResumenLista> }) {
   );
 }
 
-export function BloqueNotas({ lectura, yo, nombres }: { lectura: Lectura<Nota>; yo: string; nombres: Map<string, string> }) {
+export function BloqueNotas({ lectura, yo, nombres }: { lectura: Lectura<Nota[]>; yo: string; nombres: Map<string, string> }) {
   const notas = ultimasNotas(lectura.datos ?? []);
   return (
     <Bloque titulo="Notas" ver={{ texto: "Ver notas", href: "/notas" }}>
@@ -128,6 +128,25 @@ export function BloqueNotas({ lectura, yo, nombres }: { lectura: Lectura<Nota>; 
         <ul className={`${n.tarjetas} ${i.notas}`}>
           {notas.map((x) => <TarjetaNota key={x.id} nota={x} yo={yo} nombres={nombres} />)}
         </ul>
+      )}
+    </Bloque>
+  );
+}
+
+/** Lo gastado del 1 a hoy y el mes anterior completo (RF-29). Solo para adultos. */
+export function BloqueFinanzas({ lectura, hoy }: { lectura: Lectura<ResumenGastos>; hoy: string }) {
+  const r = lectura.datos;
+  const mes = mesDe(hoy);
+  return (
+    <Bloque titulo="Finanzas" ver={{ texto: "Ver finanzas", href: "/finanzas" }}>
+      {estado(lectura, "Cargando los gastos")}
+      {r === null ? null : r.totalCentavos === 0 && r.anteriorCentavos === 0 ? (
+        <Vacio texto="Todavía no hay gastos este mes." accion={{ texto: "Registrar gasto", href: "/finanzas/nuevo" }} />
+      ) : (
+        <Link className={i.gastos} href="/finanzas">
+          <span className={i.gastosMes}>{nombreMes(mes)}: {formatear(dinero(r.totalCentavos))}</span>
+          <span className={i.nada}>{nombreMes(sumarMeses(mes, -1))} completo: {formatear(dinero(r.anteriorCentavos))}</span>
+        </Link>
       )}
     </Bloque>
   );
