@@ -3,8 +3,8 @@ import { describe, expect, it } from "vitest";
 import { borrarMovimiento, crearMovimiento, editarMovimiento, leerMovimientosDelMes, obtenerMovimiento } from "../src/datos";
 import type { ClienteKasa, Database } from "../src/db";
 import {
-  borradorDeMovimiento, conTipo, detalleMovimiento, limitesMesPersonal, montoConSigno, moverMesPersonal, movimientoNuevo, movimientosPorDia,
-  nombreCategoriaPersonal, resumirPersonal, textoDiferencia, textoFechaMovimiento, validarMovimiento, type MovimientoPersonal,
+  borradorDeMovimiento, conTipo, detalleMovimiento, iconoMovimiento, montoConSigno, movimientoNuevo, movimientosPorDia,
+  nombreCategoriaPersonal, resumirPersonal, textoDiferencia, validarMovimiento, type MovimientoPersonal,
 } from "../src/dominio";
 
 const HOY = "2026-12-18";
@@ -62,12 +62,6 @@ describe("ver el mes", () => {
     expect(dias.map((d) => [d.fecha, d.movimientos.map((m) => m.id)])).toEqual([[HOY, ["c", "b"]], ["2026-12-01", ["a"]]]);
   });
 
-  it("cruza el año al moverse de mes", () => {
-    expect(moverMesPersonal("2026-12", 1)).toBe("2027-01");
-    expect(moverMesPersonal("2026-01", -1)).toBe("2025-12");
-    expect(limitesMesPersonal("2026-12")).toEqual({ desde: "2026-12-01", hasta: "2027-01-01" });
-  });
-
   it("dice con texto y signo si entró o salió", () => {
     expect(montoConSigno(mov())).toBe("−$85.50");
     expect(montoConSigno(mov({ tipo: "ingreso" }))).toBe("+$85.50");
@@ -75,7 +69,9 @@ describe("ver el mes", () => {
     expect(nombreCategoriaPersonal("ingreso", "sueldo")).toBe("Sueldo");
     expect(nombreCategoriaPersonal("ingreso", "comida")).toBe("Otros");
     expect(nombreCategoriaPersonal("gasto", null)).toBe("Otros");
-    expect(textoFechaMovimiento(HOY, new Date(2026, 11, 20))).toMatch(/^Viernes,? 18 de diciembre$/);
+    expect(iconoMovimiento(mov())).toBe("comida");
+    expect(iconoMovimiento(mov({ categoria: "ya-no-existe" }))).toBe("otros");
+    expect(iconoMovimiento(mov({ tipo: "ingreso", categoria: "sueldo" }))).toBe("finanzas");
   });
 });
 

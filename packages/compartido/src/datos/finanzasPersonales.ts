@@ -5,11 +5,10 @@
  */
 import { MENSAJE_SIN_RESPUESTA, type ClienteKasa, type Database } from "../db";
 import { centavosDesdeTexto, MONEDAS_V1 } from "../dinero";
-import { limitesMesPersonal, validarMovimiento, type BorradorMovimiento, type MovimientoPersonal } from "../dominio/finanzasPersonales";
+import { rangoDelMes } from "../dominio/gastos";
+import { validarMovimiento, type BorradorMovimiento, type MovimientoPersonal } from "../dominio/finanzasPersonales";
 import { ErrorKasa } from "./familia";
-
-/** Tope de filas por respuesta de la API (`max_rows`): un mes más largo se lee en varias páginas. */
-const POR_PAGINA = 1000;
+import { FILAS_POR_PAGINA } from "./gastos";
 
 const COLUMNAS = "id, tipo, categoria, monto_centavos, moneda, fecha, nota, creado_en";
 type Fila = Omit<Database["public"]["Tables"]["movimiento_personal"]["Row"], "usuario_id">;
@@ -33,15 +32,15 @@ function fallar(error: { message: string; code?: string }, porDefecto: string): 
 
 /** Mis movimientos de un mes ("2026-12"), completos: el resumen es la suma de lo que se lee. */
 export async function leerMovimientosDelMes(db: ClienteKasa, usuarioId: string, mes: string): Promise<MovimientoPersonal[]> {
-  const { desde, hasta } = limitesMesPersonal(mes);
+  const { desde, hasta } = rangoDelMes(mes);
   const movimientos: MovimientoPersonal[] = [];
   for (;;) {
     const { data, error } = await db.from("movimiento_personal").select(COLUMNAS).eq("usuario_id", usuarioId).gte("fecha", desde).lt("fecha", hasta)
       .order("fecha", { ascending: false }).order("creado_en", { ascending: false }).order("id", { ascending: true })
-      .range(movimientos.length, movimientos.length + POR_PAGINA - 1);
+      .range(movimientos.length, movimientos.length + FILAS_POR_PAGINA - 1);
     if (error) fallar(error, "No pudimos cargar tus movimientos.");
     movimientos.push(...data.map(aMovimiento));
-    if (data.length < POR_PAGINA) return movimientos;
+    if (data.length < FILAS_POR_PAGINA) return movimientos;
   }
 }
 

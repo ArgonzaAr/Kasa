@@ -3,7 +3,7 @@ import { useState } from "react";
 import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
 import {
-  borradorDeMovimiento, montoConSigno, nombreCategoriaPersonal, nombreTipoMovimiento, textoFechaMovimiento, type MovimientoPersonal,
+  borradorDeMovimiento, montoConSigno, nombreCategoriaPersonal, nombreTipoMovimiento, textoFechaGasto, type MovimientoPersonal,
 } from "@kasa/compartido/dominio";
 import { borrarMovimiento, editarMovimiento } from "@kasa/compartido/datos";
 import { AvisoError, Boton, estilos } from "@/componentes/Formulario";
@@ -12,7 +12,7 @@ import { supabase } from "@/lib/supabase";
 import { useHoy } from "@/secciones/calendario/datos";
 import { dejarAviso, useMiId, useMovimiento } from "./datos";
 import { EditorMovimiento } from "./EditorMovimiento";
-import p from "./personales.module.css";
+import p from "../finanzas/finanzas.module.css";
 
 const LISTA = "/finanzas/personal";
 
@@ -89,7 +89,7 @@ function Contenido({ id }: { id: string }) {
       <dl className={p.datos}>
         <div><dt>Tipo</dt><dd>{nombreTipoMovimiento[movimiento.tipo]}</dd></div>
         <div><dt>Categoría</dt><dd>{nombreCategoriaPersonal(movimiento.tipo, movimiento.categoria)}</dd></div>
-        <div><dt>Fecha</dt><dd>{textoFechaMovimiento(movimiento.fecha, hoy)}</dd></div>
+        <div><dt>Fecha</dt><dd>{textoFechaGasto(movimiento.fecha, hoy)}</dd></div>
         {movimiento.nota ? <div><dt>Nota</dt><dd>{movimiento.nota}</dd></div> : null}
         <div><dt>Quién lo ve</dt><dd>Solo tú</dd></div>
       </dl>

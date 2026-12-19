@@ -5,6 +5,7 @@ import { esAdulto, type MovimientoPersonal } from "@kasa/compartido/dominio";
 import { leerMovimientosDelMes, obtenerMovimiento } from "@kasa/compartido/datos";
 import { useCuenta } from "@/lib/cuenta";
 import { supabase } from "@/lib/supabase";
+import { useAlDia } from "../finanzas/datos";
 
 /**
  * Mi id, o null si no hay nada que mostrar. A un Menor lo regresa a Finanzas (SPEC 13). Quien
@@ -19,21 +20,6 @@ export function useMiId(): string | null {
     if (esMenor) router.replace("/finanzas");
   }, [esMenor, router]);
   return sesion && familia && !esMenor ? sesion.user.id : null;
-}
-
-/** Corre `recargar` al abrir y al volver a la pestaña. Lo personal no va en vivo: solo hay una persona interesada. */
-function useAlDia(recargar: () => Promise<unknown>) {
-  useEffect(() => {
-    const t = setTimeout(() => void recargar(), 0);
-    const alVolver = () => {
-      if (document.visibilityState === "visible") void recargar();
-    };
-    document.addEventListener("visibilitychange", alVolver);
-    return () => {
-      clearTimeout(t);
-      document.removeEventListener("visibilitychange", alVolver);
-    };
-  }, [recargar]);
 }
 
 /**

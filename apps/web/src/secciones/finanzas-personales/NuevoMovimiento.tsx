@@ -6,7 +6,7 @@ import { crearMovimiento, nuevoId } from "@kasa/compartido/datos";
 import { supabase } from "@/lib/supabase";
 import { dejarAviso, useMiId } from "./datos";
 import { EditorMovimiento } from "./EditorMovimiento";
-import p from "./personales.module.css";
+import p from "../finanzas/finanzas.module.css";
 
 /** Nuevo movimiento personal: guarda y regresa a Mis finanzas con un aviso. */
 export function NuevoMovimiento() {

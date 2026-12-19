@@ -6,7 +6,7 @@ import {
 } from "@kasa/compartido/dominio";
 import { AvisoError, Boton, Campo, estilos } from "@/componentes/Formulario";
 import { Segmentado } from "@/componentes/Opciones";
-import p from "./personales.module.css";
+import p from "../finanzas/finanzas.module.css";
 
 interface Props {
   inicial: BorradorMovimiento;

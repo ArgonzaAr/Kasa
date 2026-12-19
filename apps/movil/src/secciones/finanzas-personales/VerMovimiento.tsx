@@ -2,7 +2,7 @@ import { useState } from "react";
 import { Alert, Text, View } from "react-native";
 import { useLocalSearchParams } from "expo-router";
 import {
-  borradorDeMovimiento, montoConSigno, nombreCategoriaPersonal, nombreTipoMovimiento, textoFechaMovimiento, type MovimientoPersonal,
+  borradorDeMovimiento, montoConSigno, nombreCategoriaPersonal, nombreTipoMovimiento, textoFechaGasto, type MovimientoPersonal,
 } from "@kasa/compartido/dominio";
 import { borrarMovimiento, editarMovimiento } from "@kasa/compartido/datos";
 import { espacio } from "@kasa/compartido/tokens";
@@ -92,7 +92,7 @@ function Contenido({ id }: { id: string }) {
       <View style={{ gap: espacio.m }}>
         {dato("Tipo", nombreTipoMovimiento[movimiento.tipo])}
         {dato("Categoría", nombreCategoriaPersonal(movimiento.tipo, movimiento.categoria))}
-        {dato("Fecha", textoFechaMovimiento(movimiento.fecha, hoy))}
+        {dato("Fecha", textoFechaGasto(movimiento.fecha, hoy))}
         {movimiento.nota ? dato("Nota", movimiento.nota) : null}
         {dato("Quién lo ve", "Solo tú")}
       </View>

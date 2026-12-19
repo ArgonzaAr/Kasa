@@ -1,11 +1,11 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import { AppState } from "react-native";
-import { router, useFocusEffect, type Href } from "expo-router";
+import { router, type Href } from "expo-router";
 import { esAdulto, type MovimientoPersonal } from "@kasa/compartido/dominio";
 import { leerMovimientosDelMes, obtenerMovimiento } from "@kasa/compartido/datos";
 import { supabase } from "../../datos/supabase";
 import { useSesion } from "../../datos/sesion";
 import { useFamilia } from "../../datos/familia";
+import { useAlDia } from "../finanzas/datos";
 
 /**
  * Mi id, o null si no hay nada que mostrar. A un Menor lo regresa a Finanzas (SPEC 13). Quien
@@ -19,19 +19,6 @@ export function useMiId(): string | null {
     if (esMenor) router.replace("/finanzas" as Href);
   }, [esMenor]);
   return sesion && familia && !esMenor ? sesion.user.id : null;
-}
-
-/** Corre `recargar` al entrar a la pantalla y al volver la app a primer plano. Lo personal no va en vivo. */
-function useAlDia(recargar: () => Promise<unknown>) {
-  useFocusEffect(useCallback(() => {
-    void recargar();
-  }, [recargar]));
-  useEffect(() => {
-    const sub = AppState.addEventListener("change", (estado) => {
-      if (estado === "active") void recargar();
-    });
-    return () => sub.remove();
-  }, [recargar]);
 }
 
 /**

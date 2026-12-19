@@ -3,12 +3,15 @@
 // Contra Supabase local. Requisitos y variables: ver comun.mjs.
 // Uso: node apps/web/pruebas/finanzas-personales.e2e.mjs
 import { join } from 'node:path';
-import { WEB, SALIDA, ok, seccion, conFamilia, contexto, entrar, cuentaConfirmada, correoDe, correr, sql, esperar, textoAlerta } from './comun.mjs';
+import { WEB, SALIDA, ok, seccion, conFamilia, contexto, entrar, cuentaConfirmada, correoDe, irA, correr, sql, esperar, textoAlerta } from './comun.mjs';
 
 const ANCHO = { viewport: { width: 1280, height: 900 } };
 // Los campos se buscan por rol: con cacheComponents las páginas ya visitadas siguen ocultas en el DOM y getByLabel las encuentra.
 const RUTA = `${WEB}/finanzas/personal`;
 const fila = (p, texto) => p.getByRole('link', { name: texto }).filter({ visible: true });
+const control = (p) => p.getByRole('navigation', { name: 'Qué finanzas ver' }).filter({ visible: true });
+const totalCasa = async (p, monto) => Boolean(await esperar(async () =>
+  (await p.getByRole('region', { name: 'Total del mes', exact: true }).filter({ visible: true }).innerText().catch(() => '')).includes(monto)));
 const resumen = (p) => p.getByRole('region', { name: 'Resumen del mes' }).filter({ visible: true });
 const ve = (p, texto) => esperar(async () => (await resumen(p).count()) > 0 && (await resumen(p).innerText()).includes(texto));
 
@@ -40,9 +43,16 @@ await correr('Portal: finanzas personales', async () => {
 
   seccion('Registrar');
   const luis = await integrante('Luis', 'miembro');
-  await luis.goto(RUTA);
+  sql(`insert into public.gasto (familia_id, pago_usuario_id, creado_por, monto_centavos, fecha)
+       select '${familiaId}', id, id, 12300, (now() at time zone 'America/Mexico_City')::date from auth.users where email = '${correoDe('Ana')}'`);
+  await irA(luis, 'Finanzas');
+  ok(await totalCasa(luis, '$123.00') && await control(luis).getByRole('link', { name: 'De la casa' }).getAttribute('aria-current') === 'page',
+    'Finanzas abre en "De la casa", y el control lo anuncia');
+  await control(luis).getByRole('link', { name: 'Mío' }).click();
+  await luis.waitForURL(RUTA);
   await luis.getByRole('heading', { name: /^Aún no tienes movimientos en/ }).waitFor();
-  ok(await luis.getByText('Solo tú ves esto.').isVisible(), 'Sin movimientos hay un estado vacío, y dice que solo tú lo ves');
+  ok(await control(luis).getByRole('link', { name: 'Mío' }).getAttribute('aria-current') === 'page', 'Mío queda como la opción actual');
+  ok(await luis.getByText(/^Solo tú ves esto/).isVisible(), 'Sin movimientos hay un estado vacío, y dice que solo tú lo ves');
   await luis.getByRole('link', { name: '+ Registrar' }).click();
   await luis.waitForURL('**/finanzas/personal/nuevo');
   ok(await luis.getByLabel('Fecha').count() === 0 && await luis.getByLabel('Nota (opcional)').count() === 0, 'Fecha y Nota están en "Más opciones"');
@@ -97,6 +107,27 @@ await correr('Portal: finanzas personales', async () => {
   await luis.getByRole('button', { name: 'Mes siguiente' }).click();
   ok(await ve(luis, 'Te quedan $3,000.00'), 'Se ve el mes anterior y se puede regresar');
 
+  seccion('Aparte de la casa');
+  await control(luis).getByRole('link', { name: 'De la casa' }).click();
+  await luis.waitForURL(`${WEB}/finanzas`);
+  ok(await totalCasa(luis, '$123.00'), 'Lo personal no cambia el total de la casa en Finanzas');
+  await irA(luis, 'Inicio');
+  ok(Boolean(await esperar(async () => (await luis.getByRole('region', { name: 'Finanzas', exact: true }).filter({ visible: true }).innerText().catch(() => '')).includes('$123.00'))),
+    'Ni en Inicio');
+
+  seccion('Tamaños');
+  await luis.goto(RUTA);
+  await ve(luis, 'Te quedan $3,000.00');
+  await luis.setViewportSize({ width: 375, height: 800 });
+  const chicos = [];
+  for (const l of await luis.getByRole('main').filter({ visible: true }).locator('a, button').all()) {
+    const c = await l.boundingBox();
+    if (c && (c.width < 44 || c.height < 44)) chicos.push(`${(await l.innerText()).trim()} ${c.width}×${c.height}`);
+  }
+  ok(chicos.length === 0, 'Todo lo tocable mide al menos 44 × 44' + (chicos.length ? ': ' + chicos.join(', ') : ''));
+  ok(await luis.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth), 'En un teléfono angosto nada se sale de la pantalla');
+  await luis.setViewportSize(ANCHO.viewport);
+
   seccion('Privacidad');
   await ana.goto(RUTA);
   await ana.getByRole('heading', { name: /^Aún no tienes movimientos en/ }).waitFor();
@@ -107,7 +138,9 @@ await correr('Portal: finanzas personales', async () => {
   const sofia = await integrante('Sofia', 'menor');
   await sofia.goto(RUTA);
   await sofia.waitForURL(`${WEB}/finanzas`);
-  ok(await sofia.getByRole('heading', { name: 'Mis finanzas' }).count() === 0, 'A un Menor lo regresa a Finanzas');
+  await sofia.getByRole('heading', { name: /^Aún no hay gastos en/ }).waitFor();
+  ok(await control(sofia).count() === 0 && await sofia.getByText(/^Solo tú ves esto/).filter({ visible: true }).count() === 0,
+    'A un Menor lo regresa a Finanzas, y no ve el control De la casa / Mío');
 
   seccion('Cambio de cuenta en el mismo navegador');
   await luis.goto(`${WEB}/perfil`);

@@ -1,18 +1,17 @@
 import { useState } from "react";
 import { Pressable, Text, View } from "react-native";
 import {
-  CATEGORIAS_PERSONALES, claveDia, conTipo, LARGO_NOTA_MOVIMIENTO, nombreCategoriaPersonal, nombreTipoMovimiento, validarMovimiento,
+  CATEGORIAS_PERSONALES, claveDia, conTipo, LARGO_NOTA_MOVIMIENTO, nombreTipoMovimiento, validarMovimiento,
   type BorradorMovimiento, type TipoMovimiento,
 } from "@kasa/compartido/dominio";
-import { espacio, radio, tamano } from "@kasa/compartido/tokens";
+import { espacio, tamano } from "@kasa/compartido/tokens";
 import { Boton } from "../../componentes/Boton";
 import { Campo } from "../../componentes/Campo";
-import { HojaInferior } from "../../componentes/HojaInferior";
 import { Segmentado } from "../../componentes/Opciones";
 import { AvisoError } from "../../componentes/Pantalla";
 import { useTema, familia } from "../../tema";
-import { CampoElegir } from "../calendario/Piezas";
 import { SelectorMomento } from "../calendario/SelectorMomento";
+import { Elegir } from "../finanzas/Piezas";
 
 interface Props {
   inicial: BorradorMovimiento;
@@ -31,7 +30,6 @@ export function EditorMovimiento({ inicial, editando = false, textoGuardar, alGu
   const [mas, setMas] = useState(editando);
   const [error, setError] = useState<string | null>(null);
   const [guardando, setGuardando] = useState(false);
-  const [eligiendo, setEligiendo] = useState(false);
   // Mientras no se elija otra, la fecha es la de hoy, aunque el formulario lleve abierto desde ayer.
   const [fechaElegida, setFechaElegida] = useState(editando);
   const cambiar = (x: Partial<BorradorMovimiento>) => setCampos((prev) => ({ ...prev, ...x }));
@@ -58,38 +56,22 @@ export function EditorMovimiento({ inicial, editando = false, textoGuardar, alGu
       <Segmentado<TipoMovimiento> etiqueta="Gasto o ingreso" valor={campos.tipo} alCambiar={(tipo) => setCampos((prev) => conTipo(prev, tipo))}
         opciones={(["gasto", "ingreso"] as const).map((t) => ({ valor: t, texto: nombreTipoMovimiento[t] }))} />
       <Campo etiqueta="Monto" keyboardType="decimal-pad" placeholder="0.00" value={campos.monto} onChangeText={(monto) => cambiar({ monto })} />
-      <CampoElegir etiqueta="Categoría" valor={nombreCategoriaPersonal(campos.tipo, campos.categoria)} vacio="" alPresionar={() => setEligiendo(true)} />
-      <HojaInferior abierta={eligiendo} alCerrar={() => setEligiendo(false)} titulo="Categoría">
-        <View accessibilityRole="radiogroup" accessibilityLabel="Categoría">
-          {CATEGORIAS_PERSONALES[campos.tipo].map((c) => {
-            const activo = c.clave === campos.categoria;
-            return (
-              <Pressable key={c.clave} accessibilityRole="radio" accessibilityState={{ checked: activo }}
-                onPress={() => {
-                  cambiar({ categoria: c.clave });
-                  setEligiendo(false);
-                }}
-                style={({ pressed }) => ({ flexDirection: "row", alignItems: "center", justifyContent: "space-between", minHeight: 52,
-                  paddingHorizontal: espacio.m, borderRadius: radio.control, backgroundColor: pressed || activo ? colores.azulClaro : "transparent" })}>
-                <Text style={{ fontFamily: activo ? familia.seminegrita : familia.normal, fontSize: 17, color: activo ? colores.marcaTexto : colores.tinta }}>{c.nombre}</Text>
-                {activo ? <Text style={{ fontFamily: familia.negrita, fontSize: 18, color: colores.marcaTexto }}>✓</Text> : null}
-              </Pressable>
-            );
-          })}
-        </View>
-      </HojaInferior>
+      <Elegir etiqueta="Categoría" valor={campos.categoria} alCambiar={(categoria) => cambiar({ categoria })}
+        opciones={CATEGORIAS_PERSONALES[campos.tipo].map((c) => ({ valor: c.clave, texto: c.nombre }))} />
 
-      <Pressable accessibilityRole="button" accessibilityState={{ expanded: mas }} onPress={() => setMas(!mas)}
+      <Pressable accessibilityRole="button" accessibilityState={{ expanded: mas }} onPress={() => setMas(!mas)} hitSlop={8}
         style={{ alignSelf: "flex-start", minHeight: tamano.toqueMinimo, justifyContent: "center" }}>
         <Text style={{ fontFamily: familia.seminegrita, fontSize: 16, color: colores.marcaTexto }}>{mas ? "Menos opciones" : "Más opciones"}</Text>
       </Pressable>
       {mas ? (
         <View style={{ gap: espacio.l }}>
-          <SelectorMomento etiqueta="Fecha" modo="fecha" valor={fechaElegida ? campos.fecha : hoyAhora} sugerido={hoyAhora}
-            alCambiar={(fecha) => {
-              setFechaElegida(true);
-              cambiar({ fecha });
-            }} />
+          <View style={{ flexDirection: "row" }}>
+            <SelectorMomento etiqueta="Fecha" modo="fecha" valor={fechaElegida ? campos.fecha : hoyAhora} sugerido={hoyAhora} maximo={new Date()}
+              alCambiar={(fecha) => {
+                setFechaElegida(true);
+                cambiar({ fecha });
+              }} />
+          </View>
           <Campo etiqueta="Nota (opcional)" value={campos.nota} maxLength={LARGO_NOTA_MOVIMIENTO} onChangeText={(nota) => cambiar({ nota })} />
         </View>
       ) : null}

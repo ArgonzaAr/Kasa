@@ -1,14 +1,15 @@
 "use client";
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { claveDia, mesPersonalDe, moverMesPersonal, movimientosPorDia, textoFechaMovimiento, textoMesPersonal } from "@kasa/compartido/dominio";
+import { claveDia, mesDe, sumarMeses, movimientosPorDia, textoFechaGasto, textoMesGastos } from "@kasa/compartido/dominio";
 import { BannerError, Esqueleto, EstadoVacio } from "@/componentes/Estados";
 import { Icono } from "@/componentes/Icono";
 import { useHoy } from "@/secciones/calendario/datos";
+import { ControlFinanzas } from "../finanzas/ControlFinanzas";
 import { tomarAviso, useMiId, useMovimientosDelMes } from "./datos";
 import { FilaMovimiento } from "./FilaMovimiento";
 import { ResumenPersonal } from "./ResumenPersonal";
-import p from "./personales.module.css";
+import p from "../finanzas/finanzas.module.css";
 
 /** Mis finanzas: lo que entró y salió en el mes. Solo las ve su dueño (RN-06). */
 export function VerPersonales() {
@@ -18,7 +19,7 @@ export function VerPersonales() {
 
 function Contenido({ yo }: { yo: string }) {
   const hoy = useHoy();
-  const esteMes = mesPersonalDe(claveDia(hoy));
+  const esteMes = mesDe(claveDia(hoy));
   // Sin elegir, el mes actual: así cambia solo el día 1.
   const [elegido, setElegido] = useState<string | null>(null);
   const mes = elegido ?? esteMes;
@@ -38,7 +39,7 @@ function Contenido({ yo }: { yo: string }) {
   }, [aviso]);
 
   function mover(n: number) {
-    const destino = moverMesPersonal(mes, n);
+    const destino = sumarMeses(mes, n);
     setElegido(destino >= esteMes ? null : destino);
   }
   async function actualizar() {
@@ -51,16 +52,15 @@ function Contenido({ yo }: { yo: string }) {
   return (
     <div className={p.columna}>
       <header className={p.encabezado}>
-        <div>
-          <h1 className={p.titulo}>Mis finanzas</h1>
-          <p className={p.ayuda}>Solo tú ves esto.</p>
-        </div>
+        <h1 className={p.titulo}>Finanzas</h1>
         <Link className={p.nuevo} href="/finanzas/personal/nuevo">+ Registrar</Link>
       </header>
+      <ControlFinanzas actual="mio" />
+      <p className={p.ayuda}>Solo tú ves esto. No cuenta en los gastos de la casa.</p>
       <div role="status" aria-live="polite">{aviso ? <p className={p.avisoTemporal}>{aviso}</p> : null}</div>
       <div className={p.barraMes}>
         <button type="button" className={p.flecha} aria-label="Mes anterior" onClick={() => mover(-1)}>‹</button>
-        <h2 className={p.nombreMes} aria-live="polite">{textoMesPersonal(mes)}</h2>
+        <h2 className={p.nombreMes} aria-live="polite">{textoMesGastos(mes)}</h2>
         {mes < esteMes ? <button type="button" className={p.flecha} aria-label="Mes siguiente" onClick={() => mover(1)}>›</button>
           : <span className={p.sinFlecha} />}
         <button type="button" className={p.actualizar} disabled={actualizando} aria-busy={actualizando} onClick={() => void actualizar()}>
@@ -73,14 +73,14 @@ function Contenido({ yo }: { yo: string }) {
           <>
             <ResumenPersonal movimientos={movimientos} />
             {movimientosPorDia(movimientos).map((d) => (
-              <section key={d.fecha} className={p.grupo} aria-label={textoFechaMovimiento(d.fecha, hoy)}>
-                <h3 className={p.grupoTitulo}>{textoFechaMovimiento(d.fecha, hoy)}</h3>
+              <section key={d.fecha} className={p.grupo} aria-label={textoFechaGasto(d.fecha, hoy)}>
+                <h3 className={p.grupoTitulo}>{textoFechaGasto(d.fecha, hoy)}</h3>
                 <ul className={p.lista}>{d.movimientos.map((m) => <FilaMovimiento key={m.id} movimiento={m} />)}</ul>
               </section>
             ))}
           </>
         ) : (
-          <EstadoVacio icono="finanzas" titulo={`Aún no tienes movimientos en ${textoMesPersonal(mes)}`}
+          <EstadoVacio icono="finanzas" titulo={`Aún no tienes movimientos en ${textoMesGastos(mes)}`}
             texto="Anota lo que ganas y lo que gastas para saber cuánto te queda. Nadie más lo ve."
             accion={{ texto: "Registrar", href: "/finanzas/personal/nuevo" }} />
         )}

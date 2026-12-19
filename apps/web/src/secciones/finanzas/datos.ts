@@ -8,7 +8,7 @@ import {
 import { supabase } from "@/lib/supabase";
 
 /** Corre `recargar` al abrir y al volver a la pestaña. Los gastos no van en vivo (SPEC 07). */
-function useAlDia(recargar: () => Promise<unknown>) {
+export function useAlDia(recargar: () => Promise<unknown>) {
   useEffect(() => {
     const t = setTimeout(() => void recargar(), 0);
     const alVolver = () => {
