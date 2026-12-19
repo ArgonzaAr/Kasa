@@ -81,11 +81,13 @@ export function EditorGasto({ inicial, rol, yo, categorias, integrantes, nombrar
       </Pressable>
       {mas ? (
         <>
-          <SelectorMomento etiqueta="Fecha" modo="fecha" valor={fecha} sugerido={fecha} maximo={new Date()}
-            alCambiar={(elegida) => {
-              setFechaElegida(true);
-              cambiar({ fecha: elegida });
-            }} />
+          <View style={{ flexDirection: "row" }}>
+            <SelectorMomento etiqueta="Fecha" modo="fecha" valor={fecha} sugerido={fecha} maximo={new Date()}
+              alCambiar={(elegida) => {
+                setFechaElegida(true);
+                cambiar({ fecha: elegida });
+              }} />
+          </View>
           {adulto ? (
             <Elegir etiqueta="Para quién" valor={campos.beneficiarioId ?? ""} opciones={para} alCambiar={(v) => cambiar({ beneficiarioId: v || null })}
               ayuda={menor ? `${menor.nombre} podrá ver este gasto.` : undefined} />
