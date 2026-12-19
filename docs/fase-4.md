@@ -27,6 +27,23 @@ La fase va en siete specs: gastos de la casa (07), dividir y liquidar (08), comp
 - **Pruebas**: `supabase/tests/database/10_gastos.test.sql`, `packages/compartido/test/gastos.test.ts` y `apps/web/pruebas/finanzas.e2e.mjs`.
 - **Para la SPEC 08**: las divisiones entran a `guardar_gasto` como parámetro con valor por defecto, para que un APK anterior pueda seguir guardando.
 
+## Finanzas personales (SPEC 13)
+
+- **Qué hace**: cada adulto registra sus ingresos y gastos y ve, por mes, Ingresos, Gastos y la diferencia con palabras ("Te quedan $2,300.00"). Está en Finanzas, en el control **De la casa / Mío**; Finanzas abre en De la casa.
+- **Privado** (RN-06): solo lo ve su dueño, ni quien administra. No suma en el total de la casa ni en Inicio, y no pasa por la bitácora, que ven los adultos. La barrera es la RLS de `movimiento_personal`.
+- **Cambio de cuenta**: las pantallas usan el id de la persona como `key`, para que en el portal no quede nada de la anterior en una página oculta (`cacheComponents`).
+- **Menor**: no ve el control, y `/finanzas/personal` lo regresa a Finanzas. Es una decisión de la interfaz; la base lo permitiría.
+- **Categorías fijas**: en gastos, las seis de la casa; en ingresos, Sueldo, Negocio, Regalo y Otros. Se guarda la clave, no el nombre, y una desconocida se ve como Otros.
+- **No duplicar dinero**: el alta es un `upsert` con el id que pone el formulario. No hizo falta una RPC, porque solo el dueño escribe. Editar algo ya borrado avisa y no lo revive.
+- **El + sigue siendo de la casa**: lo personal se registra desde Mío.
+- **Base** (`supabase/migrations/20261220000001_finanzas_personales.sql`): solo límites de nota (200), categoría (40) y monto ($9,999,999.99).
+- **Dónde está**:
+  - dominio y datos en `packages/compartido/src/{dominio,datos}/finanzasPersonales.ts`; los meses, los íconos y `nuevoId` son los de la SPEC 07;
+  - pantallas en `src/secciones/finanzas-personales/` de cada app, con rutas `/finanzas/personal`, `/finanzas/personal/nuevo` y `/finanzas/personal/[id]`;
+  - el control, en `src/secciones/finanzas/ControlFinanzas.tsx`.
+- **Pruebas**: `supabase/tests/database/11_finanzas_personales.test.sql`, `packages/compartido/test/finanzasPersonales.test.ts` y `apps/web/pruebas/finanzas-personales.e2e.mjs`.
+
 ## Sin probar
 
 - Finanzas en el teléfono: teclado decimal del monto, elegir categoría y personas en la hoja, la fecha con tope en hoy, deslizar para refrescar (también con el mes vacío), editar, borrar con la alerta del sistema, regresar a Finanzas desde el +, VoiceOver, TalkBack y letra grande.
+- Finanzas personales en el teléfono: cambiar entre De la casa y Mío (también con el botón atrás de Android y al tocar la pestaña), teclado decimal, categoría, fecha, deslizar para refrescar, borrar con la alerta del sistema, entrar con otra cuenta en el mismo teléfono, VoiceOver, TalkBack y letra grande.
