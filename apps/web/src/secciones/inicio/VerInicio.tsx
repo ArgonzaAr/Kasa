@@ -1,17 +1,18 @@
 "use client";
 import { useMemo } from "react";
 import type { Persona } from "@kasa/compartido/datos";
-import { nombreRol, rangoInicio, soloInvitar, sumarDias, textoHoy, type Rol } from "@kasa/compartido/dominio";
+import { claveDia, nombreRol, permisos, rangoInicio, soloInvitar, sumarDias, textoHoy, type Rol } from "@kasa/compartido/dominio";
 import { EstadoVacio } from "@/componentes/Estados";
 import { estilos } from "@/componentes/Formulario";
 import { useCuenta } from "@/lib/cuenta";
 import { useCalendario } from "@/secciones/calendario/datos";
+import { useResumenGastos } from "@/secciones/finanzas/datos";
 import { useNotas } from "@/secciones/notas/datos";
-import { BloqueCalendario, BloqueListas, BloqueNotas } from "./Bloques";
+import { BloqueCalendario, BloqueFinanzas, BloqueListas, BloqueNotas } from "./Bloques";
 import { useAhora, useIntegrantes, useListas } from "./datos";
 import i from "./inicio.module.css";
 
-/** Inicio, el resumen del día (RF-11): calendario de hoy y mañana, listas activas y últimas notas, en vivo. */
+/** Inicio, el resumen del día (RF-11): calendario de hoy y mañana, listas activas y últimas notas, en vivo, y lo gastado en el mes. */
 export function VerInicio() {
   const { sesion, familia } = useCuenta();
   // La hora solo se toma en el navegador, ya con sesión (cacheComponents no la permite al prerenderizar).
@@ -32,6 +33,9 @@ function Contenido({ familiaId, familiaNombre, rol, yo }:
   const calendario = useCalendario(familiaId, desde, hasta);
   const listas = useListas();
   const notas = useNotas();
+  const hoy = claveDia(ahora);
+  const { finanzasFamiliares } = permisos(rol);
+  const gastos = useResumenGastos(familiaId, hoy, finanzasFamiliares);
   const integrantes = useIntegrantes(familiaId);
 
   const personas = useMemo(() => new Map<string, Persona>((integrantes ?? []).map((x) => [x.id, { nombre: x.nombre, color: x.color }])), [integrantes]);
@@ -43,6 +47,7 @@ function Contenido({ familiaId, familiaNombre, rol, yo }:
     eventos: calendario.eventos?.length ?? null,
     listas: listas.listas?.filter((l) => l.pendientes > 0).length ?? null,
     notas: notas.notas?.length ?? null,
+    gastos: gastos.resumen && gastos.resumen.totalCentavos + gastos.resumen.anteriorCentavos,
   });
 
   return (
@@ -63,6 +68,9 @@ function Contenido({ familiaId, familiaNombre, rol, yo }:
               ahora={ahora} yo={yo} personas={personas} />
             <BloqueListas lectura={{ datos: listas.listas, error: listas.error, recargar: () => void listas.recargar() }} />
             <BloqueNotas lectura={{ datos: notas.notas, error: notas.error, recargar: () => void notas.recargar() }} yo={yo} nombres={nombres} />
+            {finanzasFamiliares ? (
+              <BloqueFinanzas lectura={{ datos: gastos.resumen, error: gastos.error, recargar: () => void gastos.recargar() }} hoy={hoy} />
+            ) : null}
           </div>
         )}
       </div>
