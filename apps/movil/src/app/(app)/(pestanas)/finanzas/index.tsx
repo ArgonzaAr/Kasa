@@ -15,6 +15,7 @@ import { useTema, familia as fuente } from "../../../../tema";
 import { useHoy } from "../../../../secciones/calendario/datos";
 import { conMayuscula, Grupo } from "../../../../secciones/calendario/Piezas";
 import { tomarAviso, useGastosDelMes } from "../../../../secciones/finanzas/datos";
+import { ControlFinanzas } from "../../../../secciones/finanzas/ControlFinanzas";
 import { FilaGasto, FiltrosGastos, ResumenMes } from "../../../../secciones/finanzas/Piezas";
 
 const ir = (ruta: string) => router.push(ruta as Href);
@@ -71,6 +72,7 @@ function Contenido({ familiaId, yo, rol }: { familiaId: string; yo: string; rol:
 
   return (
     <Pantalla titulo="Finanzas" atras={false} enPestana refrescar={{ activo: actualizando, alRefrescar: () => void actualizar() }}>
+      {adulto ? <ControlFinanzas actual="casa" /> : null}
       {aviso ? (
         <View accessibilityLiveRegion="polite" style={{ backgroundColor: colores.azulClaro, borderRadius: radio.control, padding: espacio.m }}>
           <Text style={{ fontFamily: fuente.seminegrita, fontSize: 16, color: colores.marcaTexto }}>{aviso}</Text>

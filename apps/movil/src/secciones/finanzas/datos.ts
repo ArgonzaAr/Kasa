@@ -9,7 +9,7 @@ import {
 import { supabase } from "../../datos/supabase";
 
 /** Corre `recargar` al entrar a la pantalla y al volver la app a primer plano. Los gastos no van en vivo (SPEC 07). */
-function useAlDia(recargar: () => Promise<unknown>) {
+export function useAlDia(recargar: () => Promise<unknown>) {
   useFocusEffect(useCallback(() => {
     void recargar();
   }, [recargar]));

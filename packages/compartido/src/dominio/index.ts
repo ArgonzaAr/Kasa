@@ -8,4 +8,5 @@ export * from "./notas";
 export * from "./calendario";
 export * from "./inicio";
 export * from "./avisos";
+export * from "./finanzasPersonales";
 export * from "./gastos";

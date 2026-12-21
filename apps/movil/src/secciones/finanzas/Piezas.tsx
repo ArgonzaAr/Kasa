@@ -110,7 +110,10 @@ export function Elegir({ etiqueta, valor, opciones, alCambiar, ayuda }:
   const [abierta, setAbierta] = useState(false);
   return (
     <View style={{ gap: espacio.xs }}>
-      <CampoElegir etiqueta={etiqueta} valor={opciones.find((o) => o.valor === valor)?.texto ?? ""} vacio="Sin elegir" alPresionar={() => setAbierta(true)} />
+      {/* En fila: CampoElegir reparte el ancho con flexBasis, que en columna sería altura. */}
+      <View style={{ flexDirection: "row" }}>
+        <CampoElegir etiqueta={etiqueta} valor={opciones.find((o) => o.valor === valor)?.texto ?? ""} vacio="Sin elegir" alPresionar={() => setAbierta(true)} />
+      </View>
       {ayuda ? <Text accessibilityLiveRegion="polite" style={{ fontFamily: familia.normal, fontSize: 14, color: colores.secundario }}>{ayuda}</Text> : null}
       <HojaInferior abierta={abierta} alCerrar={() => setAbierta(false)} titulo={etiqueta}>
         <ScrollView style={{ maxHeight: 420 }}>
