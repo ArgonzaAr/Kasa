@@ -2,7 +2,7 @@ import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 import type { Database } from "./tipos.generados";
 import { fetchConLimite } from "./limite";
 
-export type { Database } from "./tipos.generados";
+export type { Database, Json } from "./tipos.generados";
 export { LIMITE_PETICION_MS, MENSAJE_SIN_RESPUESTA, SinRespuesta, esRepetible, fetchConLimite } from "./limite";
 export type ClienteKasa = SupabaseClient<Database>;
 
