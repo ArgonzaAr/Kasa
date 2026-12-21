@@ -221,14 +221,14 @@ isOneToOne: false
                   ]
                 },"division": {
                   Row: {
-                    "gasto_id": string,"parte_centavos": number,"usuario_id": string
+                    "gasto_id": string,"parte_centavos": number,"porcentaje": number | null,"usuario_id": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "gasto_id": string,"parte_centavos": number,"usuario_id": string
+                    "gasto_id": string,"parte_centavos": number,"porcentaje"?: number | null,"usuario_id": string
                   }
                   Update: {
-                    "gasto_id"?: string,"parte_centavos"?: number,"usuario_id"?: string
+                    "gasto_id"?: string,"parte_centavos"?: number,"porcentaje"?: number | null,"usuario_id"?: string
                   }
                   Relationships: [
                     {
@@ -461,17 +461,23 @@ isOneToOne: false
                   ]
                 },"liquidacion": {
                   Row: {
-                    "creado_en": string,"familia_id": string,"fecha": string,"id": string,"moneda": string,"monto_centavos": number,"paga_id": string,"recibe_id": string
+                    "creado_en": string,"creado_por": string | null,"familia_id": string,"fecha": string,"id": string,"moneda": string,"monto_centavos": number,"paga_id": string,"recibe_id": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "creado_en"?: string,"familia_id": string,"fecha"?: string,"id"?: string,"moneda"?: string,"monto_centavos": number,"paga_id": string,"recibe_id": string
+                    "creado_en"?: string,"creado_por"?: string | null,"familia_id": string,"fecha"?: string,"id"?: string,"moneda"?: string,"monto_centavos": number,"paga_id": string,"recibe_id": string
                   }
                   Update: {
-                    "creado_en"?: string,"familia_id"?: string,"fecha"?: string,"id"?: string,"moneda"?: string,"monto_centavos"?: number,"paga_id"?: string,"recibe_id"?: string
+                    "creado_en"?: string,"creado_por"?: string | null,"familia_id"?: string,"fecha"?: string,"id"?: string,"moneda"?: string,"monto_centavos"?: number,"paga_id"?: string,"recibe_id"?: string
                   }
                   Relationships: [
                     {
+      foreignKeyName: "liquidacion_creado_por_fkey"
+      columns: ["creado_por"]
+isOneToOne: false
+      referencedRelation: "usuario"
+      referencedColumns: ["id"]
+    },{
       foreignKeyName: "liquidacion_familia_id_fkey"
       columns: ["familia_id"]
 isOneToOne: false
@@ -739,7 +745,10 @@ isOneToOne: false
 { Args: { "p_anticipacion": string,"p_familia": string,"p_fin": string,"p_id": string,"p_inicio": string,"p_regla": string,"p_tipo": Database["public"]['Enums']["tipo_evento"],"p_titulo": string,"p_todo_el_dia": boolean,"p_visibilidad": Database["public"]['Enums']["visibilidad"] }; Returns: Json
                            },
 "guardar_gasto":
-{ Args: { "p_beneficiario": string,"p_categoria": string,"p_familia": string,"p_fecha": string,"p_id": string,"p_monto": number,"p_nota": string,"p_nuevo": boolean,"p_pago": string }; Returns: Json
+{ Args: { "p_beneficiario": string,"p_categoria": string,"p_division"?: Json,"p_familia": string,"p_fecha": string,"p_id": string,"p_monto": number,"p_nota": string,"p_nuevo": boolean,"p_pago": string }; Returns: Json
+                           },
+"guardar_liquidacion":
+{ Args: { "p_familia": string,"p_fecha": string,"p_id": string,"p_monto": number,"p_paga": string,"p_recibe": string }; Returns: Json
                            },
 "mi_familia":
 { Args: Record<PropertyKey, never>; Returns: string
@@ -756,6 +765,11 @@ isOneToOne: false
 "resumen_gastos":
 { Args: { "p_familia": string,"p_hoy": string }; Returns: {
               "anterior_centavos": number,"total_centavos": number
+            }[]
+                           },
+"saldos_familia":
+{ Args: { "p_familia": string }; Returns: {
+              "acreedor_id": string,"debe_id": string,"monto_centavos": number
             }[]
                            }
           }
