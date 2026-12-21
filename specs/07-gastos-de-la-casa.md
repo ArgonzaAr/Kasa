@@ -1,6 +1,6 @@
 # SPEC 07 — Gastos de la casa
 
-> **Estado:** Aprobado
+> **Estado:** Implementado (probado en el teléfono el 2026-12-21)
 > **Depende de:** SPEC 04 (Inicio) y SPEC 06 (guardado en un solo viaje), ya fusionadas en `main`
 > **Fecha:** 2026-12-18
 > **Objetivo:** Que la familia registre sus gastos y vea cuánto lleva gastado en el mes, en Finanzas y en Inicio, en web y móvil.
@@ -181,29 +181,29 @@ Cada paso es un commit propio y deja la app funcionando.
 
 ## Criterios de aceptación
 
-- [ ] Desde cualquier pestaña, + y Gasto abren el formulario. Escribir solo el monto y guardar crea el gasto con Otros, pagado por mí, con la fecha de hoy y para toda la casa.
-- [ ] Un gasto de $850 pagado por Ana aparece en la lista del mes con su nombre y suma $850.00 al total.
-- [ ] El formulario muestra tres campos. Fecha, Para quién y Nota solo aparecen al abrir "Más opciones".
-- [ ] Monto vacío, en cero, con letras o mayor a $9,999,999.99 no se guarda y muestra un mensaje en español.
-- [ ] No se puede elegir una fecha futura.
-- [ ] Un gasto registrado el último día del mes a las 11 de la noche en México queda en ese día y en ese mes.
-- [ ] Filtrar por Comida muestra solo esos gastos y su suma. Agregar el filtro de Ana deja solo los de Comida que pagó Ana.
-- [ ] Las barras por categoría suman el total del mes, y cada una dice su nombre y su monto en texto.
-- [ ] Se puede ver el mes anterior y regresar. En el mes actual no hay forma de avanzar.
-- [ ] Un adulto edita y borra un gasto que registró otra persona. Borrar pide confirmación y el total cambia.
-- [ ] Después de que Luis sale de la familia, sus gastos conservan su nombre y se puede corregir su monto.
-- [ ] Repetir un guardado, como al reintentar, no crea un gasto de más, ni para un adulto ni para un Menor.
-- [ ] Sofía (Menor) ve solo los gastos hechos para ella y los suyos, sin total de la casa, ni siquiera consultando la base directo.
-- [ ] Sofía registra $50 de Escuela. Ana lo ve con el nombre de Sofía, y el total de la casa sube $50.00.
-- [ ] Sofía no ve acciones para editar o borrar, y la base rechaza ambas.
-- [ ] El día 15, el bloque de Inicio muestra lo gastado del 1 al 15 y el total completo del mes anterior. Un Menor no ve el bloque.
-- [ ] Con Finanzas abierta en web, Luis registra un gasto desde otra sesión. Ana toca Actualizar y lo ve, con el total al día, sin recargar la página y con su mes y sus filtros intactos.
-- [ ] En móvil, deslizar hacia abajo en Finanzas vuelve a leer los gastos, también con el mes vacío.
-- [ ] Si Actualizar falla, los gastos ya cargados siguen en pantalla junto al error con Reintentar.
-- [ ] Si el bloque de Finanzas falla, Calendario, Listas y Notas se siguen viendo en Inicio.
-- [ ] Cada alta, cambio y borrado de un gasto queda en `bitacora` con quién y cuándo (RNF-11).
-- [ ] Todo lo tocable mide al menos 44 × 44, y los filtros activos se anuncian y no dependen solo del color.
-- [ ] `pnpm typecheck`, `pnpm lint`, `pnpm test`, `pnpm db:test`, todos los `*.e2e.mjs` y el bundle de Android pasan en CI. Los tipos coinciden con el esquema.
+- [x] Desde cualquier pestaña, + y Gasto abren el formulario. Escribir solo el monto y guardar crea el gasto con Otros, pagado por mí, con la fecha de hoy y para toda la casa.
+- [x] Un gasto de $850 pagado por Ana aparece en la lista del mes con su nombre y suma $850.00 al total.
+- [x] El formulario muestra tres campos. Fecha, Para quién y Nota solo aparecen al abrir "Más opciones".
+- [x] Monto vacío, en cero, con letras o mayor a $9,999,999.99 no se guarda y muestra un mensaje en español.
+- [x] No se puede elegir una fecha futura.
+- [x] Un gasto registrado el último día del mes a las 11 de la noche en México queda en ese día y en ese mes.
+- [x] Filtrar por Comida muestra solo esos gastos y su suma. Agregar el filtro de Ana deja solo los de Comida que pagó Ana.
+- [x] Las barras por categoría suman el total del mes, y cada una dice su nombre y su monto en texto.
+- [x] Se puede ver el mes anterior y regresar. En el mes actual no hay forma de avanzar.
+- [x] Un adulto edita y borra un gasto que registró otra persona. Borrar pide confirmación y el total cambia.
+- [x] Después de que Luis sale de la familia, sus gastos conservan su nombre y se puede corregir su monto.
+- [x] Repetir un guardado, como al reintentar, no crea un gasto de más, ni para un adulto ni para un Menor.
+- [x] Sofía (Menor) ve solo los gastos hechos para ella y los suyos, sin total de la casa, ni siquiera consultando la base directo.
+- [x] Sofía registra $50 de Escuela. Ana lo ve con el nombre de Sofía, y el total de la casa sube $50.00.
+- [x] Sofía no ve acciones para editar o borrar, y la base rechaza ambas.
+- [x] El día 15, el bloque de Inicio muestra lo gastado del 1 al 15 y el total completo del mes anterior. Un Menor no ve el bloque.
+- [x] Con Finanzas abierta en web, Luis registra un gasto desde otra sesión. Ana toca Actualizar y lo ve, con el total al día, sin recargar la página y con su mes y sus filtros intactos.
+- [x] En móvil, deslizar hacia abajo en Finanzas vuelve a leer los gastos, también con el mes vacío.
+- [x] Si Actualizar falla, los gastos ya cargados siguen en pantalla junto al error con Reintentar.
+- [x] Si el bloque de Finanzas falla, Calendario, Listas y Notas se siguen viendo en Inicio.
+- [x] Cada alta, cambio y borrado de un gasto queda en `bitacora` con quién y cuándo (RNF-11).
+- [x] Todo lo tocable mide al menos 44 × 44, y los filtros activos se anuncian y no dependen solo del color.
+- [x] `pnpm typecheck`, `pnpm lint`, `pnpm test`, `pnpm db:test`, todos los `*.e2e.mjs` y el bundle de Android pasan en CI. Los tipos coinciden con el esquema.
 
 ## Decisiones
 
