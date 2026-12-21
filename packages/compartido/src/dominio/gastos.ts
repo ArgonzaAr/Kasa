@@ -20,6 +20,8 @@ export interface Gasto {
   fecha: string;
   nota: string | null;
   creadoEn: Date;
+  /** Cuántos participan si está dividido (SPEC 08); 0 o ausente si no. */
+  participantes?: number;
 }
 
 export interface Categoria {

@@ -5,6 +5,7 @@
  */
 import { MENSAJE_SIN_RESPUESTA, type ClienteKasa } from "../db";
 import { centavosDesdeTexto, MONEDAS_V1, type Moneda } from "../dinero";
+import { divisionParaGuardar, validarDivision, type BorradorDivision, type Parte } from "../dominio/division";
 import { rangoDelMes, validarGasto, type BorradorGasto, type Categoria, type Gasto } from "../dominio/gastos";
 import { ErrorKasa } from "./familia";
 
@@ -26,6 +27,7 @@ function fallar(error: ErrorPg, porDefecto: string): never {
 type FilaGasto = {
   id: string; monto_centavos: number; moneda: string; categoria_id: string | null; pago_usuario_id: string | null;
   beneficiario_id: string | null; creado_por: string | null; fecha: string; nota: string | null; creado_en: string;
+  division?: { count: number }[];
 };
 const COLUMNAS = "id, monto_centavos, moneda, categoria_id, pago_usuario_id, beneficiario_id, creado_por, fecha, nota, creado_en";
 
@@ -33,6 +35,7 @@ const aMoneda = (m: string): Moneda => MONEDAS_V1.find((x) => x === m) ?? "MXN";
 const aGasto = (g: FilaGasto): Gasto => ({
   id: g.id, montoCentavos: Number(g.monto_centavos), moneda: aMoneda(g.moneda), categoriaId: g.categoria_id, pagoUsuarioId: g.pago_usuario_id,
   beneficiarioId: g.beneficiario_id, creadoPor: g.creado_por, fecha: g.fecha, nota: g.nota, creadoEn: new Date(g.creado_en),
+  participantes: Number(g.division?.[0]?.count ?? 0),
 });
 
 /** Las categorías de la familia, por nombre y con Otros al final. */
@@ -47,7 +50,8 @@ export async function leerGastosDelMes(db: ClienteKasa, familiaId: string, mes: 
   const { desde, hasta } = rangoDelMes(mes);
   const gastos: Gasto[] = [];
   for (;;) {
-    const { data, error } = await db.from("gasto").select(COLUMNAS).eq("familia_id", familiaId).gte("fecha", desde).lt("fecha", hasta)
+    // Con cuántos participan, para marcar "Dividido entre 3" (SPEC 08).
+    const { data, error } = await db.from("gasto").select(`${COLUMNAS}, division(count)`).eq("familia_id", familiaId).gte("fecha", desde).lt("fecha", hasta)
       .order("fecha", { ascending: false }).order("creado_en", { ascending: false }).order("id", { ascending: true })
       .range(gastos.length, gastos.length + FILAS_POR_PAGINA - 1);
     if (error) fallar(error, "No pudimos cargar los gastos.");
@@ -72,10 +76,24 @@ interface DatosGasto {
   borrador: BorradorGasto;
   /** El día local del dispositivo. */
   hoy: string;
+  /**
+   * Cómo dividirlo (SPEC 08). Sin ella, un alta queda sin dividir y una edición conserva la
+   * forma que tenía, con las partes recalculadas. Un Menor nunca la manda.
+   */
+  division?: BorradorDivision;
+}
+
+type FilaParte = { usuario_id: string; parte_centavos: number; porcentaje: number | null };
+const aParte = (p: FilaParte): Parte => ({ usuarioId: p.usuario_id, parteCentavos: Number(p.parte_centavos), porcentaje: p.porcentaje });
+
+/** Lo que devuelve guardar_gasto: el gasto con sus partes. */
+export interface GastoGuardado {
+  gasto: Gasto;
+  partes: Parte[];
 }
 
 /** Un solo viaje a la base (RPC guardar_gasto), que se puede repetir sin duplicar. */
-async function guardar(db: ClienteKasa, { id, familiaId, borrador }: DatosGasto, nuevo: boolean): Promise<Gasto> {
+async function guardar(db: ClienteKasa, { id, familiaId, borrador, division }: DatosGasto, nuevo: boolean): Promise<GastoGuardado> {
   // Los tipos generados no dicen qué argumentos aceptan null.
   const { data, error } = await db.rpc("guardar_gasto", {
     p_id: id,
@@ -87,14 +105,28 @@ async function guardar(db: ClienteKasa, { id, familiaId, borrador }: DatosGasto,
     p_beneficiario: borrador.beneficiarioId as string,
     p_fecha: borrador.fecha,
     p_nota: borrador.nota.trim(),
+    ...(division ? { p_division: divisionParaGuardar(division) } : {}),
   });
   if (error) fallar(error, "No se pudo guardar el gasto. Vuelve a intentarlo.");
-  return aGasto(data as unknown as FilaGasto);
+  const fila = data as unknown as FilaGasto & { division?: FilaParte[] };
+  const partes = Array.isArray(fila.division) ? fila.division.map(aParte) : [];
+  return { gasto: { ...aGasto({ ...fila, division: undefined }), participantes: partes.length }, partes };
 }
 
-function revisar({ borrador, hoy }: DatosGasto): void {
-  const problema = validarGasto(borrador, hoy);
+function revisar({ borrador, hoy, division }: DatosGasto): void {
+  const problema = validarGasto(borrador, hoy) ?? (division ? validarDivision(division) : null);
   if (problema) throw new ErrorKasa(problema);
+}
+
+/** ¿Las partes guardadas son de la forma pedida? Sin forma pedida, cualquiera sirve. */
+function coincideDivision(partes: readonly Parte[], d: BorradorDivision | undefined): boolean {
+  if (!d) return true;
+  if (d.forma === "ninguna") return partes.length === 0;
+  if (partes.length !== d.usuarios.length) return false;
+  return d.usuarios.every((u) => {
+    const p = partes.find((x) => x.usuarioId === u);
+    return p !== undefined && p.porcentaje === (d.forma === "porcentaje" ? Number(d.porcentajes[u]) : null);
+  });
 }
 
 const coincide = (g: Gasto, b: BorradorGasto): boolean =>
@@ -106,10 +138,10 @@ const coincide = (g: Gasto, b: BorradorGasto): boolean =>
  * pero sí se guardó, volver a tocar Guardar no lo duplica. Si entre los dos intentos se
  * cambió algo, el gasto queda con lo último que se escribió.
  */
-export async function crearGasto(db: ClienteKasa, datos: DatosGasto): Promise<Gasto> {
+export async function crearGasto(db: ClienteKasa, datos: DatosGasto): Promise<GastoGuardado> {
   revisar(datos);
-  const gasto = await guardar(db, datos, true);
-  if (coincide(gasto, datos.borrador)) return gasto;
+  const guardado = await guardar(db, datos, true);
+  if (coincide(guardado.gasto, datos.borrador) && coincideDivision(guardado.partes, datos.division)) return guardado;
   try {
     return await guardar(db, datos, false);
   } catch (e) {
@@ -122,7 +154,7 @@ export async function crearGasto(db: ClienteKasa, datos: DatosGasto): Promise<Ga
 }
 
 /** Guarda los cambios. Si alguien lo borró mientras tanto, avisa y no lo revive. */
-export async function editarGasto(db: ClienteKasa, datos: DatosGasto): Promise<Gasto> {
+export async function editarGasto(db: ClienteKasa, datos: DatosGasto): Promise<GastoGuardado> {
   revisar(datos);
   return guardar(db, datos, false);
 }
@@ -145,4 +177,22 @@ export async function leerResumenGastos(db: ClienteKasa, familiaId: string, hoy:
   const { data, error } = await db.rpc("resumen_gastos", { p_familia: familiaId, p_hoy: hoy });
   if (error) fallar(error, "No pudimos cargar los gastos del mes.");
   return { totalCentavos: Number(data?.[0]?.total_centavos ?? 0), anteriorCentavos: Number(data?.[0]?.anterior_centavos ?? 0) };
+}
+
+/** Las partes de un gasto, de la más grande a la más chica. Un Menor solo ve la suya. */
+export async function leerDivision(db: ClienteKasa, gastoId: string): Promise<Parte[]> {
+  const { data, error } = await db.from("division").select("usuario_id, parte_centavos, porcentaje").eq("gasto_id", gastoId)
+    .order("parte_centavos", { ascending: false }).order("usuario_id", { ascending: true });
+  if (error) {
+    if (error.code === "22P02") return [];
+    fallar(error, "No pudimos cargar cómo se dividió el gasto.");
+  }
+  return (data ?? []).map(aParte);
+}
+
+/** La última forma de dividir que usé, para proponerla en el siguiente gasto (RF-37). */
+export async function leerDivisionPredeterminada(db: ClienteKasa, yo: string): Promise<unknown> {
+  const { data, error } = await db.from("membresia").select("division_predeterminada").eq("usuario_id", yo).maybeSingle();
+  if (error) fallar(error, "No pudimos cargar tu forma de dividir.");
+  return data?.division_predeterminada ?? null;
 }
