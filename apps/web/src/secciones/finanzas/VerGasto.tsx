@@ -4,7 +4,8 @@ import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
 import { dinero, formatear } from "@kasa/compartido/dinero";
 import {
-  borradorDeGasto, nombreCategoria, nombrePersona, puedeEditarGasto, TODA_LA_CASA, textoFechaGasto, type Gasto, type Rol,
+  borradorDeDivision, borradorDeGasto, confirmacionBorrarGasto, detallePartes, nombreCategoria, nombrePersona, puedeEditarGasto, TODA_LA_CASA,
+  textoFechaGasto, type Gasto, type Rol,
 } from "@kasa/compartido/dominio";
 import { borrarGasto, editarGasto } from "@kasa/compartido/datos";
 import { AvisoError, Boton, estilos } from "@/componentes/Formulario";
@@ -46,7 +47,7 @@ function Contenido({ id, yo, familiaId, rol }: { id: string; yo: string; familia
       </div>
     );
   }
-  const { gasto, personas } = leido;
+  const { gasto, partes, personas } = leido;
 
   if (editando) {
     return (
@@ -54,8 +55,9 @@ function Contenido({ id, yo, familiaId, rol }: { id: string; yo: string; familia
         <h1 className={f.titulo}>Editar gasto</h1>
         <EditorGasto inicial={borradorDeGasto(editando)} rol={rol} yo={yo} categorias={opciones.categorias} integrantes={opciones.integrantes}
           nombrar={(x) => nombrePersona(x, yo, personas)} editando textoGuardar="Guardar cambios" alCancelar={() => setEditando(null)}
-          alGuardar={async (borrador, dia) => {
-            await editarGasto(supabase(), { id, familiaId, borrador, hoy: dia });
+          division={borradorDeDivision(partes)}
+          alGuardar={async (borrador, dia, division) => {
+            await editarGasto(supabase(), { id, familiaId, borrador, hoy: dia, division });
             dejarAviso("Gasto guardado");
             // La página queda oculta (cacheComponents): al volver a abrirla se ve el gasto, no el formulario.
             setEditando(null);
@@ -75,7 +77,7 @@ function Contenido({ id, yo, familiaId, rol }: { id: string; yo: string; familia
   }
 
   async function borrar() {
-    if (!window.confirm("¿Borrar este gasto? No se puede deshacer.")) return;
+    if (!window.confirm(confirmacionBorrarGasto(partes, yo, personas))) return;
     setBorrando(true);
     setErrorAccion(null);
     try {
@@ -103,6 +105,22 @@ function Contenido({ id, yo, familiaId, rol }: { id: string; yo: string; familia
         {gasto.nota ? <div><dt>Nota</dt><dd>{gasto.nota}</dd></div> : null}
         {gasto.creadoPor ? <div><dt>Lo registró</dt><dd>{nombrePersona(gasto.creadoPor, yo, personas)}</dd></div> : null}
       </dl>
+      {partes.length > 1 ? (
+        <section className={f.seccion} aria-labelledby="titulo-division">
+          <h2 id="titulo-division" className={f.subtitulo}>Cómo se dividió</h2>
+          <ul className={f.partes}>
+            {detallePartes({ partes, pagoId: gasto.pagoUsuarioId, yo, personas }).map((p) => (
+              <li key={p.usuarioId} className={f.parteFila}>
+                <span className={f.filaTexto}>
+                  <span className={f.filaTitulo}>{p.nombre}</span>
+                  <span className={f.filaDetalle}>{p.nota}</span>
+                </span>
+                <span className={f.monto}>{p.monto}</span>
+              </li>
+            ))}
+          </ul>
+        </section>
+      ) : null}
       <AvisoError mensaje={errorAccion} />
       {puedeEditarGasto(rol) ? (
         <div className={f.acciones}>

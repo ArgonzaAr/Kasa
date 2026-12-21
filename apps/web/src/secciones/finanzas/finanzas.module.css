@@ -316,3 +316,75 @@
 .acciones > * {
   flex: 1 1 160px;
 }
+
+/* Dividir un gasto (SPEC 08) */
+.division {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.participantes {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.participante {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 48px;
+}
+.participanteNombre {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  cursor: pointer;
+  overflow-wrap: anywhere;
+}
+.participanteNombre input {
+  width: 22px;
+  height: 22px;
+  accent-color: var(--kasa-marca);
+}
+.porcentaje {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  width: 96px;
+}
+.parte {
+  min-width: 88px;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+  color: var(--kasa-secundario);
+}
+.seccion {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.subtitulo {
+  font-size: 20px;
+  font-weight: 700;
+}
+.partes {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.parteFila {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 56px;
+  padding: 8px 12px;
+  border-radius: 16px;
+  background: var(--kasa-superficie);
+}

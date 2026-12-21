@@ -1,10 +1,12 @@
 "use client";
 import { useId, useState, type FormEvent, type ReactNode } from "react";
 import {
-  claveDia, esAdulto, LARGO_NOTA_GASTO, NOMBRE_SIN_CATEGORIA, TODA_LA_CASA, validarGasto, type BorradorGasto, type Categoria, type Rol,
+  claveDia, esAdulto, LARGO_NOTA_GASTO, NOMBRE_SIN_CATEGORIA, resumenDivision, TODA_LA_CASA, validarDivision, validarGasto,
+  type BorradorDivision, type BorradorGasto, type Categoria, type Rol,
 } from "@kasa/compartido/dominio";
 import type { Integrante } from "@kasa/compartido/datos";
 import { AvisoError, Boton, Campo, estilos } from "@/componentes/Formulario";
+import { CampoDivision } from "./CampoDivision";
 import f from "./finanzas.module.css";
 
 interface Props {
@@ -18,14 +20,17 @@ interface Props {
   /** Al editar, lo opcional se ve desde el principio. */
   editando?: boolean;
   textoGuardar: string;
+  /** Cómo se divide al abrir (SPEC 08). Sin ella, no se ofrece dividir (un Menor). */
+  division?: BorradorDivision;
   /** `hoy` es el día del dispositivo al guardar. */
-  alGuardar: (b: BorradorGasto, hoy: string) => Promise<void>;
+  alGuardar: (b: BorradorGasto, hoy: string, division?: BorradorDivision) => Promise<void>;
   alCancelar: () => void;
 }
 
 /** Formulario de un gasto (nuevo o editado). Solo el monto es obligatorio. Si guardar falla, lo escrito se queda. */
-export function EditorGasto({ inicial, rol, yo, categorias, integrantes, nombrar, editando = false, textoGuardar, alGuardar, alCancelar }: Props) {
+export function EditorGasto({ inicial, rol, yo, categorias, integrantes, nombrar, editando = false, textoGuardar, division: divisionInicial, alGuardar, alCancelar }: Props) {
   const [campos, setCampos] = useState(inicial);
+  const [division, setDivision] = useState(divisionInicial);
   const [mas, setMas] = useState(editando);
   const [error, setError] = useState<string | null>(null);
   const [guardando, setGuardando] = useState(false);
@@ -42,17 +47,22 @@ export function EditorGasto({ inicial, rol, yo, categorias, integrantes, nombrar
   const quien = inicial.beneficiarioId;
   if (quien && !para.some((o) => o.valor === quien)) para.push({ valor: quien, texto: nombrar(quien) });
   const menor = integrantes.find((i) => i.id === campos.beneficiarioId && i.rol === "menor");
+  // Se divide entre adultos; quien ya estaba en la división y salió de la familia se conserva.
+  const dividen = integrantes.filter((i) => esAdulto(i.rol)).map((i) => ({ id: i.id, nombre: i.id === yo ? "Yo" : i.nombre }));
+  for (const u of divisionInicial?.usuarios ?? []) if (!dividen.some((p) => p.id === u)) dividen.push({ id: u, nombre: nombrar(u) });
+  const nombres = new Map(dividen.map((p) => [p.id, { nombre: p.nombre }]));
+  const resumen = division && adulto ? resumenDivision(division, yo, nombres) : null;
 
   async function guardar(ev: FormEvent) {
     ev.preventDefault();
     const hoy = claveDia(new Date());
     const borrador = fechaElegida ? campos : { ...campos, fecha: hoy };
-    const problema = validarGasto(borrador, hoy);
+    const problema = validarGasto(borrador, hoy) ?? (division && adulto ? validarDivision(division) : null);
     setError(problema);
     if (problema) return;
     setGuardando(true);
     try {
-      await alGuardar(borrador, hoy);
+      await alGuardar(borrador, hoy, adulto ? division : undefined);
     } catch (e) {
       setError((e as Error).message);
     } finally {
@@ -73,6 +83,8 @@ export function EditorGasto({ inicial, rol, yo, categorias, integrantes, nombrar
       <button type="button" className={f.enlace} aria-expanded={mas} aria-controls={mas ? idMas : undefined} onClick={() => setMas(!mas)}>
         {mas ? "Menos opciones" : "Más opciones"}
       </button>
+      {/* Lo que se propone dividir se ve sin abrir Más opciones (RF-37). */}
+      {resumen && !mas ? <p className={estilos.ayuda} role="status">{resumen}</p> : null}
       {mas ? (
         <div id={idMas} className={estilos.campos}>
           <Campo etiqueta="Fecha" type="date" max={claveDia(new Date())} value={fechaElegida ? campos.fecha : claveDia(new Date())}
@@ -83,6 +95,9 @@ export function EditorGasto({ inicial, rol, yo, categorias, integrantes, nombrar
           {adulto ? (
             <Elegir etiqueta="Para quién" valor={campos.beneficiarioId ?? ""} opciones={para} alCambiar={(v) => cambiar({ beneficiarioId: v || null })}
               ayuda={menor ? `${menor.nombre} podrá ver este gasto.` : undefined} />
+          ) : null}
+          {division && adulto ? (
+            <CampoDivision valor={division} alCambiar={setDivision} personas={dividen} monto={campos.monto} pagoId={campos.pagoUsuarioId} />
           ) : null}
           <Campo etiqueta="Nota (opcional)" value={campos.nota} maxLength={LARGO_NOTA_GASTO} placeholder="Por ejemplo: Súper de la semana"
             autoComplete="off" onChange={(e) => cambiar({ nota: e.target.value })} />
