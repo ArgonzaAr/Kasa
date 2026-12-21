@@ -9,6 +9,7 @@ import { BannerError, Esqueleto, EstadoVacio } from "@/componentes/Estados";
 import { Icono } from "@/componentes/Icono";
 import { useCuenta } from "@/lib/cuenta";
 import { useHoy } from "@/secciones/calendario/datos";
+import { TarjetaSaldos } from "@/secciones/saldos/TarjetaSaldos";
 import { tomarAviso, useGastosDelMes } from "./datos";
 import { ControlFinanzas } from "./ControlFinanzas";
 import { FilaGasto } from "./FilaGasto";
@@ -33,6 +34,8 @@ function Contenido({ familiaId, yo, rol }: { familiaId: string; yo: string; rol:
   const [filtro, setFiltro] = useState<FiltroGastos>(SIN_FILTROS);
   const [aviso, setAviso] = useState<string | null>(null);
   const [actualizando, setActualizando] = useState(false);
+  // Cambia con cada Actualizar, para que la tarjeta de saldos también lea de nuevo.
+  const [vuelta, setVuelta] = useState(0);
   const { leido, error, recargar } = useGastosDelMes(familiaId, mes);
   const adulto = esAdulto(rol);
 
@@ -54,6 +57,7 @@ function Contenido({ familiaId, yo, rol }: { familiaId: string; yo: string; rol:
   async function actualizar() {
     setActualizando(true);
     setAviso(null);
+    setVuelta((v) => v + 1);
     if (await recargar()) setAviso("Gastos actualizados");
     setActualizando(false);
   }
@@ -84,6 +88,7 @@ function Contenido({ familiaId, yo, rol }: { familiaId: string; yo: string; rol:
             <ResumenMes gastos={visibles} categorias={leido.categorias} conCategorias={adulto}
               etiqueta={adulto ? (filtrado ? "Suma con estos filtros" : "Total del mes") : "Tus gastos"} />
           ) : null}
+          {adulto ? <TarjetaSaldos yo={yo} familiaId={familiaId} vuelta={vuelta} /> : null}
           {adulto && (leido.gastos.length || filtrado) ? (
             <FiltrosGastos gastos={leido.gastos} categorias={leido.categorias} filtro={filtro} alCambiar={setFiltro}
               nombrar={(id) => nombrePersona(id, yo, leido.personas)} />
