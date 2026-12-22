@@ -1,6 +1,6 @@
 # SPEC 08 — Dividir gastos, quién debe a quién y liquidar
 
-> **Estado:** Aprobado (2026-12-21)
+> **Estado:** Implementado (falta CI y la prueba en un teléfono)
 > **Depende de:** SPEC 07 (gastos de la casa) y SPEC 05 (avisos), ya fusionadas en `main`
 > **Fecha:** 2026-12-21
 > **Objetivo:** Que un gasto pagado por una persona se pueda dividir entre varios adultos, que la familia vea en neto quién le debe a quién y que se pueda registrar cuando alguien paga lo que debía, en web y móvil.
@@ -44,7 +44,7 @@ La base ya tiene desde la Fase 2 las tablas `division` y `liquidacion` con RLS, 
 - **Cómo se calculan las partes** (RN-09), igual en la base y en `@kasa/compartido`:
   - Partes iguales: cada quien recibe `monto / n` redondeado hacia abajo al centavo.
   - Por porcentaje: cada quien recibe `monto × porcentaje / 100` redondeado hacia abajo.
-  - Los centavos que sobran van a quien pagó. Si quien pagó no participa, van al primer participante por orden de nombre.
+  - Los centavos que sobran van a quien pagó. Si quien pagó no participa, van al participante de id menor: así la base y la app dan lo mismo sin depender de cómo ordena cada una los nombres.
   - $1,000 entre 3 con Ana como pagadora: Ana $333.34, Luis $333.33 y Beto $333.33.
 - **Al editar** un gasto dividido, cambiar el monto o quién pagó recalcula las partes con la misma forma. Las partes nunca se escriben a mano.
 - **Ver la división**:
@@ -95,7 +95,7 @@ No hay tablas nuevas. **Una migración nueva**, `20261221000001_dividir_y_liquid
 - **`privado.validar_misma_familia`**:
   - en `division`, en un `update` revisa a la persona solo si cambió;
   - en `liquidacion`, quien paga y quien recibe pueden ser integrantes actuales o estar en `integrante_historico` de la familia.
-- **`liquidacion.fecha`** sin valor por defecto: la manda la app con el día local. Se rechaza una fecha posterior a `current_date + 1`, como en gastos.
+- **`liquidacion.fecha`**: la manda siempre la app con el día local, por `guardar_liquidacion`. Se rechaza una fecha posterior a `current_date + 1`, como en gastos. El valor por defecto de la Fase 2 se queda, porque las pruebas de privacidad insertan liquidaciones sin fecha.
 - **Bitácora de `division`**: `registrar_bitacora` busca la familia con `privado.familia_de_gasto` y usa `gasto_id` como `registro_id`.
 - **Avisos**: `aviso_tipo` y `preferencia_tipo` aceptan `liquidacion`. Un disparador `after insert` en `liquidacion` crea los avisos de quien pagó y de quien recibió, menos quien la registró.
 - **`privado.calcular_division(p_monto bigint, p_pago uuid, p_forma text, p_partes jsonb) returns table (usuario_id uuid, parte_centavos bigint, porcentaje smallint)`**: la regla de RN-09, en un solo lugar de la base.
@@ -177,10 +177,10 @@ Convenciones:
 3. **Datos** (`packages/compartido/src/datos/saldos.ts`, exportado en `datos/index.ts`): `leerSaldos`, `listarLiquidaciones`, `crearLiquidacion`, `borrarLiquidacion` y `leerDivision`. `crearGasto` y `editarGasto` aceptan la división. `guardar_liquidacion` va a `RPC_REPETIBLES`.
 4. **Web, dividir**: el campo Dividir en `EditorGasto.tsx` (con su componente `CampoDivision.tsx`), la marca "Dividido entre 3" en `FilaGasto.tsx`, las partes en `VerGasto.tsx` y la confirmación de borrar.
 5. **Web, saldos**: `apps/web/src/secciones/saldos/` (`VerSaldos.tsx`, `TarjetaSaldos.tsx`, `FilaSaldo.tsx`, `HistorialPagos.tsx`, `EditorLiquidacion.tsx`), con las páginas `finanzas/saldos` y `finanzas/saldos/nuevo`, y la tarjeta en `VerFinanzas.tsx`.
-6. **Móvil, dividir**: lo mismo del paso 4 en `apps/movil/src/secciones/finanzas/`. Los participantes se eligen en la hoja que ya usa Para quién; los porcentajes, con teclado numérico.
+6. **Móvil, dividir**: lo mismo del paso 4 en `apps/movil/src/secciones/finanzas/`. Los participantes se eligen con casillas en el mismo formulario, como en web; los porcentajes, con teclado numérico.
 7. **Móvil, saldos**: `apps/movil/src/secciones/saldos/` y las rutas `(pestanas)/finanzas/saldos/index.tsx` y `nuevo.tsx`.
 8. **Avisos**: el interruptor en Perfil → Avisos en las dos apps y abrir `/finanzas/saldos` al tocar el aviso en móvil.
-9. **Pruebas de punta a punta**: nueva `apps/web/pruebas/saldos.e2e.mjs` (dividir, ver el saldo, liquidar, borrar el pago, el Menor sin acceso) y el caso de dividir en `finanzas.e2e.mjs`.
+9. **Pruebas de punta a punta**: nueva `apps/web/pruebas/saldos.e2e.mjs` (dividir, ver el saldo, liquidar, borrar el pago, el Menor sin acceso). Dividir se prueba ahí y no en `finanzas.e2e.mjs`, para no mezclar la tarjeta de saldos con los conteos de esa prueba.
 10. **Documentación**: `docs/fase-4.md` con las notas de esta spec y lo que falte probar en un teléfono.
 
 Cada paso es un commit propio y deja la app funcionando.
