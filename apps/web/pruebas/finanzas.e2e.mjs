@@ -3,9 +3,7 @@
 // reintentos sin duplicar y el bloque de Inicio. Contra Supabase local.
 // Requisitos y variables: ver comun.mjs. Uso: node apps/web/pruebas/finanzas.e2e.mjs
 import { join } from 'node:path';
-import {
-  SALIDA, WEB, ok, seccion, conFamilia, contexto, entrar, cuentaConfirmada, correoDe, navegacion, irA, textoAlerta, correr, sql, esperar,
-} from './comun.mjs';
+import { botonAgregar, SALIDA, WEB, ok, seccion, conFamilia, contexto, entrar, cuentaConfirmada, correoDe, irA, textoAlerta, correr, sql, esperar } from './comun.mjs';
 
 const ANCHO = { viewport: { width: 1280, height: 900 } };
 const ZONA = 'America/Mexico_City';
@@ -37,7 +35,7 @@ await correr('Portal: finanzas', async () => {
   await irA(ana, 'Finanzas');
   await ana.getByRole('heading', { name: /Aún no hay gastos en/ }).waitFor();
   ok(await ana.getByRole('main').filter({ visible: true }).getByRole('link', { name: 'Registrar gasto' }).isVisible(), 'Sin gastos hay una frase y una acción');
-  await navegacion(ana).getByRole('button', { name: 'Agregar' }).click();
+  await botonAgregar(ana).click();
   await ana.getByRole('dialog', { name: 'Agregar' }).getByRole('link', { name: /^Gasto/ }).click();
   await ana.waitForURL('**/finanzas/nuevo');
   await campo(ana, 'Monto').waitFor();

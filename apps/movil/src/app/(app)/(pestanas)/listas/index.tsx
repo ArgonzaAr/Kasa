@@ -69,7 +69,7 @@ export default function Listas() {
   const personales = (listas ?? []).filter((l) => l.visibilidad === "personal");
 
   return (
-    <Pantalla titulo="Listas" subtitulo="Compras, tareas y lo que haga falta, al día para todos." atras={false} enPestana>
+    <Pantalla titulo="Listas" atras={false} enPestana>
       <Boton texto="Nueva lista" alPresionar={() => router.push("/listas/nueva")} />
       {error ? <BannerError mensaje={error} alReintentar={() => void cargar()} /> : null}
       {listas === null && !error ? <Esqueleto etiqueta="Cargando listas" /> : null}

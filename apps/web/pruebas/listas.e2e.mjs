@@ -5,7 +5,7 @@
 // Requisitos y variables: ver comun.mjs.
 // Uso: node apps/web/pruebas/listas.e2e.mjs
 import { join } from 'node:path';
-import { WEB, SALIDA, ok, seccion, sql, correoDe, cuentaConfirmada, conFamilia, entrar, contexto, irA, esperar, correr } from './comun.mjs';
+import { botonAgregar, WEB, SALIDA, ok, seccion, sql, correoDe, cuentaConfirmada, conFamilia, entrar, contexto, irA, esperar, correr } from './comun.mjs';
 
 const ANCHO = { viewport: { width: 1280, height: 900 } };
 /** RF-21 pide menos de 2 segundos; en CI se da margen y se reporta el tiempo medido. */
@@ -54,7 +54,7 @@ await correr('Portal: listas', async () => {
     ok(await familiares.getByRole('link', { name: new RegExp(`^${nombre}`) }).isVisible(), `La familia nueva ya tiene la lista ${nombre}`);
   }
 
-  await ana.getByRole('navigation', { name: 'Principal' }).getByRole('button', { name: 'Agregar' }).click();
+  await botonAgregar(ana).click();
   const dialogo = ana.getByRole('dialog', { name: 'Agregar' });
   ok(await dialogo.getByRole('link', { name: /^Lista/ }).getByText('Llega pronto').count() === 0, 'En Agregar, Lista ya no dice "Llega pronto"');
   await dialogo.getByRole('link', { name: /^Lista/ }).click();

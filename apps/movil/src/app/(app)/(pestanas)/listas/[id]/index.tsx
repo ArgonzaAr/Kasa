@@ -185,11 +185,12 @@ export default function VerLista() {
       </View>
 
       {compraRegistrada ? (
-        <View accessibilityLiveRegion="polite" style={{ gap: espacio.xs, backgroundColor: colores.azulClaro, borderRadius: radio.control, padding: espacio.m }}>
-          <Text style={{ fontFamily: fuente.seminegrita, fontSize: 16, color: colores.marcaTexto }}>{AVISO_COMPRA_REGISTRADA}</Text>
+        <View accessibilityLiveRegion="polite" style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: espacio.m,
+          backgroundColor: colores.tinta, borderRadius: 16, minHeight: 52, paddingLeft: 18, paddingRight: espacio.s }}>
+          <Text style={{ flex: 1, fontFamily: fuente.seminegrita, fontSize: 16, color: colores.fondo }}>{AVISO_COMPRA_REGISTRADA}</Text>
           <Pressable accessibilityRole="link" onPress={() => router.push(`/finanzas/${compraRegistrada}` as Href)} hitSlop={8}
             style={{ alignSelf: "flex-start", minHeight: tamano.toqueMinimo, justifyContent: "center" }}>
-            <Text style={{ fontFamily: fuente.seminegrita, fontSize: 16, color: colores.marcaTexto, textDecorationLine: "underline" }}>Ver gasto</Text>
+            <Text style={{ fontFamily: fuente.negrita, fontSize: 15, color: colores.fondo, textDecorationLine: "underline" }}>Ver gasto</Text>
           </Pressable>
         </View>
       ) : null}

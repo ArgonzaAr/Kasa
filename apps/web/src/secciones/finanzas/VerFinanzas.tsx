@@ -19,6 +19,7 @@ import { FilaGasto } from "./FilaGasto";
 import { FiltrosGastos } from "./FiltrosGastos";
 import { ResumenMes } from "./ResumenMes";
 import f from "./finanzas.module.css";
+import { EncabezadoPagina } from "@/componentes/EncabezadoPagina";
 
 /** Finanzas: los gastos del mes. Un adulto ve los de la casa; un Menor, solo los suyos (lo decide la base). */
 export function VerFinanzas() {
@@ -69,10 +70,9 @@ function Contenido({ familiaId, yo, rol }: { familiaId: string; yo: string; rol:
   const filtrado = hayFiltros(filtro);
   return (
     <div className={f.columna}>
-      <header className={f.encabezado}>
-        <h1 className={f.titulo}>Finanzas</h1>
+      <EncabezadoPagina titulo="Finanzas">
         <Link className={f.nuevo} href="/finanzas/nuevo">+ Nuevo gasto</Link>
-      </header>
+      </EncabezadoPagina>
       {adulto ? <ControlFinanzas actual="casa" /> : <TuDinero key={vuelta} yo={yo} familiaId={familiaId} />}
       <div role="status" aria-live="polite">{aviso ? <p className={f.avisoTemporal}>{aviso}</p> : null}</div>
       <div className={f.barraMes}>

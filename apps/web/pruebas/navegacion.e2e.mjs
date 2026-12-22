@@ -3,9 +3,10 @@
 // Requisitos y variables: ver comun.mjs.
 // Uso: node apps/web/pruebas/navegacion.e2e.mjs
 import { join } from 'node:path';
-import { WEB, SALIDA, ok, seccion, conFamilia, contexto, entrar, cuentaConfirmada, navegacion, irA, correr } from './comun.mjs';
+import { botonAgregar, WEB, SALIDA, ok, seccion, conFamilia, contexto, entrar, cuentaConfirmada, navegacion, irA, correr } from './comun.mjs';
 
-const SECCIONES = ['Inicio', 'Calendario', 'Listas', 'Notas', 'Finanzas', 'Perfil'];
+// En el escritorio, Perfil se llama "Familia y ajustes" (SPEC 14); en la barra inferior, Perfil.
+const SECCIONES = ['Inicio', 'Calendario', 'Listas', 'Notas', 'Finanzas', 'Familia y ajustes'];
 // Por pagar (SPEC 11) solo la ven los adultos; quien corre esta prueba administra su familia.
 const ACCIONES = ['Evento', 'Lista', 'Nota', 'Gasto', 'Por pagar'];
 // Secciones ya construidas: ni su página ni su acción de Agregar dicen "llega pronto".
@@ -34,7 +35,7 @@ await correr('Portal: navegación', async () => {
   seccion('Barra lateral');
   const p = await conFamilia('Olga', 'Familia Recorrido', { viewport: { width: 1280, height: 800 } });
   const nombres = (await navegacion(p).getByRole('link').allInnerTexts()).map((x) => x.trim()).filter((x) => SECCIONES.includes(x));
-  ok(JSON.stringify(nombres) === JSON.stringify(SECCIONES), 'La barra lateral tiene Inicio, Calendario, Listas, Notas, Finanzas y Perfil: ' + nombres.join(', '));
+  ok(JSON.stringify(nombres) === JSON.stringify(SECCIONES), 'La barra lateral tiene Inicio, Calendario, Listas, Notas, Finanzas y Familia y ajustes: ' + nombres.join(', '));
   ok(await actual(p) === 'Inicio', 'Inicio aparece como la sección actual (aria-current)');
   // Inicio ya está construido (SPEC 04): su resumen se prueba a fondo en inicio.e2e.mjs.
   await p.getByRole('heading', { level: 2, name: 'Calendario' }).or(p.getByRole('heading', { name: 'Tu familia empieza aquí' })).first().waitFor();
@@ -59,7 +60,7 @@ await correr('Portal: navegación', async () => {
   await p.screenshot({ path: join(SALIDA, 'navegacion-finanzas.png') });
 
   seccion('Agregar');
-  const agregar = navegacion(p).getByRole('button', { name: 'Agregar' });
+  const agregar = botonAgregar(p);
   await agregar.click();
   const dialogo = p.getByRole('dialog', { name: 'Agregar' });
   await dialogo.waitFor();
@@ -90,7 +91,7 @@ await correr('Portal: navegación', async () => {
   ok(await dialogo.isHidden() && await actual(p) === 'Calendario', 'Elegir Evento abre un evento nuevo, con Calendario como sección actual');
 
   seccion('Perfil');
-  await irA(p, 'Perfil');
+  await irA(p, 'Familia y ajustes');
   await p.waitForURL('**/perfil');
   await p.getByRole('link', { name: /^Editar mi perfil/ }).waitFor();
   for (const fila of ['Editar mi perfil', 'Mi familia', 'Invitar']) {
@@ -98,8 +99,8 @@ await correr('Portal: navegación', async () => {
   }
   await p.getByRole('link', { name: /^Mi familia/ }).click();
   await p.waitForURL('**/familia');
-  ok(await actual(p) === 'Perfil', 'Mi familia se abre desde Perfil y Perfil sigue marcado');
-  await irA(p, 'Perfil');
+  ok(await actual(p) === 'Familia y ajustes', 'Mi familia se abre desde Perfil y Perfil sigue marcado');
+  await irA(p, 'Familia y ajustes');
   await p.getByRole('link', { name: /^Editar mi perfil/ }).click();
   await p.waitForURL('**/perfil/editar');
   await p.getByRole('link', { name: 'Cancelar' }).click();

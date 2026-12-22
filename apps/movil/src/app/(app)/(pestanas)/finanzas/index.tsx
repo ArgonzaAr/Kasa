@@ -81,8 +81,8 @@ function Contenido({ familiaId, yo, rol }: { familiaId: string; yo: string; rol:
     <Pantalla titulo="Finanzas" atras={false} enPestana refrescar={{ activo: actualizando, alRefrescar: () => void actualizar() }}>
       {adulto ? <ControlFinanzas actual="casa" /> : <TuDinero key={vuelta} yo={yo} familiaId={familiaId} />}
       {aviso ? (
-        <View accessibilityLiveRegion="polite" style={{ backgroundColor: colores.azulClaro, borderRadius: radio.control, padding: espacio.m }}>
-          <Text style={{ fontFamily: fuente.seminegrita, fontSize: 16, color: colores.marcaTexto }}>{aviso}</Text>
+        <View accessibilityLiveRegion="polite" style={{ backgroundColor: colores.tinta, borderRadius: 16, minHeight: 52, justifyContent: "center", paddingHorizontal: 18 }}>
+          <Text style={{ fontFamily: fuente.seminegrita, fontSize: 16, color: colores.fondo }}>{aviso}</Text>
         </View>
       ) : null}
       <Boton texto="+ Nuevo gasto" alPresionar={() => ir("/finanzas/nuevo")} />

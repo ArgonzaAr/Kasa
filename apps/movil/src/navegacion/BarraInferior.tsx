@@ -1,10 +1,34 @@
+import { useEffect, useState } from "react";
 import { Pressable, Text, View } from "react-native";
+import { obtenerFicha } from "@kasa/compartido/datos";
+import type { ColorIntegrante } from "@kasa/compartido/tokens";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { TabTrigger, type TabTriggerSlotProps } from "expo-router/ui";
 import { SECCIONES, SECCIONES_ANTES_DEL_MAS, type Seccion } from "@kasa/compartido/navegacion";
 import { radio, tamano } from "@kasa/compartido/tokens";
 import { Icono } from "../componentes/Icono";
 import { useTema, familia } from "../tema";
+import { Avatar } from "../componentes/Avatar";
+import { useSesion } from "../datos/sesion";
+import { supabase } from "../datos/supabase";
+
+/** El avatar de quien usa la app en la pestaña Perfil; mientras carga, el ícono. */
+function IconoPerfil({ color }: { color: string }) {
+  const yo = useYo();
+  return yo ? <Avatar nombre={yo.nombre} color={yo.color} fotoRuta={yo.fotoRuta} tamano={24} /> : <Icono nombre="perfil" color={color} />;
+}
+
+/** Nombre, color y foto de quien usa la app. */
+function useYo() {
+  const { sesion } = useSesion();
+  const [yo, setYo] = useState<{ nombre: string; color: ColorIntegrante | null; fotoRuta: string | null } | null>(null);
+  const id = sesion?.user.id;
+  useEffect(() => {
+    if (!id) return;
+    obtenerFicha(supabase, id).then((p) => setYo({ nombre: p.nombre, color: p.color, fotoRuta: p.foto_ruta }), () => {});
+  }, [id]);
+  return yo;
+}
 
 /**
  * Barra inferior de siete elementos (especificación, sección 2): Inicio, Calendario, Listas,
@@ -25,7 +49,7 @@ export function BarraInferior({ alAgregar }: { alAgregar: () => void }) {
       <View style={{ flex: 1, alignItems: "center", justifyContent: "center" }}>
         <Pressable accessibilityRole="button" accessibilityLabel="Agregar" accessibilityHint="Abre Evento, Lista, Nota y Gasto"
           onPress={alAgregar}
-          style={({ pressed }) => ({ width: 52, height: 48, borderRadius: radio.control + 2, alignItems: "center", justifyContent: "center",
+          style={({ pressed }) => ({ width: tamano.botonMas, height: tamano.botonMas, borderRadius: radio.boton, alignItems: "center", justifyContent: "center",
             backgroundColor: pressed ? colores.marcaPresionada : colores.marca })}>
           <Icono nombre="mas" color={colores.sobreMarca} tamano={28} grosor={2.5} />
         </Pressable>
@@ -53,7 +77,8 @@ function BotonPestana({ seccion, isFocused, href: _href, ref, ...props }: TabTri
       style={{ flex: 1, minHeight: tamano.barraInferior, alignItems: "center", justifyContent: "center", gap: 2, paddingVertical: 6 }}>
       <View style={{ width: 48, height: 30, borderRadius: radio.completo, alignItems: "center", justifyContent: "center",
         backgroundColor: isFocused ? colores.azulClaro : "transparent" }}>
-        <Icono nombre={seccion.icono} color={color} />
+        {/* En Perfil, el avatar de quien usa la app, con su color (prototipo, SPEC 14). */}
+        {seccion.clave === "perfil" ? <IconoPerfil color={color} /> : <Icono nombre={seccion.icono} color={color} />}
       </View>
       <Text numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.8} maxFontSizeMultiplier={1.3}
         style={{ fontFamily: isFocused ? familia.negrita : familia.medio, fontSize: 11, color }}>

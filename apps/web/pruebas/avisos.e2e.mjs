@@ -19,8 +19,8 @@ async function llamarAvisos() {
   return r.json();
 }
 async function abrirAvisos(p) {
-  await irA(p, 'Perfil');
-  await p.getByRole('heading', { level: 1, name: 'Perfil' }).waitFor();
+  await irA(p, 'Familia y ajustes');
+  await p.getByRole('heading', { level: 1, name: 'Familia y ajustes' }).waitFor();
   await visible(p.getByRole('link', { name: /^Avisos/ })).click();
   await p.waitForURL('**/perfil/avisos');
   await visible(p.getByRole('heading', { level: 2, name: 'Recientes' })).waitFor();

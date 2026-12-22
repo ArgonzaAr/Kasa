@@ -38,8 +38,8 @@ function Aviso({ texto }: { texto: string | null }) {
   const { colores } = useTema();
   if (!texto) return null;
   return (
-    <View accessibilityLiveRegion="polite" style={{ backgroundColor: colores.azulClaro, borderRadius: radio.control, padding: espacio.m }}>
-      <Text style={{ fontFamily: fuente.seminegrita, fontSize: 16, color: colores.marcaTexto }}>{texto}</Text>
+    <View accessibilityLiveRegion="polite" style={{ backgroundColor: colores.tinta, borderRadius: 16, minHeight: 52, justifyContent: "center", paddingHorizontal: 18 }}>
+      <Text style={{ fontFamily: fuente.seminegrita, fontSize: 16, color: colores.fondo }}>{texto}</Text>
     </View>
   );
 }

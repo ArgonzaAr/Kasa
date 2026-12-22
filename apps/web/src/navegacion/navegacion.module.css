@@ -17,7 +17,43 @@
   gap: 24px;
   padding: 24px 16px;
   border-right: 1px solid var(--kasa-borde);
+  background: var(--kasa-fondo);
+}
+.cabeza {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 0 8px;
+}
+.familia {
+  padding: 0 4px;
+  color: var(--kasa-secundario);
+  font-size: 12px;
+  overflow-wrap: anywhere;
+}
+/* Quien usa la app, abajo de la barra (prototipo, SPEC 14). */
+.yo {
+  margin-top: auto;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 52px;
+  padding: 10px 12px;
+  border-radius: 12px;
   background: var(--kasa-superficie);
+  color: var(--kasa-tinta);
+  text-decoration: none;
+}
+.yo:hover {
+  background: var(--kasa-azul-claro);
+}
+.yoNombre {
+  font-size: 14px;
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+.nombreCorto {
+  display: none;
 }
 .marca {
   display: flex;
@@ -42,8 +78,18 @@
   flex-direction: column;
   gap: 4px;
 }
+/* En el escritorio, Agregar vive en el encabezado de cada página; si la página no tiene, aquí. */
 .itemAgregar {
+  display: none;
+}
+.itemAgregarSuelto {
+  display: block;
   margin-bottom: 16px;
+}
+.itemAgregarSuelto .agregar {
+  width: 100%;
+  height: 46px;
+  border-radius: 14px;
 }
 
 .agregar {
@@ -162,8 +208,15 @@
     border-top: 1px solid var(--kasa-borde);
     background: var(--kasa-fondo);
   }
-  .marca {
+  .cabeza,
+  .yo {
     display: none;
+  }
+  .nombreLargo {
+    display: none;
+  }
+  .nombreCorto {
+    display: inline;
   }
   .lista {
     flex-direction: row;
@@ -181,9 +234,9 @@
     justify-content: center;
   }
   .agregar {
-    width: 52px;
-    height: 52px;
-    border-radius: 16px;
+    width: 54px;
+    height: 54px;
+    border-radius: 18px;
   }
   .textoAgregar {
     position: absolute;

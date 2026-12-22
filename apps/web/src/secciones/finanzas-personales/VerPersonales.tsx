@@ -10,6 +10,7 @@ import { tomarAviso, useMiId, useMovimientosDelMes } from "./datos";
 import { FilaMovimiento } from "./FilaMovimiento";
 import { ResumenPersonal } from "./ResumenPersonal";
 import p from "../finanzas/finanzas.module.css";
+import { EncabezadoPagina } from "@/componentes/EncabezadoPagina";
 
 /** Mis finanzas: lo que entró y salió en el mes. Solo las ve su dueño (RN-06). */
 export function VerPersonales() {
@@ -51,10 +52,9 @@ function Contenido({ yo }: { yo: string }) {
 
   return (
     <div className={p.columna}>
-      <header className={p.encabezado}>
-        <h1 className={p.titulo}>Finanzas</h1>
+      <EncabezadoPagina titulo="Finanzas">
         <Link className={p.nuevo} href="/finanzas/personal/nuevo">+ Registrar</Link>
-      </header>
+      </EncabezadoPagina>
       <ControlFinanzas actual="mio" />
       <p className={p.ayuda}>Solo tú ves esto. No cuenta en los gastos de la casa.</p>
       <div role="status" aria-live="polite">{aviso ? <p className={p.avisoTemporal}>{aviso}</p> : null}</div>

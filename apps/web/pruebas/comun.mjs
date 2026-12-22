@@ -133,6 +133,11 @@ export async function conFamilia(nombre, nombreFamilia, opciones) {
 /** Navegación principal del portal (barra lateral, o inferior en pantallas angostas). */
 export const navegacion = (p) => p.getByRole('navigation', { name: 'Principal' });
 /**
+ * Botón Agregar visible: en el escritorio vive en el encabezado de la página; en pantallas
+ * angostas, en la barra inferior (SPEC 14).
+ */
+export const botonAgregar = (p) => p.getByRole('button', { name: 'Agregar', exact: true }).filter({ visible: true }).first();
+/**
  * Va a una sección con la navegación principal y espera a que quede como actual: hasta
  * entonces la página anterior sigue a la vista, y con cacheComponents se queda oculta en el
  * DOM con sus propios enlaces (por ejemplo, Inicio muestra tarjetas de notas y eventos).

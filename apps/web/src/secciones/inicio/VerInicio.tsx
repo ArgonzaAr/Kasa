@@ -3,6 +3,7 @@ import { useMemo } from "react";
 import type { Persona } from "@kasa/compartido/datos";
 import { claveDia, nombreRol, permisos, rangoInicio, soloInvitar, sumarDias, textoHoy, type Rol } from "@kasa/compartido/dominio";
 import { EstadoVacio } from "@/componentes/Estados";
+import { EncabezadoPagina } from "@/componentes/EncabezadoPagina";
 import { estilos } from "@/componentes/Formulario";
 import { useCuenta } from "@/lib/cuenta";
 import { useCalendario } from "@/secciones/calendario/datos";
@@ -42,6 +43,7 @@ function Contenido({ familiaId, familiaNombre, rol, yo }:
 
   const personas = useMemo(() => new Map<string, Persona>((integrantes ?? []).map((x) => [x.id, { nombre: x.nombre, color: x.color }])), [integrantes]);
   const nombres = useMemo(() => new Map((integrantes ?? []).map((x) => [x.id, x.nombre])), [integrantes]);
+  const miNombre = integrantes?.find((x) => x.id === yo)?.nombre ?? "";
 
   const invitar = soloInvitar({
     rol,
@@ -55,11 +57,8 @@ function Contenido({ familiaId, familiaNombre, rol, yo }:
   return (
     <main className={estilos.pagina}>
       <div className={i.columna}>
-        <header className={i.encabezado}>
-          <h1 className={i.titulo}>{familiaNombre}</h1>
-          <p className={i.fecha}>{textoHoy(ahora)}</p>
-          <p className={i.rol}>Eres {nombreRol[rol]}.</p>
-        </header>
+        <EncabezadoPagina antetitulo={textoHoy(ahora)} titulo={miNombre ? `Hola, ${miNombre}` : familiaNombre} />
+        <p className={i.rol}>Eres {nombreRol[rol]}.</p>
         {invitar ? (
           <EstadoVacio icono="inicio" titulo="Tu familia empieza aquí"
             texto="Invita a quienes viven contigo para compartir el calendario, las listas y las notas."

@@ -63,8 +63,8 @@ function Contenido({ yo }: { yo: string }) {
       <ControlFinanzas actual="mio" />
       <Text style={{ fontFamily: familia.normal, fontSize: 15, color: colores.secundario }}>Solo tú ves esto. No cuenta en los gastos de la casa.</Text>
       {aviso ? (
-        <View accessibilityLiveRegion="polite" style={{ backgroundColor: colores.azulClaro, borderRadius: radio.control, padding: espacio.m }}>
-          <Text style={{ fontFamily: familia.seminegrita, fontSize: 16, color: colores.marcaTexto }}>{aviso}</Text>
+        <View accessibilityLiveRegion="polite" style={{ backgroundColor: colores.tinta, borderRadius: 16, minHeight: 52, justifyContent: "center", paddingHorizontal: 18 }}>
+          <Text style={{ fontFamily: familia.seminegrita, fontSize: 16, color: colores.fondo }}>{aviso}</Text>
         </View>
       ) : null}
       <Boton texto="+ Registrar" alPresionar={registrar} />

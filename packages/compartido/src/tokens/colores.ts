@@ -53,8 +53,8 @@ export const oscuro: Paleta = {
   /** La especificación lo dejó "por definir al implementar". */
   marcaPresionada: "#0F559C",
   sobreMarca: "#FFFFFF",
-  /** La especificación lo deriva de superficie; definido al implementar. */
-  azulClaro: "#16304D",
+  /** El del prototipo (SPEC 14). */
+  azulClaro: "#15304F",
   azulMedio: "#3D8BD9",
   error: "#F07A7A",
   errorFondo: "#2A1620",

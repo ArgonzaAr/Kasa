@@ -24,7 +24,8 @@ const perfilListo = async (p) => {
   await p.waitForLoadState('networkidle');
 };
 const esLecturaDePerfil = (u) => u.pathname.endsWith('/rest/v1/usuario') && (u.searchParams.get('select') ?? '').startsWith('id,nombre');
-const avatar = (p, nombre) => p.getByRole('img', { name: `Foto de ${nombre}`, exact: true });
+// Dentro de la página: la barra lateral también muestra el avatar de quien usa la app (SPEC 14).
+const avatar = (p, nombre) => p.getByRole('main').getByRole('img', { name: `Foto de ${nombre}`, exact: true });
 const fondo = (l) => l.evaluate((e) => getComputedStyle(e).backgroundColor);
 const VERDE = 'rgb(46, 125, 50)'; // coloresIntegrante.verde #2E7D32
 
@@ -89,14 +90,14 @@ await correr('Portal: flujos 1, 2 y 7', async () => {
   await ana.getByLabel('Nombre de la familia').fill('Familia Prueba');
   await ana.getByRole('button', { name: 'Crear familia' }).click();
   await ana.waitForURL('**/inicio');
-  await ana.getByRole('heading', { name: 'Familia Prueba' }).waitFor();
+  await navegacion(ana).getByText('Familia Prueba').waitFor();
   ok(true, 'Ana crea la familia y ve su inicio');
   ok(await ana.getByText(/^Eres Administrador/).isVisible(), 'Quien crea la familia es Administrador');
 
   // Invitar se abre desde Perfil (solo para quien puede). Se espera a Perfil: Inicio tiene
   // su propio "Invitar a tu familia" y queda oculto en el DOM (cacheComponents).
-  await irA(ana, 'Perfil');
-  await ana.getByRole('heading', { level: 1, name: 'Perfil' }).waitFor();
+  await irA(ana, 'Familia y ajustes');
+  await ana.getByRole('heading', { level: 1, name: 'Familia y ajustes' }).waitFor();
   await ana.getByRole('link', { name: /^Invitar(?! a tu familia)/ }).filter({ visible: true }).click();
   ok(await ana.getByText(/una sola persona y vence en 24 horas/).waitFor().then(() => true, () => false), 'Invitar explica que el código vence en 24 horas y es para una persona');
   await ana.getByRole('button', { name: 'Crear invitación' }).click();
@@ -117,9 +118,9 @@ await correr('Portal: flujos 1, 2 y 7', async () => {
   ok(await luis.getByLabel('Código').inputValue() === codigo, 'El enlace /i/CÓDIGO llena el código');
   await luis.getByRole('button', { name: 'Unirme' }).click();
   await luis.waitForURL('**/inicio');
-  await luis.getByRole('heading', { name: 'Familia Prueba' }).waitFor();
+  await navegacion(luis).getByText('Familia Prueba').waitFor();
   ok(await luis.getByText(/^Eres Miembro/).isVisible(), 'Luis se une como Miembro');
-  await irA(luis, 'Perfil');
+  await irA(luis, 'Familia y ajustes');
   await luis.getByRole('link', { name: /Mi familia/ }).waitFor();
   ok(!(await luis.getByRole('link', { name: /Invitar/ }).isVisible()), 'Un Miembro no ve Invitar en Perfil');
 
@@ -179,7 +180,7 @@ await correr('Portal: flujos 1, 2 y 7', async () => {
   await irA(sofia, 'Finanzas');
   await sofia.getByRole('heading', { name: /Aún no hay gastos en/ }).waitFor();
   ok(await sofia.getByText('Aquí verás lo que gastas y lo que se compra para ti.').isVisible(), 'En Finanzas al Menor se le describen solo sus gastos');
-  await irA(sofia, 'Perfil');
+  await irA(sofia, 'Familia y ajustes');
   await sofia.getByRole('link', { name: /Mi familia/ }).waitFor();
   ok(!(await sofia.getByRole('link', { name: /Invitar/ }).isVisible()), 'El Menor no ve Invitar en Perfil');
   await sofia.goto(WEB + '/familia');

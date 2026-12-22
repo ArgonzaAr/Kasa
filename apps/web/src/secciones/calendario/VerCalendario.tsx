@@ -7,6 +7,7 @@ import { tomarAviso, useHoy, usePersonas } from "./datos";
 import { VistaAgenda } from "./VistaAgenda";
 import { VistaMes } from "./VistaMes";
 import c from "./calendario.module.css";
+import { EncabezadoPagina } from "@/componentes/EncabezadoPagina";
 
 type Vista = "mes" | "agenda";
 
@@ -38,10 +39,9 @@ function Contenido({ familiaId, yo }: { familiaId: string; yo: string }) {
   const comunes = { familiaId, yo, personas, hoy };
   return (
     <div className={c.columna}>
-      <header className={c.encabezado}>
-        <h1 className={c.titulo}>Calendario</h1>
+      <EncabezadoPagina titulo="Calendario">
         <Link className={c.nuevo} href="/calendario/nuevo">+ Nuevo evento</Link>
-      </header>
+      </EncabezadoPagina>
       <div role="status" aria-live="polite">{aviso ? <p className={c.avisoTemporal}>{aviso}</p> : null}</div>
       <Segmentado<Vista> etiqueta="Vista" valor={vista} alCambiar={setVista}
         opciones={[{ valor: "mes", texto: "Mes" }, { valor: "agenda", texto: "Agenda" }]} />

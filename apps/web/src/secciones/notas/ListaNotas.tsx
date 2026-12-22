@@ -8,6 +8,7 @@ import { useCuenta } from "@/lib/cuenta";
 import { tomarAviso, useNombres, useNotas } from "./datos";
 import { TarjetaNota } from "./TarjetaNota";
 import n from "./notas.module.css";
+import { EncabezadoPagina } from "@/componentes/EncabezadoPagina";
 
 type Filtro = "todas" | Visibilidad;
 
@@ -45,10 +46,9 @@ export function ListaNotas() {
 
   return (
     <div className={n.columna}>
-      <header className={n.encabezado}>
-        <h1 className={n.titulo}>Notas</h1>
+      <EncabezadoPagina titulo="Notas">
         <Link className={n.nueva} href="/notas/nueva">+ Nueva nota</Link>
-      </header>
+      </EncabezadoPagina>
       <div role="status" aria-live="polite">{aviso ? <p className={n.avisoTemporal}>{aviso}</p> : null}</div>
       {error ? <BannerError mensaje={error} alReintentar={recargar} /> : null}
       {notas === null ? (error ? null : <Esqueleto etiqueta="Cargando notas" />) : notas.length === 0 ? (

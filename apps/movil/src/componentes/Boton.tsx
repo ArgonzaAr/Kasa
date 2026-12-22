@@ -10,7 +10,10 @@ interface Props {
   deshabilitado?: boolean;
 }
 
-/** Botón principal o secundario de 56 de alto (componentes base, Fase 1). */
+/**
+ * Botón del prototipo (SPEC 14): principal de 56 con radio 18; secundario de 48 con radio 16,
+ * borde y texto de marca. Deshabilitado, en gris como "Sin monto".
+ */
 export function Boton({ texto, alPresionar, variante = "principal", cargando, deshabilitado }: Props) {
   const { colores } = useTema();
   const principal = variante === "principal";
@@ -22,13 +25,15 @@ export function Boton({ texto, alPresionar, variante = "principal", cargando, de
       disabled={inactivo}
       onPress={alPresionar}
       style={({ pressed }) => ({
-        height: tamano.botonPrincipal,
-        borderRadius: radio.control,
+        height: principal ? tamano.botonPrincipal : tamano.botonSecundario,
+        borderRadius: principal ? radio.boton : radio.campo,
         alignItems: "center",
         justifyContent: "center",
         alignSelf: "stretch",
-        opacity: deshabilitado ? 0.5 : 1,
-        backgroundColor: principal ? (pressed ? colores.marcaPresionada : colores.marca) : pressed ? colores.azulClaro : colores.fondo,
+        opacity: deshabilitado && !principal ? 0.5 : 1,
+        backgroundColor: principal
+          ? (deshabilitado ? colores.borde : pressed ? colores.marcaPresionada : colores.marca)
+          : pressed ? colores.azulClaro : "transparent",
         borderWidth: principal ? 0 : 1.5,
         borderColor: colores.borde,
       })}
@@ -36,7 +41,8 @@ export function Boton({ texto, alPresionar, variante = "principal", cargando, de
       {cargando ? (
         <ActivityIndicator color={principal ? colores.sobreMarca : colores.marcaTexto} />
       ) : (
-        <Text style={{ fontFamily: familia.seminegrita, fontSize: 17, color: principal ? colores.sobreMarca : colores.marcaTexto }}>
+        <Text style={{ fontFamily: familia.seminegrita, fontSize: principal ? 17 : 16,
+          color: principal ? (deshabilitado ? colores.secundario : colores.sobreMarca) : colores.marcaTexto }}>
           {texto}
         </Text>
       )}
