@@ -13,9 +13,9 @@ const principal = (p) => p.getByRole('main').filter({ visible: true });
 const boton = (p, nombre) => p.getByRole('button', { name: nombre, exact: true }).filter({ visible: true });
 const campo = (p, nombre) => p.getByLabel(nombre, { exact: true }).filter({ visible: true });
 const casilla = (p, texto) => principal(p).getByRole('checkbox', { name: new RegExp(`^${texto}`) });
-const registrar = (p) => principal(p).getByRole('link', { name: 'Registrar como gasto', exact: true });
+const registrar = (p) => principal(p).getByRole('link', { name: 'Terminar compra', exact: true });
 const enUnGasto = (p) => principal(p).getByRole('link', { name: /^En un gasto/ });
-const total = async (p) => (await principal(p).getByText('Total de lo tachado').locator('..').innerText()).replace(/\s+/g, ' ');
+const total = async (p) => (await principal(p).getByText(/^En el carrito/).locator('..').innerText()).replace(/\s+/g, ' ');
 const tieneTotal = async (p, monto) => Boolean(await esperar(async () => (await total(p).catch(() => '')).includes(monto), 10000));
 
 async function agregar(p, texto, precio, cantidad) {
@@ -28,7 +28,7 @@ async function agregar(p, texto, precio, cantidad) {
 }
 const abrirLista = async (p, id) => {
   await p.goto(`${WEB}/listas/${id}`);
-  await principal(p).getByRole('heading', { level: 1, name: 'Súper' }).waitFor();
+  await principal(p).getByRole('heading', { level: 2, name: 'Súper' }).waitFor();
 };
 
 await correr('Portal: compra como gasto', async () => {
@@ -45,7 +45,7 @@ await correr('Portal: compra como gasto', async () => {
   const luis = await entrar(correoLuis, 'casa1234', await contexto(ANCHO));
   await luis.waitForURL('**/inicio');
   await abrirLista(luis, superId);
-  ok(await pronto(async () => await registrar(luis).count() === 0), 'Sin nada tachado no aparece Registrar como gasto');
+  ok(await pronto(async () => await registrar(luis).count() === 0), 'Sin nada tachado no aparece Terminar compra');
   await agregar(luis, 'Leche', '28', '2');
   await agregar(luis, 'Pan', '45');
   await agregar(luis, 'Jamón');
@@ -53,7 +53,7 @@ await correr('Portal: compra como gasto', async () => {
   for (const t of ['Leche', 'Pan', 'Jamón']) await casilla(luis, t).check();
   ok(await tieneTotal(luis, '$101.00'), 'Leche $28 × 2 y Pan $45 tachados suman $101.00 (RF-48)');
   await registrar(luis).waitFor();
-  ok(true, 'Con algo tachado aparece Registrar como gasto');
+  ok(true, 'Con algo tachado aparece Terminar compra (SPEC 09 y 18)');
   await abrirLista(ana, superId);
 
   seccion('El formulario lleno (RF-49)');

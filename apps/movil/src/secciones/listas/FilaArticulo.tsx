@@ -105,18 +105,18 @@ export function FilaArticulo({ articulo: a, conPrecio, personas, alMarcar, alGua
   }
 
   return (
-    <View style={{ flexDirection: "row", alignItems: "center", gap: espacio.s, minHeight: 56, paddingLeft: espacio.m, paddingRight: espacio.xs,
-      borderRadius: radio.tarjeta, backgroundColor: colores.superficie }}>
+    // Renglones separados por una línea (SPEC 18).
+    <View style={{ flexDirection: "row", alignItems: "center", gap: espacio.s, minHeight: 58, borderBottomWidth: 1, borderBottomColor: colores.borde }}>
       <Pressable accessibilityRole="checkbox" accessibilityState={{ checked: a.hecho, disabled: ligado }} accessibilityLabel={a.texto}
         accessibilityHint={detalle || undefined} disabled={ligado} onPress={() => alMarcar(!a.hecho)}
         style={{ flex: 1, flexDirection: "row", alignItems: "center", gap: espacio.m, minHeight: 48, paddingVertical: espacio.xs }}>
-        <View style={{ width: 26, height: 26, borderRadius: 8, borderWidth: 2, alignItems: "center", justifyContent: "center",
+        <View style={{ width: 26, height: 26, borderRadius: 9, borderWidth: 2, alignItems: "center", justifyContent: "center",
           borderColor: a.hecho ? colores.marca : colores.secundario, backgroundColor: a.hecho ? colores.marca : "transparent" }}>
           {a.hecho ? <Text style={{ color: colores.sobreMarca, fontFamily: familia.negrita, fontSize: 16 }}>✓</Text> : null}
         </View>
         <View style={{ flex: 1 }}>
           {/* Hecho: tachado y en gris, no solo color. */}
-          <Text style={{ fontFamily: familia.medio, fontSize: 17, color: a.hecho ? colores.secundario : colores.tinta,
+          <Text style={{ fontFamily: familia.seminegrita, fontSize: 17, color: a.hecho ? colores.secundario : colores.tinta,
             textDecorationLine: a.hecho ? "line-through" : "none" }}>{a.texto}</Text>
           {detalle ? <Text style={{ fontFamily: familia.normal, fontSize: 14, color: colores.secundario }}>{detalle}</Text> : null}
         </View>
