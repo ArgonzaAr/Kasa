@@ -28,6 +28,7 @@ describe("rutaDeAviso", () => {
     expect(rutaDeAviso({ ruta: "/familia" })).toBe("/familia");
     expect(rutaDeAviso({ ruta: "/finanzas/saldos" })).toBe("/finanzas/saldos");
     expect(rutaDeAviso({ ruta: `/finanzas/por-pagar/${ID}` })).toBe(`/finanzas/por-pagar/${ID}`);
+    expect(rutaDeAviso({ ruta: "/finanzas" })).toBe("/finanzas");
   });
   it("no sigue rutas desconocidas ni de otros sitios", () => {
     expect(rutaDeAviso({ ruta: "https://otro.sitio" })).toBeNull();
