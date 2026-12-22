@@ -26,13 +26,13 @@ interface PropsCampo extends InputHTMLAttributes<HTMLInputElement> {
 }
 
 /** Campo con etiqueta asociada, ayuda y error (componentes base). */
-export function Campo({ etiqueta, ayuda, error, ...resto }: PropsCampo) {
+export function Campo({ etiqueta, ayuda, error, className, ...resto }: PropsCampo) {
   const id = useId();
   const idDesc = `${id}-desc`;
   return (
     <div className={s.campo}>
       <label htmlFor={id} className={s.etiqueta}>{etiqueta}</label>
-      <input id={id} className={s.entrada} aria-invalid={!!error} aria-describedby={error || ayuda ? idDesc : undefined} {...resto} />
+      <input id={id} className={className ? `${s.entrada} ${className}` : s.entrada} aria-invalid={!!error} aria-describedby={error || ayuda ? idDesc : undefined} {...resto} />
       {error ? <span id={idDesc} className={s.errorCampo} role="alert">{error}</span>
         : ayuda ? <span id={idDesc} className={s.ayuda}>{ayuda}</span> : null}
     </div>

@@ -8,8 +8,9 @@ describe("Navegación (especificación, sección 2)", () => {
     expect(SECCIONES[SECCIONES_ANTES_DEL_MAS]?.clave).toBe("notas");
   });
   it("el + ofrece Evento, Lista, Nota y Gasto", () => {
-    expect(ACCIONES_AGREGAR.map((a) => a.nombre)).toEqual(["Evento", "Lista", "Nota", "Gasto", "Por pagar"]);
-    expect(accionesParaRol(ACCIONES_AGREGAR, false).map((a) => a.nombre)).toEqual(["Evento", "Lista", "Nota", "Gasto"]);
+    expect(ACCIONES_AGREGAR.map((a) => a.nombre)).toEqual(["Evento", "Artículo de lista", "Nota", "Gasto", "Por pagar", "Nueva lista"]);
+    expect(accionesParaRol(ACCIONES_AGREGAR, false).map((a) => a.nombre)).toEqual(["Evento", "Artículo de lista", "Nota", "Gasto", "Nueva lista"]);
+    expect(ACCIONES_AGREGAR.filter((a) => a.rapida).map((a) => a.clave)).toEqual(["evento", "lista", "nota", "gasto"]);
   });
   it("cada sección e ícono usado existe", () => {
     for (const x of [...SECCIONES, ...ACCIONES_AGREGAR]) expect(ICONOS[x.icono]).toBeTruthy();

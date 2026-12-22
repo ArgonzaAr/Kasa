@@ -4,7 +4,7 @@
 // Requisitos y variables: ver comun.mjs.
 // Uso: node apps/web/pruebas/calendario.e2e.mjs
 import { join } from 'node:path';
-import { botonAgregar, WEB, SALIDA, ok, seccion, conFamilia, contexto, entrar, cuentaConfirmada, correoDe, irA, correr, sql, esperar, textoAlerta } from './comun.mjs';
+import { elegirCompleto, botonAgregar, WEB, SALIDA, ok, seccion, conFamilia, contexto, entrar, cuentaConfirmada, correoDe, irA, correr, sql, esperar, textoAlerta } from './comun.mjs';
 
 const ANCHO = { viewport: { width: 1280, height: 900 } };
 const MESES = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'];
@@ -75,7 +75,7 @@ await correr('Portal: calendario', async () => {
   await agenda(luis);
   await luis.getByRole('heading', { name: 'No hay nada próximo' }).waitFor();
   await botonAgregar(ana).click();
-  await ana.getByRole('dialog', { name: 'Agregar' }).getByRole('link', { name: /^Evento/ }).click();
+  await elegirCompleto(ana, 'Evento');
   await ana.waitForURL('**/calendario/nuevo');
   await ana.getByRole('button', { name: 'Guardar evento' }).click();
   ok((await textoAlerta(ana)).includes('Escribe un título'), 'Un evento sin título no se guarda y dice por qué');

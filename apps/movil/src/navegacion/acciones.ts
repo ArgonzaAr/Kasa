@@ -15,6 +15,8 @@ const conexiones: Record<ClaveAccion, ConexionAccion> = {
   nota: agregarNota,
   gasto: agregarGasto,
   pago: agregarPago,
+  // La lista nueva abre su pantalla; el artículo se agrega en el mosaico (SPEC 15).
+  nuevaLista: agregarLista,
 };
 
 export type AccionConectada = AccionAgregar & ConexionAccion;
