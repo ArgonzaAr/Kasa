@@ -4,7 +4,7 @@ import { router, useLocalSearchParams, type Href } from "expo-router";
 import { dinero, formatear } from "@kasa/compartido/dinero";
 import {
   borradorDeDivision, borradorDeGasto, confirmacionBorrarGasto, textoAlBorrarCompra, textoDeLaLista, detallePartes, nombreCategoria, nombrePersona, puedeEditarGasto, TODA_LA_CASA,
-  textoFechaGasto, type Gasto, type Rol,
+  textoFechaGasto, textoPagadoDesde, type Gasto, type Rol,
 } from "@kasa/compartido/dominio";
 import { borrarGasto, editarGasto } from "@kasa/compartido/datos";
 import { espacio, radio, tamano } from "@kasa/compartido/tokens";
@@ -57,7 +57,7 @@ function Contenido({ id, yo, familiaId, rol }: { id: string; yo: string; familia
       <Pantalla titulo="Editar gasto" atras={false} enPestana>
         <EditorGasto inicial={borradorDeGasto(editando)} rol={rol} yo={yo} categorias={opciones.categorias} integrantes={opciones.integrantes}
           nombrar={(x) => nombrePersona(x, yo, personas)} editando textoGuardar="Guardar cambios" alCancelar={() => setEditando(null)}
-          division={borradorDeDivision(partes)}
+          division={borradorDeDivision(partes)} cuentas={opciones.cuentas}
           alGuardar={async (borrador, dia, division) => {
             await editarGasto(supabase, { id, familiaId, borrador, hoy: dia, division });
             dejarAviso("Gasto guardado");
@@ -114,6 +114,16 @@ function Contenido({ id, yo, familiaId, rol }: { id: string; yo: string; familia
         {dato("Fecha", textoFechaGasto(gasto.fecha, hoy))}
         {gasto.nota ? dato("Nota", gasto.nota) : null}
         {gasto.creadoPor ? dato("Lo registró", nombrePersona(gasto.creadoPor, yo, personas)) : null}
+        {(() => {
+          const cuenta = gasto.cuentaId ? opciones.cuentas.find((c) => c.id === gasto.cuentaId) : undefined;
+          return cuenta ? (
+            <Pressable accessibilityRole="link" onPress={() => router.push(`/finanzas/cuentas/${cuenta.id}` as Href)}
+              style={{ minHeight: tamano.toqueMinimo, justifyContent: "center" }}>
+              <Text style={{ fontFamily: fuente.normal, fontSize: 14, color: colores.secundario }}>Cuenta</Text>
+              <Text style={{ fontFamily: fuente.seminegrita, fontSize: 17, color: colores.marcaTexto, textDecorationLine: "underline" }}>{textoPagadoDesde(cuenta)}</Text>
+            </Pressable>
+          ) : null;
+        })()}
         {compra ? (
           <Pressable accessibilityRole="link" accessibilityLabel={`Compra: ${textoDeLaLista(compra.nombreLista, compra.cantidad)}`}
             onPress={() => router.push(`/listas/${compra.listaId}` as Href)} style={{ minHeight: tamano.toqueMinimo, justifyContent: "center" }}>
