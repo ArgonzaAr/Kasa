@@ -19,6 +19,7 @@ import { ControlFinanzas } from "../../../../secciones/finanzas/ControlFinanzas"
 import { FilaGasto, FiltrosGastos, ResumenMes } from "../../../../secciones/finanzas/Piezas";
 import { TarjetaCuentas } from "../../../../secciones/cuentas/Pantallas";
 import { TarjetaPorPagar } from "../../../../secciones/por-pagar/Pantallas";
+import { TarjetaMenores, TuDinero } from "../../../../secciones/menores/Pantallas";
 import { TarjetaSaldos } from "../../../../secciones/saldos/TarjetaSaldos";
 
 const ir = (ruta: string) => router.push(ruta as Href);
@@ -78,7 +79,7 @@ function Contenido({ familiaId, yo, rol }: { familiaId: string; yo: string; rol:
 
   return (
     <Pantalla titulo="Finanzas" atras={false} enPestana refrescar={{ activo: actualizando, alRefrescar: () => void actualizar() }}>
-      {adulto ? <ControlFinanzas actual="casa" /> : null}
+      {adulto ? <ControlFinanzas actual="casa" /> : <TuDinero key={vuelta} yo={yo} familiaId={familiaId} />}
       {aviso ? (
         <View accessibilityLiveRegion="polite" style={{ backgroundColor: colores.azulClaro, borderRadius: radio.control, padding: espacio.m }}>
           <Text style={{ fontFamily: fuente.seminegrita, fontSize: 16, color: colores.marcaTexto }}>{aviso}</Text>
@@ -101,6 +102,7 @@ function Contenido({ familiaId, yo, rol }: { familiaId: string; yo: string; rol:
           {adulto ? <TarjetaPorPagar familiaId={familiaId} vuelta={vuelta} /> : null}
           {adulto ? <TarjetaSaldos yo={yo} familiaId={familiaId} vuelta={vuelta} /> : null}
           {adulto ? <TarjetaCuentas familiaId={familiaId} vuelta={vuelta} /> : null}
+          {adulto ? <TarjetaMenores key={vuelta} familiaId={familiaId} /> : null}
           {adulto && (leido.gastos.length || filtrado) ? (
             <FiltrosGastos gastos={leido.gastos} categorias={leido.categorias} filtro={filtro} alCambiar={setFiltro}
               nombrar={(id) => nombrePersona(id, yo, leido.personas)} />
