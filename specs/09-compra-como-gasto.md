@@ -1,6 +1,6 @@
 # SPEC 09 — Registrar la compra de una lista como gasto
 
-> **Estado:** Aprobado (2026-12-21)
+> **Estado:** Implementado (falta CI y la prueba en un teléfono)
 > **Depende de:** SPEC 07 (gastos de la casa) y SPEC 08 (dividir), ya fusionadas en `main`
 > **Fecha:** 2026-12-21
 > **Objetivo:** Que al terminar el súper, quien pagó registre el total de lo tachado como gasto de la casa desde la misma lista, sin volver a escribir el monto, y que esos artículos no se cuenten dos veces.
@@ -45,7 +45,6 @@ Falta la función que crea el gasto y liga los artículos en una sola transacci�
   - Reintentar después de perder la respuesta no crea otro gasto ni falla, igual que en la SPEC 07.
 - **En la lista**:
   - Un artículo ligado se ve tachado, con "En un gasto" en texto, y no se puede desmarcar ni cambiar su precio (ya lo impide la base). Tocar "En un gasto" abre el gasto.
-  - "Limpiar hechos" también los oculta.
   - Los cambios llegan en vivo a quien tenga la lista abierta, como cualquier cambio de un artículo (RF-21).
 - **En el gasto** (`/finanzas/[id]`): "De la lista Súper: 5 artículos", con un enlace a la lista si quien mira la puede ver.
 - **Borrar el gasto** desliga los artículos (ya pasa: `on delete set null`), que vuelven a sumar en el total. La confirmación lo dice: "Sus 5 artículos de Súper vuelven a contar en la lista".
@@ -103,9 +102,9 @@ textoArticulosALigar(compra, nombreLista): string    // "Se ligarán 5 artículo
    - borrar el gasto desliga los artículos;
    - con división, las partes suman el monto.
 2. **Dominio** (`dominio/compras.ts`) con `test/compras.test.ts`, incluido el ejemplo de RF-48/RF-49 (Leche $28 × 2 y Pan $45 → $101.00).
-3. **Datos**: `registrarCompra` en `datos/compras.ts` (exportado en `datos/index.ts`) y `articulosDeGasto(gastoId)` para el detalle del gasto.
+3. **Datos**: `registrarCompra` en `datos/compras.ts` (exportado en `datos/index.ts`) y `compraDeGasto(gastoId)` para el detalle del gasto.
 4. **Web**: botón y "En un gasto" en `listas/[id]`, la ruta `/listas/[id]/gasto` con `EditorGasto` y el aviso con Ver gasto; "De la lista" y la confirmación en `VerGasto`.
-5. **Móvil**: lo mismo, con la ruta `(pestanas)/listas/[id]/gasto` en la pila de Listas.
+5. **Móvil**: lo mismo, con la ruta `(pestanas)/listas/[id]/gasto` en la pila de Listas. La lista pasa de `listas/[id].tsx` a la carpeta `listas/[id]/` para poder tener esa ruta.
 6. **Pruebas de punta a punta**: nueva `apps/web/pruebas/compras.e2e.mjs`.
 7. **Documentación**: `docs/fase-4.md` con las notas de esta spec y lo que falte probar en un teléfono.
 
