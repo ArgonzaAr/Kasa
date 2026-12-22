@@ -34,3 +34,4 @@ Reglas del rediseño:
 - **Mes en su tarjeta** con la semana de lunes a domingo, días de 52 × 52 (nunca menos de 44), hoy en `azulClaro` y el día elegido en azul de marca. **Un punto por integrante** con algo ese día (`puntosDelDia`) y, para adultos, un aro por los pagos sin pagar en su fecha límite (`pagosPorDia`).
 - **Detalle del día** al lado del mes en el portal y debajo en el teléfono, con la hora en su columna; los pagos abren la cuenta. Sin nada: "Día libre…".
 - Se quedan Agenda, Mes anterior, Mes siguiente, Hoy y "+ Nuevo evento" (SPEC 03), y el color de cada evento es el de quien lo creó.
+- **Probado en un teléfono Android** el 2026-12-22.

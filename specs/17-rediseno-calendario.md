@@ -1,6 +1,6 @@
 # SPEC 17 — Rediseño 4: Calendario
 
-> **Estado:** Aprobado (parte del rediseño pedido el 2026-12-22; plan en la SPEC 14)
+> **Estado:** Implementada (criterios cubiertos en CI y probada en un teléfono Android el 2026-12-22; plan en la SPEC 14)
 > **Depende de:** SPEC 14 a 16
 > **Fecha:** 2026-12-22
 > **Objetivo:** Que el Calendario se vea como en el prototipo: el mes en su tarjeta, con un punto por integrante y los pagos, y el detalle del día al lado (en el teléfono, debajo), sin perder lo que aprobaron las SPEC 03 y 11.
@@ -25,13 +25,13 @@ Sin migraciones. En `packages/compartido/dominio`: `puntosDelDia(eventos, yo)` (
 
 ## Criterios de aceptación
 
-- [ ] El mes se ve en su tarjeta y el detalle del día al lado en el portal (debajo en el teléfono); tocar un día cambia el detalle.
-- [ ] Dos eventos de Ana y uno de Luis el mismo día dan dos puntos: el de Ana y el de Luis.
-- [ ] Una cuenta por pagar sin pagar marca su día con el aro de Pagos y sale en el detalle con su monto; abrirla lleva a la cuenta. Sofía (Menor) no ve pagos ni "Pagos" en la leyenda.
-- [ ] Un día sin nada dice "Día libre…".
-- [ ] Mes y Agenda, crear, color por integrante, cumpleaños automáticos y en vivo siguen como en la SPEC 03.
-- [ ] Todo lo tocable mide al menos 44 × 44; el día elegido se anuncia (`aria-pressed` / seleccionado) y hoy con `aria-current="date"`.
-- [ ] `pnpm typecheck`, `pnpm lint`, `pnpm test`, todos los `*.e2e.mjs` y el bundle de Android pasan en CI.
+- [x] El mes se ve en su tarjeta y el detalle del día al lado en el portal (debajo en el teléfono); tocar un día cambia el detalle.
+- [x] Dos eventos de Ana y uno de Luis el mismo día dan dos puntos: el de Ana y el de Luis.
+- [x] Una cuenta por pagar sin pagar marca su día con el aro de Pagos y sale en el detalle con su monto; abrirla lleva a la cuenta. Sofía (Menor) no ve pagos ni "Pagos" en la leyenda.
+- [x] Un día sin nada dice "Día libre…".
+- [x] Mes y Agenda, crear, color por integrante, cumpleaños automáticos y en vivo siguen como en la SPEC 03.
+- [x] Todo lo tocable mide al menos 44 × 44; el día elegido se anuncia (`aria-pressed` / seleccionado) y hoy con `aria-current="date"`.
+- [x] `pnpm typecheck`, `pnpm lint`, `pnpm test`, todos los `*.e2e.mjs` y el bundle de Android pasan en CI.
 
 ## Decisiones
 
