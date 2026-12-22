@@ -1,6 +1,6 @@
 # SPEC 11 — Cuentas por pagar, sus avisos y su bloque en Inicio
 
-> **Estado:** Aprobado (pedido del dueño el 2026-12-22: redactar las SPEC 10 a 12 y aplicarlas en cola)
+> **Estado:** Implementado (falta CI y la prueba en un teléfono)
 > **Depende de:** SPEC 10 (cuentas compartidas), para registrar desde qué cuenta se pagó
 > **Fecha:** 2026-12-22
 > **Objetivo:** Que la familia anote lo que tiene que pagar (luz, renta, colegiatura), le llegue un aviso antes de la fecha, vea en Inicio lo que vence pronto, y al pagarlo se registre el gasto sin escribirlo de nuevo.
@@ -73,9 +73,9 @@ En `packages/compartido`: `dominio/porPagar.ts` (estados efectivos con la fecha 
 
 1. **Migración y pgTAP** (`15_cuentas_por_pagar.test.sql`): alta y edición repetibles; pagar crea el gasto una sola vez, con su movimiento si hay cuenta; crea la siguiente una vez y con el día original (31 de enero → 28 de febrero → 31 de marzo); deshacer; vencida y su aviso una sola vez; aviso 3 días antes a las 9:00 de la familia, solo a adultos y respetando la preferencia; resumen para Inicio; Menor y otra familia sin acceso; límites.
 2. **Dominio y datos** con `test/porPagar.test.ts`.
-3. **Web**: `src/secciones/por-pagar/`, rutas `/finanzas/por-pagar`, `/nueva`, `/[id]`, `/[id]/pagar`, `/[id]/editar`; tarjeta en Finanzas; bloque en Inicio; acción del +; interruptor en Avisos.
+3. **Web**: `src/secciones/por-pagar/`, rutas `/finanzas/por-pagar`, `/nueva`, `/[id]` (se edita ahí mismo) y `/[id]/pagar`; tarjeta en Finanzas; bloque en Inicio; acción del +; interruptor en Avisos.
 4. **Móvil**: lo mismo.
-5. **Pruebas de punta a punta**: `apps/web/pruebas/por-pagar.e2e.mjs` y el bloque en `inicio.e2e.mjs`.
+5. **Pruebas de punta a punta**: `apps/web/pruebas/por-pagar.e2e.mjs`, que también revisa el bloque de Inicio.
 6. **Documentación**: `docs/fase-4.md`.
 
 ## Criterios de aceptación

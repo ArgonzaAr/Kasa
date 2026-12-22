@@ -77,6 +77,19 @@ La fase va en siete specs: gastos de la casa (07), dividir y liquidar (08), comp
 - **Pruebas**: `supabase/tests/database/14_cuentas_compartidas.test.sql`, `packages/compartido/test/cuentas.test.ts` y `apps/web/pruebas/cuentas.e2e.mjs`.
 - **Sin probar en el teléfono**: crear una cuenta con el teclado numérico de los dígitos, depósito, retiro y transferir con la hoja de cuentas, borrar con la alerta del sistema, deslizar para refrescar, Desde qué cuenta en un gasto y el retiro que crea, VoiceOver, TalkBack y letra grande.
 
+## Cuentas por pagar (SPEC 11)
+
+- **Qué hace**: en `/finanzas/por-pagar`, Vencidas (en rojo #C93B3B y con la palabra), Pendientes por fecha y Pagadas de los últimos 60 días. Nueva desde la página o desde el + (**Por pagar**, solo adultos): Nombre, Monto, Fecha límite y, en "Más opciones", Repetir (cada mes, cada 2 meses, cada año) y Avisar (sin aviso, el mismo día, 1, 3 o 7 días antes).
+- **Pagar en un paso** (RF-31): quién, fecha, monto (puede variar; la siguiente conserva el original), Registrar el gasto (activado, RN-12) con su categoría (Casa) y Desde qué cuenta (SPEC 10, que crea el retiro, RN-13). Si se repite, crea la siguiente con el día original (RN-11). **Deshacer pago** la regresa, borra su gasto y la siguiente si nadie la tocó.
+- **Avisos** (RF-33, RF-44): `avisos_preparar` llama a `privado.avisar_pagos`, que avisa a los adultos el día que toca desde las 9:00 de la familia ("Luz vence en 3 días: $620.00") y marca Vencida al día siguiente del límite con un solo aviso. Interruptor **Pagos por vencer** en Perfil → Avisos. Una cuenta que se crea ya vencida no avisa que venció.
+- **Inicio** (RF-11): bloque Por pagar para adultos con lo vencido y lo que vence en 7 días; sin nada, no aparece. En Finanzas, una tarjeta Por pagar.
+- **No duplicar**: `guardar_cuenta_por_pagar` y `pagar_cuenta` se repiten con el id del formulario (y el del gasto).
+- **Menor**: no ve nada de esto, ni la acción del +.
+- **Base** (`supabase/migrations/20261224000001_cuentas_por_pagar.sql`): columnas del aviso, del pago, `dia_original` y `siguiente_id`; `guardar_cuenta_por_pagar`, `pagar_cuenta`, `deshacer_pago`, `resumen_por_pagar`, `privado.siguiente_fecha`, `privado.avisar_pagos` y el tipo de aviso `pago`.
+- **Dónde está**: dominio en `packages/compartido/src/dominio/porPagar.ts` y datos en `datos/porPagar.ts`; pantallas en `src/secciones/por-pagar/` de cada app, con rutas `/finanzas/por-pagar`, `/nueva`, `/[id]` (se edita ahí mismo) y `/[id]/pagar`. La acción del + tiene `soloAdultos` y `accionesParaRol` la filtra.
+- **Pruebas**: `supabase/tests/database/15_cuentas_por_pagar.test.sql`, `packages/compartido/test/porPagar.test.ts` y `apps/web/pruebas/por-pagar.e2e.mjs`.
+- **Sin probar en el teléfono**: crear desde el +, la fecha límite con el selector, Repetir y Avisar en hojas, que llegue el push a las 9:00 y al tocarlo abra la cuenta, pagar con la casilla y la hoja de cuentas, deshacer con la alerta del sistema, el bloque de Inicio, VoiceOver, TalkBack y letra grande.
+
 ## Finanzas personales (SPEC 13)
 
 - **Qué hace**: cada adulto registra sus ingresos y gastos y ve, por mes, Ingresos, Gastos y la diferencia con palabras ("Te quedan $2,300.00"). Está en Finanzas, en el control **De la casa / Mío**; Finanzas abre en De la casa.
