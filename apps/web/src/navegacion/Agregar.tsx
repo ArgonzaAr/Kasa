@@ -21,7 +21,11 @@ const Contexto = createContext<ValorAgregar>({ abrir: () => {}, abierto: false, 
  * salta al encabezado un instante después. Las demás avisan al montarlo.
  */
 const RUTAS_CON_ENCABEZADO = new Set(["/inicio", "/calendario", "/listas", "/notas", "/finanzas", "/finanzas/personal", "/perfil"]);
-export const rutaConEncabezado = (ruta: string) => RUTAS_CON_ENCABEZADO.has(ruta.replace(/\/+$/, "") || "/");
+export const rutaConEncabezado = (ruta: string) => {
+  const limpia = ruta.replace(/\/+$/, "") || "/";
+  // Una lista abierta vive en el marco de Listas, con su encabezado (SPEC 18).
+  return RUTAS_CON_ENCABEZADO.has(limpia) || /^\/listas\/[0-9a-f-]{36}$/.test(limpia);
+};
 
 /** Se dispara al guardar Editar mi perfil, para que la ficha de la barra se ponga al día. */
 export const EVENTO_PERFIL = "kasa:perfil";

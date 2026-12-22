@@ -23,15 +23,17 @@ interface PropsCampo extends InputHTMLAttributes<HTMLInputElement> {
   etiqueta: string;
   ayuda?: string;
   error?: string | null;
+  /** La etiqueta solo para lectores de pantalla, cuando el campo ya se explica a la vista (SPEC 18). */
+  ocultarEtiqueta?: boolean;
 }
 
 /** Campo con etiqueta asociada, ayuda y error (componentes base). */
-export function Campo({ etiqueta, ayuda, error, className, ...resto }: PropsCampo) {
+export function Campo({ etiqueta, ayuda, error, className, ocultarEtiqueta, ...resto }: PropsCampo) {
   const id = useId();
   const idDesc = `${id}-desc`;
   return (
     <div className={s.campo}>
-      <label htmlFor={id} className={s.etiqueta}>{etiqueta}</label>
+      <label htmlFor={id} className={ocultarEtiqueta ? s.etiquetaOculta : s.etiqueta}>{etiqueta}</label>
       <input id={id} className={className ? `${s.entrada} ${className}` : s.entrada} aria-invalid={!!error} aria-describedby={error || ayuda ? idDesc : undefined} {...resto} />
       {error ? <span id={idDesc} className={s.errorCampo} role="alert">{error}</span>
         : ayuda ? <span id={idDesc} className={s.ayuda}>{ayuda}</span> : null}

@@ -19,7 +19,7 @@ const abrirLista = async (p, nombre) => {
   await irA(p, 'Listas');
   await p.getByRole('heading', { level: 1, name: 'Listas' }).waitFor();
   await p.getByRole('link', { name: new RegExp(`^${nombre}`) }).filter({ visible: true }).click();
-  await p.getByRole('heading', { level: 1, name: nombre }).waitFor();
+  await p.getByRole('heading', { level: 2, name: nombre }).waitFor();
 };
 async function agregar(p, texto, precio, cantidad) {
   const f = formAgregar(p);
@@ -65,7 +65,7 @@ await correr('Portal: listas', async () => {
   await ana.getByRole('radio', { name: 'Otra' }).click();
   await ana.getByRole('radio', { name: 'Solo yo' }).click();
   await ana.getByRole('button', { name: 'Crear lista' }).click();
-  await ana.getByRole('heading', { level: 1, name: 'Regalos de Navidad' }).waitFor();
+  await ana.getByRole('heading', { level: 2, name: 'Regalos de Navidad' }).waitFor();
   const regalos = ana.url().match(/\/listas\/([0-9a-f-]{36})/)?.[1];
   ok(await pronto(async () => !!regalos && await ana.getByText('Lista creada.').isVisible()), 'Desde Agregar se crea una lista personal y se abre con el aviso "Lista creada"');
   ok(await pronto(async () => await ana.getByText(/Personal: solo la ves tú/).isVisible()), 'La lista dice que es personal');
@@ -140,11 +140,11 @@ await correr('Portal: listas', async () => {
     'Quien no creó la lista no puede volverla personal');
   await visible(sofia.getByLabel('Nombre de la lista')).fill('Pendientes de la casa');
   await sofia.getByRole('button', { name: 'Guardar cambios' }).click();
-  await sofia.getByRole('heading', { level: 1, name: 'Pendientes de la casa' }).waitFor();
+  await sofia.getByRole('heading', { level: 2, name: 'Pendientes de la casa' }).waitFor();
   ok(true, 'Sofía (Menor) renombra una lista familiar');
 
   await ana.goto(`${WEB}/listas/${regalos}`);
-  await ana.getByRole('heading', { level: 1, name: 'Regalos de Navidad' }).waitFor();
+  await ana.getByRole('heading', { level: 2, name: 'Regalos de Navidad' }).waitFor();
   await visible(ana.getByText('Cambiar o borrar la lista')).click();
   await ana.getByRole('button', { name: 'Borrar lista' }).click();
   await ana.waitForURL('**/listas');

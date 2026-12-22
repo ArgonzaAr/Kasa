@@ -252,3 +252,13 @@ a.fila:hover {
   composes: secundario;
   color: var(--kasa-error);
 }
+
+/* Etiqueta que solo leen los lectores de pantalla. */
+.etiquetaOculta {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
