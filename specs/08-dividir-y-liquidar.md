@@ -1,6 +1,6 @@
 # SPEC 08 — Dividir gastos, quién debe a quién y liquidar
 
-> **Estado:** Implementado (falta la prueba en un teléfono)
+> **Estado:** Implementado (probado en el teléfono el 2026-12-21)
 > **Depende de:** SPEC 07 (gastos de la casa) y SPEC 05 (avisos), ya fusionadas en `main`
 > **Fecha:** 2026-12-21
 > **Objetivo:** Que un gasto pagado por una persona se pueda dividir entre varios adultos, que la familia vea en neto quién le debe a quién y que se pueda registrar cuando alguien paga lo que debía, en web y móvil.
