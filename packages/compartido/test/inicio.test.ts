@@ -175,6 +175,18 @@ describe("Quién tiene qué hoy (SPEC 16)", async () => {
     });
     expect(r[0]?.texto).toBe("Posada, todo el día");
   });
+  it("lo de todo el día va antes que lo que tiene hora; lo que ya pasó, al final", () => {
+    const ahora = new Date(2026, 11, 22, 12);
+    const r = (eventos: ReturnType<typeof ev>[]) => quienTieneQueHoy({
+      integrantes: [{ id: "ana", nombre: "Ana" }], eventosHoy: eventos, participantes: new Map(), ahora, yo: "ana",
+    })[0]?.texto;
+    const junta = ev("e1", "Junta escolar", new Date(2026, 11, 22, 19).toISOString());
+    const posada = ev("e2", "Posada", new Date(Date.UTC(2026, 11, 22, 12)).toISOString(), { todoElDia: true });
+    const desayuno = ev("e3", "Desayuno", new Date(2026, 11, 22, 8).toISOString());
+    expect(r([junta, posada])).toBe("Posada, todo el día");
+    expect(r([desayuno, junta])).toBe("Junta escolar a las 19:00");
+    expect(r([desayuno])).toBe("Desayuno a las 08:00");
+  });
   it("la lista del súper es la primera de Compras de la familia", () => {
     const l = (id: string, tipo: string, visibilidad: string) => ({ id, tipo, visibilidad }) as never;
     expect(listaDelSuper([l("a", "tareas", "familiar"), l("b", "compras", "personal"), l("c", "compras", "familiar")])).toMatchObject({ id: "c" });

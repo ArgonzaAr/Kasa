@@ -35,3 +35,4 @@ Sin migraciones. En `packages/compartido`: `listarParticipantes(db, eventoIds)` 
 
 - **Hoy y mañana en lugar de "Esta semana"**: la SPEC 04 aprobó solo hoy y mañana; se toma el aspecto del prototipo con ese alcance.
 - **Se quedan Listas activas, Notas y Finanzas** aunque el prototipo no los tenga en Inicio: son de la SPEC 04 y de la 07.
+- **Todo el día antes que lo que tiene hora** en Quién tiene qué hoy: si alguien tiene hoy los dos, su tarjeta dice el de todo el día (decidido el 2026-12-22).
