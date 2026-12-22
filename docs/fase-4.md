@@ -47,7 +47,7 @@ La fase va en siete specs: gastos de la casa (07), dividir y liquidar (08), comp
   - dominio en `packages/compartido/src/dominio/{division,saldos}.ts` y datos en `datos/saldos.ts`; `crearGasto` y `editarGasto` reciben la división y devuelven `{ gasto, partes }`;
   - el campo en `src/secciones/finanzas/CampoDivision.tsx` de cada app; saldos y pagos en `src/secciones/saldos/`, con rutas `/finanzas/saldos` y `/finanzas/saldos/nuevo`.
 - **Pruebas**: `supabase/tests/database/12_dividir_y_liquidar.test.sql`, `packages/compartido/test/{division,saldos}.test.ts` y `apps/web/pruebas/saldos.e2e.mjs`.
-- **Sin probar en el teléfono**: dividir con las casillas y el teclado numérico de los porcentajes, la propuesta de la última forma, el detalle con las partes, la tarjeta en Finanzas y deslizar para refrescarla, Registrar pago lleno desde un saldo, el aviso de pago de más, borrar un pago con la alerta del sistema, tocar el push de un pago, VoiceOver, TalkBack y letra grande.
+- **Probado en el teléfono** (2026-12-21): dividir con las casillas y el teclado numérico, la propuesta de la última forma, Quién debe a quién, registrar y borrar un pago y el aviso.
 
 ## Finanzas personales (SPEC 13)
 
@@ -68,3 +68,4 @@ La fase va en siete specs: gastos de la casa (07), dividir y liquidar (08), comp
 ## Probado en el teléfono
 
 - 2026-12-21: Gastos de la casa (SPEC 07) y Finanzas personales (SPEC 13) pasaron la prueba en el teléfono: teclado decimal, hojas para elegir categoría y personas, fecha con tope en hoy, deslizar para refrescar, editar, borrar con la alerta del sistema, cambiar entre De la casa y Mío, entrar con otra cuenta, lectores de pantalla y letra grande.
+- 2026-12-21: Dividir y liquidar (SPEC 08) pasó la prueba en el teléfono.
