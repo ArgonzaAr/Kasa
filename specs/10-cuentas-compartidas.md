@@ -1,6 +1,6 @@
 # SPEC 10 — Cuentas compartidas y pagar un gasto desde una cuenta
 
-> **Estado:** Implementado (falta CI y la prueba en un teléfono)
+> **Estado:** Implementado (falta la prueba en un teléfono)
 > **Depende de:** SPEC 07, 08 y 09, ya fusionadas en `main`
 > **Fecha:** 2026-12-22
 > **Objetivo:** Que la familia lleve sus cuentas del banco compartidas (saldo y movimientos) y que un gasto pagado desde una de ellas se refleje en su saldo, en web y móvil.
@@ -81,17 +81,17 @@ No hay tablas nuevas. **Una migración nueva**, `20261223000001_cuentas_comparti
 
 ## Criterios de aceptación
 
-- [ ] Ana registra "Nómina", Banorte, 1234, saldo inicial $10,000. La lista dice "•••• 1234" y $10,000.00, y en ningún lado se pide más que 4 dígitos.
-- [ ] Un depósito de $2,000 y un retiro de $500 dejan el saldo en $11,500.00.
-- [ ] Transferir $1,000 de Nómina a Ahorro: Nómina baja $1,000 y Ahorro sube $1,000. Borrar una mitad borra las dos.
-- [ ] Un gasto de $620 de Casa pagado desde Nómina baja su saldo $620 y aparece en su historial como "Gasto", con enlace al gasto.
-- [ ] Cambiar ese gasto a $700 o a otra cuenta mueve el retiro; quitarle la cuenta o borrarlo lo quita.
-- [ ] El retiro de un gasto no se puede borrar ni editar desde la cuenta, ni consultando la base directo.
-- [ ] Repetir el guardado de una transferencia o de un movimiento no lo duplica.
-- [ ] Sofía (Menor) no ve cuentas ni el campo Desde qué cuenta, y la base se lo niega.
-- [ ] El APK anterior sigue guardando gastos.
-- [ ] Todo lo tocable mide al menos 44 × 44, y el signo de un movimiento se dice con texto.
-- [ ] `pnpm typecheck`, `pnpm lint`, `pnpm test`, `pnpm db:test`, todos los `*.e2e.mjs` y el bundle de Android pasan en CI. Los tipos coinciden con el esquema.
+- [x] Ana registra "Nómina", Banorte, 1234, saldo inicial $10,000. La lista dice "•••• 1234" y $10,000.00, y en ningún lado se pide más que 4 dígitos.
+- [x] Un depósito de $2,000 y un retiro de $500 dejan el saldo en $11,500.00.
+- [x] Transferir $1,000 de Nómina a Ahorro: Nómina baja $1,000 y Ahorro sube $1,000. Borrar una mitad borra las dos.
+- [x] Un gasto de $620 de Casa pagado desde Nómina baja su saldo $620 y aparece en su historial como "Gasto", con enlace al gasto.
+- [x] Cambiar ese gasto a $700 o a otra cuenta mueve el retiro; quitarle la cuenta o borrarlo lo quita.
+- [x] El retiro de un gasto no se puede borrar ni editar desde la cuenta, ni consultando la base directo.
+- [x] Repetir el guardado de una transferencia o de un movimiento no lo duplica.
+- [x] Sofía (Menor) no ve cuentas ni el campo Desde qué cuenta, y la base se lo niega.
+- [x] El APK anterior sigue guardando gastos.
+- [x] Todo lo tocable mide al menos 44 × 44, y el signo de un movimiento se dice con texto.
+- [x] `pnpm typecheck`, `pnpm lint`, `pnpm test`, `pnpm db:test`, todos los `*.e2e.mjs` y el bundle de Android pasan en CI. Los tipos coinciden con el esquema.
 
 ## Decisiones
 
