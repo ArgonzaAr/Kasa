@@ -20,8 +20,13 @@
 }
 .renglon {
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  /* minmax(0, …): sin él, el ancho mínimo de los campos desborda la tarjeta en un teléfono. */
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
   gap: 12px;
+}
+.renglon input {
+  width: 100%;
+  min-width: 0;
 }
 
 .total {

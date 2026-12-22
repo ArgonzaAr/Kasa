@@ -137,7 +137,7 @@ await correr('Portal: compra como gasto', async () => {
   const chicos = [];
   for (const l of await principal(luis).locator('a, button').all()) {
     const c = await l.boundingBox();
-    if (c && (c.width < 44 || c.height < 44)) chicos.push(`${(await l.innerText()).trim()} ${c.width}×${c.height}`);
+    if (c && (c.width < 44 || c.height < 44)) chicos.push(`${await l.evaluate((e) => e.outerHTML.slice(0, 160))} ${c.width}×${c.height}`);
   }
   ok(chicos.length === 0, 'Todo lo tocable de la lista mide al menos 44 × 44' + (chicos.length ? ': ' + chicos.join(', ') : ''));
   await luis.setViewportSize({ width: 375, height: 800 });
