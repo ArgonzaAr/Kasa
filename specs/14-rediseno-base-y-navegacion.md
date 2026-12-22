@@ -1,6 +1,6 @@
 # SPEC 14 — Rediseño 1: base y navegación
 
-> **Estado:** Implementado (falta la prueba en un teléfono)
+> **Estado:** Implementado (probado en un teléfono Android el 2026-12-22)
 > **Depende de:** SPEC 10 a 12 (PR #31 a #33); se apila sobre ellas
 > **Fecha:** 2026-12-22
 > **Objetivo:** Que las dos apps usen las piezas y la navegación del prototipo "Kasa, prototipo de la app familiar" (páginas Componentes, Portal, Main y MainOscuro), para que las secciones que siguen solo cambien su contenido.

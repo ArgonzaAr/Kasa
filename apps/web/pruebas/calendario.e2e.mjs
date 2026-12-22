@@ -1,6 +1,7 @@
-// Calendario en el portal (SPEC 03): Mes y Agenda, crear, Familiar o Personal, color por
+// Calendario en el portal (SPEC 03 y 17): Mes y Agenda, crear, Familiar o Personal, color por
 // integrante, cumpleaños automáticos y manuales, recordatorio guardado, en vivo entre dos
-// personas y permisos del Menor. Contra Supabase local (base, Auth y Realtime).
+// personas, permisos del Menor, el mes del prototipo con un punto por integrante, los pagos
+// y el detalle del día al lado. Contra Supabase local (base, Auth y Realtime).
 // Requisitos y variables: ver comun.mjs.
 // Uso: node apps/web/pruebas/calendario.e2e.mjs
 import { join } from 'node:path';
@@ -150,9 +151,48 @@ await correr('Portal: calendario', async () => {
   await ana.screenshot({ path: join(SALIDA, 'calendario-mes.png'), fullPage: true });
   await ana.getByRole('button', { name: 'Hoy' }).click();
 
+  seccion('El mes del prototipo (SPEC 17)');
+  const hoyA = (hora) => `timestamptz '${iso(dia(0))} ${hora} America/Mexico_City'`;
+  const ponerEvento = (duenio, titulo, hora) => sql(`insert into public.evento (familia_id, duenio_id, visibilidad, titulo, inicio, todo_el_dia)
+    values ('${familiaId}', '${duenio}', 'familiar', '${titulo}', ${hoyA(hora)}, false)`);
+  ponerEvento(anaId, 'Desayuno de Ana', '08:00');
+  ponerEvento(anaId, 'Junta de Ana', '19:00');
+  ponerEvento(idDe('Luis'), 'Entrenamiento de Luis', '18:00');
+  sql(`insert into public.cuenta_por_pagar (familia_id, nombre, monto_centavos, fecha_limite) values ('${familiaId}', 'Luz', 62000, '${iso(dia(0))}')`);
+  // Los pagos no llegan en vivo: se leen al abrir.
+  await ana.reload();
+  const hoyEnMes = ana.locator('button[aria-current="date"]').filter({ visible: true });
+  ok(Boolean(await esperar(async () => /3 eventos, 1 pago$/.test(await hoyEnMes.getAttribute('aria-label') ?? ''), 10000)),
+    'El día de hoy dice que tiene 3 eventos y 1 pago');
+  ok(await pronto(async () => await hoyEnMes.locator('[data-punto]').count() === 2 && await hoyEnMes.locator('[data-pago]').count() === 1),
+    'Dos eventos de Ana y uno de Luis dan dos puntos, más el aro del pago');
+  const detalle = ana.getByRole('region', { name: 'Eventos del día' }).filter({ visible: true });
+  ok(await pronto(async () => /^Hoy, /.test(await detalle.getByRole('heading').innerText())), 'El detalle del día elegido está al lado y empieza con "Hoy"');
+  ok(await pronto(async () => /19:00[\s\S]*Junta de Ana/.test(await fila(ana, 'Junta de Ana').filter({ visible: true }).innerText())), 'Cada fila lleva su hora en su columna');
+  const luz = detalle.getByRole('link', { name: /Luz/ });
+  ok(await pronto(async () => /\$620\.00/.test(await luz.innerText())), 'El pago sale en el detalle con su monto');
+  ok(await pronto(async () => await ana.getByRole('list', { name: 'Colores' }).filter({ visible: true }).getByText('Pagos').isVisible()), 'La leyenda tiene los colores y Pagos');
+  const [cajaMes, cajaDia] = await Promise.all([ana.getByRole('group', { name: /^Días de/ }).filter({ visible: true }).boundingBox(), detalle.boundingBox()]);
+  ok(Boolean(cajaMes && cajaDia && cajaDia.x > cajaMes.x + cajaMes.width), 'En la computadora, el detalle va a la derecha del mes');
+  await ana.screenshot({ path: join(SALIDA, 'calendario-mes-dia.png'), fullPage: true });
+  await luz.click();
+  await ana.waitForURL(/\/finanzas\/por-pagar\/[0-9a-f-]{36}$/);
+  ok(true, 'Tocar el pago abre la cuenta');
+  await irA(ana, 'Calendario');
+  await ana.getByRole('group', { name: /^Días de/ }).filter({ visible: true }).getByRole('button', { name: /sin eventos$/ }).first().click();
+  // Si el día es de otro mes, primero se carga ese mes.
+  ok(Boolean(await esperar(() => detalle.getByText('Día libre. Usa Agregar para poner algo.').isVisible(), 10000)), 'Un día sin nada dice "Día libre"');
+  ok((await pronto(async () => await ana.getByRole('group', { name: /^Días de/ }).filter({ visible: true }).locator('button').evaluateAll((bs) => bs.every((b) => {
+    const r = b.getBoundingClientRect();
+    return r.width >= 44 && r.height >= 44;
+  })))), 'Cada día mide al menos 44 × 44');
+
   seccion('Menor');
   const sofi = await integrante('Sofia', 'menor', 'rosa');
   await irA(sofi, 'Calendario');
+  await sofi.locator('button[aria-current="date"]').filter({ visible: true }).waitFor();
+  ok(await pronto(async () => await sofi.getByRole('list', { name: 'Colores' }).filter({ visible: true }).getByText('Pagos').count() === 0
+    && await sofi.locator('[data-pago]').count() === 0), 'Sofía (Menor) no ve pagos ni "Pagos" en la leyenda');
   await agenda(sofi);
   await evento(sofi, 'Cena familiar').click();
   await enEvento(sofi);

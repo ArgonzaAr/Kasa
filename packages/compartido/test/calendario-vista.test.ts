@@ -12,11 +12,13 @@ const conHora = (inicio: Date, fin: Date | null): Evento => ({ ...base, todoElDi
 const diciembre = { desde: new Date(2026, 11, 1), hasta: new Date(2027, 0, 1) };
 
 describe("vista del calendario", () => {
-  it("el mes se cubre con semanas completas de domingo a sábado", () => {
+  it("el mes se cubre con semanas completas de lunes a domingo", () => {
     const dic = diasDelMes(new Date(2026, 11, 17));
-    expect([claveDia(dic[0]!), claveDia(dic.at(-1)!), dic.length]).toEqual(["2026-11-29", "2027-01-02", 35]);
-    // Febrero de 2026 empieza en domingo y cabe justo en cuatro semanas.
-    expect(diasDelMes(new Date(2026, 1, 1))).toHaveLength(28);
+    expect([claveDia(dic[0]!), claveDia(dic.at(-1)!), dic.length]).toEqual(["2026-11-30", "2027-01-03", 35]);
+    // Febrero de 2027 empieza en lunes y cabe justo en cuatro semanas.
+    expect(diasDelMes(new Date(2027, 1, 1))).toHaveLength(28);
+    // Febrero de 2026 empieza en domingo: esa semana va al final.
+    expect(claveDia(diasDelMes(new Date(2026, 1, 1))[0]!)).toBe("2026-01-26");
   });
 
   it("un evento de varios días aparece en cada uno, sin salirse del rango", () => {
@@ -63,5 +65,24 @@ describe("formulario", () => {
     expect(validarEvento(borradorDeCampos({ ...campos, fechaInicio: "2026-02-31" }))).toBe("Elige cuándo empieza.");
     expect(validarEvento(borradorDeCampos({ ...campos, horaInicio: "" }))).toBe("Elige cuándo empieza.");
     expect(validarEvento(borradorDeCampos({ ...campos, horaInicio: "", todoElDia: true }))).toBeNull();
+  });
+});
+
+describe("Calendario del prototipo (SPEC 17)", async () => {
+  const { puntosDelDia, horaDeFila, pagosPorDia } = await import("../src/dominio");
+  it("un punto por integrante, en el orden en que aparecen", () => {
+    const de = (id: string, duenioId: string, color: "azul" | "verde") => ({ ...base, id, duenioId, color });
+    expect(puntosDelDia([de("1", "ana", "azul"), de("2", "ana", "azul"), de("3", "luis", "verde")])).toEqual([
+      { duenioId: "ana", color: "azul" }, { duenioId: "luis", color: "verde" },
+    ]);
+  });
+  it("la hora de la fila, o Día si es de todo el día", () => {
+    expect(horaDeFila({ ...base, todoElDia: false, inicio: new Date(2026, 11, 22, 19, 5).toISOString() })).toBe("19:05");
+    expect(horaDeFila({ ...base, todoElDia: true, inicio: "2026-12-22T12:00:00Z" })).toBe("Día");
+  });
+  it("los pagos sin pagar, por su fecha límite", () => {
+    const c = (id: string, fechaLimite: string, estado: "pendiente" | "pagada") => ({ id, fechaLimite, estado });
+    const dias = pagosPorDia([c("luz", "2026-12-10", "pendiente"), c("gas", "2026-12-10", "pagada"), c("renta", "2026-12-15", "pendiente")]);
+    expect([...dias].map(([d, cs]) => [d, cs.map((x) => x.id)])).toEqual([["2026-12-10", ["luz"]], ["2026-12-15", ["renta"]]]);
   });
 });

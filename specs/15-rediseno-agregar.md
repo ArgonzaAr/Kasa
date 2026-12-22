@@ -1,6 +1,6 @@
 # SPEC 15 — Rediseño 2: Agregar con formularios rápidos
 
-> **Estado:** Aprobado (parte del rediseño pedido el 2026-12-22; plan en la SPEC 14)
+> **Estado:** Implementada (criterios cubiertos en CI y probada en un teléfono Android el 2026-12-22; plan en la SPEC 14)
 > **Depende de:** SPEC 14 (base y navegación)
 > **Fecha:** 2026-12-22
 > **Objetivo:** Que Agregar (el + en móvil, el botón del encabezado en el portal) deje registrar un gasto, un evento, un artículo de lista o una nota en el mismo diálogo, como en el prototipo, sin abrir otra pantalla.
@@ -35,15 +35,15 @@ Sin migraciones. En `packages/compartido`:
 
 ## Criterios de aceptación
 
-- [ ] Agregar muestra el mosaico: Evento, Artículo de lista, Nota y Gasto, y debajo Por pagar (solo adultos) y Nueva lista.
-- [ ] Un gasto de $85 "Tortillas" de Comida, pagado por Luis, queda en Finanzas para toda la casa con la fecha de hoy, y aparece "Gasto de $85.00 guardado".
-- [ ] Con Mío, queda en las finanzas personales y no en las de la casa.
-- [ ] Un evento "Junta escolar" el jueves a las 19:00 con Ana y Luis queda en el calendario con sus dos participantes.
-- [ ] "Jamón" en Súper aparece en la lista; una nota rápida queda en Notas, familiar.
-- [ ] Sin monto, sin título o sin texto, no se guarda y lo dice; lo escrito se queda.
-- [ ] Más opciones abre la pantalla completa; Sofía (Menor) no ve De la casa / Mío, Quién pagó ni Por pagar.
-- [ ] Todo lo tocable mide al menos 44 × 44 y los chips activos se anuncian (`aria-pressed` / seleccionado).
-- [ ] `pnpm typecheck`, `pnpm lint`, `pnpm test`, todos los `*.e2e.mjs` y el bundle de Android pasan en CI.
+- [x] Agregar muestra el mosaico: Evento, Artículo de lista, Nota y Gasto, y debajo Por pagar (solo adultos) y Nueva lista.
+- [x] Un gasto de $85 "Tortillas" de Comida, pagado por Luis, queda en Finanzas para toda la casa con la fecha de hoy, y aparece "Gasto de $85.00 guardado".
+- [x] Con Mío, queda en las finanzas personales y no en las de la casa.
+- [x] Un evento "Junta escolar" el jueves a las 19:00 con Ana y Luis queda en el calendario con sus dos participantes.
+- [x] "Jamón" en Súper aparece en la lista; una nota rápida queda en Notas, familiar.
+- [x] Sin monto, sin título o sin texto, no se guarda y lo dice; lo escrito se queda.
+- [x] Más opciones abre la pantalla completa; Sofía (Menor) no ve De la casa / Mío, Quién pagó ni Por pagar.
+- [x] Todo lo tocable mide al menos 44 × 44 y los chips activos se anuncian (`aria-pressed` / seleccionado).
+- [x] `pnpm typecheck`, `pnpm lint`, `pnpm test`, todos los `*.e2e.mjs` y el bundle de Android pasan en CI.
 
 ## Decisiones
 

@@ -15,4 +15,23 @@ Reglas del rediseño:
 - **Portal**: barra lateral blanca con Kasa, el nombre de la familia, las secciones (Perfil se llama **Familia y ajustes**) y, abajo, quien usa la app. Cada sección empieza con `EncabezadoPagina`: antetítulo (la fecha en Inicio; el nombre de la familia en las demás), título ("Hola, Ana" en Inicio) y **Agregar**. En pantallas angostas, Agregar es el + de la barra inferior.
 - **Móvil**: la raíz de cada pestaña lleva antetítulo (el nombre de la familia; en Inicio, "Hola, Ana" y la fecha como título) y los avatares de la familia, que abren Mi familia. La barra inferior tiene el + de 54 con radio 18 y, en Perfil, el avatar de quien usa la app.
 - **Pruebas**: `botonAgregar(p)` en `pruebas/comun.mjs` toca el Agregar visible; las pruebas usan "Familia y ajustes" en el escritorio.
-- **Sin probar en el teléfono**: el encabezado con los avatares, la barra con el avatar en Perfil, los botones y campos nuevos, los avisos oscuros, VoiceOver, TalkBack y letra grande.
+- **Probado en un teléfono Android** el 2026-12-22 con el APK de prueba: el encabezado con los avatares, la barra con el avatar en Perfil, los botones y campos nuevos y los avisos oscuros.
+
+## Agregar (SPEC 15)
+
+- **Mosaico**: Evento, Artículo de lista, Nota y Gasto; debajo, Por pagar (solo adultos) y Nueva lista. Cada uno abre su formulario rápido en el mismo diálogo y **Más opciones** abre la pantalla completa.
+- **En el portal**, Agregar vive en el encabezado de cada sección; la barra lateral solo lo muestra en las pantallas sin encabezado (detalle y formularios), y lo sabe por la ruta para no enseñarlo mientras la página carga.
+- **Probado en un teléfono Android** el 2026-12-22.
+
+## Inicio (SPEC 16)
+
+- **Quién tiene qué hoy**: una tarjeta por integrante con lo primero que le toca (cuenta para quienes van; si no hay nadie, para quien lo creó). Lo de todo el día va antes que lo que tiene hora.
+- **Hoy y mañana** (no "Esta semana": la SPEC 04 aprobó solo hoy y mañana), **Por pagar** en tarjeta azul, **Falta del súper** con la primera lista de Compras de la familia, y Listas activas, Notas y Finanzas como secciones del prototipo.
+- **Probado en un teléfono Android** el 2026-12-22.
+
+## Calendario (SPEC 17)
+
+- **Mes en su tarjeta** con la semana de lunes a domingo, días de 52 × 52 (nunca menos de 44), hoy en `azulClaro` y el día elegido en azul de marca. **Un punto por integrante** con algo ese día (`puntosDelDia`) y, para adultos, un aro por los pagos sin pagar en su fecha límite (`pagosPorDia`).
+- **Detalle del día** al lado del mes en el portal y debajo en el teléfono, con la hora en su columna; los pagos abren la cuenta. Sin nada: "Día libre…".
+- Se quedan Agenda, Mes anterior, Mes siguiente, Hoy y "+ Nuevo evento" (SPEC 03), y el color de cada evento es el de quien lo creó.
+- **Probado en un teléfono Android** el 2026-12-22.
