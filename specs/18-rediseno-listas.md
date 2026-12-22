@@ -1,6 +1,6 @@
 # SPEC 18 — Rediseño 5: Listas
 
-> **Estado:** Aprobado (parte del rediseño pedido el 2026-12-22; plan en la SPEC 14)
+> **Estado:** Implementada (criterios cubiertos en CI y probada en un teléfono Android el 2026-12-22; plan en la SPEC 14)
 > **Depende de:** SPEC 14 a 17
 > **Fecha:** 2026-12-22
 > **Objetivo:** Que Listas se vea como en el prototipo: las listas a un lado (portal) o como pestañas (teléfono), la lista abierta en la misma pantalla, agregar en línea y el carrito con Terminar compra, sin perder lo que aprobaron las SPEC 01 y 09.
@@ -24,13 +24,13 @@ Sin migraciones ni funciones nuevas en `packages/compartido`; `listarListas` ya 
 
 ## Criterios de aceptación
 
-- [ ] En el portal, Tus listas y la lista abierta se ven lado a lado; elegir otra lista la abre sin dejar la página y la marca como actual.
-- [ ] En el teléfono, las listas son pestañas con sus pendientes y la elegida se abre debajo.
-- [ ] Agregar en línea pone el artículo en la lista abierta; en Compras pide precio y cantidad opcionales (SPEC 01).
-- [ ] Tachar actualiza "En el carrito" y su total en vivo; Terminar compra registra el gasto como en la SPEC 09 y no aparece para Sofía (Menor) ni sin nada tachado.
-- [ ] Editar, borrar, En un gasto y Cambiar o borrar la lista siguen como antes.
-- [ ] Todo lo tocable mide al menos 44 × 44 y la lista actual se marca con `aria-current` / seleccionado, no solo con color.
-- [ ] `pnpm typecheck`, `pnpm lint`, `pnpm test`, todos los `*.e2e.mjs` y el bundle de Android pasan en CI.
+- [x] En el portal, Tus listas y la lista abierta se ven lado a lado; elegir otra lista la abre sin dejar la página y la marca como actual.
+- [x] En el teléfono, las listas son pestañas con sus pendientes y la elegida se abre debajo.
+- [x] Agregar en línea pone el artículo en la lista abierta; en Compras pide precio y cantidad opcionales (SPEC 01).
+- [x] Tachar actualiza "En el carrito" y su total en vivo; Terminar compra registra el gasto como en la SPEC 09 y no aparece para Sofía (Menor) ni sin nada tachado.
+- [x] Editar, borrar, En un gasto y Cambiar o borrar la lista siguen como antes.
+- [x] Todo lo tocable mide al menos 44 × 44 y la lista actual se marca con `aria-current` / seleccionado, no solo con color.
+- [x] `pnpm typecheck`, `pnpm lint`, `pnpm test`, todos los `*.e2e.mjs` y el bundle de Android pasan en CI.
 
 ## Decisiones
 

@@ -41,3 +41,4 @@ Reglas del rediseño:
 - **Portal**: Tus listas a la izquierda (De la familia y Solo para ti, con sus pendientes; la actual con `aria-current="page"`) y la lista abierta a la derecha, con un layout (`app/(app)/listas/layout.tsx`) que solo envuelve `/listas` y `/listas/<id>`. `/listas` abre la primera.
 - **Teléfono**: las listas como pestañas desplazables con un + punteado para Nueva lista; la elegida se abre debajo. `/listas/[id]` abre esa pestaña.
 - **Agregar en línea** con el botón de 52 al lado (Precio y Cantidad siguen en Compras), artículos en renglones y el **carrito** con "En el carrito, N artículos", el total y **Terminar compra** (lo de Registrar como gasto de la SPEC 09).
+- **Probado en un teléfono Android** el 2026-12-22.
