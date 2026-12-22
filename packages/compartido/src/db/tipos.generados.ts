@@ -759,6 +759,9 @@ isOneToOne: false
 "quitar_miembro":
 { Args: { "p_usuario": string }; Returns: undefined
                            },
+"registrar_compra":
+{ Args: { "p_articulos": string[],"p_beneficiario": string,"p_categoria": string,"p_division"?: Json,"p_fecha": string,"p_id": string,"p_lista": string,"p_monto": number,"p_nota": string,"p_pago": string }; Returns: Json
+                           },
 "registrar_dispositivo":
 { Args: { "p_plataforma": string,"p_token": string }; Returns: undefined
                            },
