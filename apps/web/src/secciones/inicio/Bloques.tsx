@@ -1,12 +1,13 @@
 import type { ReactNode } from "react";
 import { useId } from "react";
 import Link from "next/link";
-import type { Evento, Persona, ResumenGastos, ResumenLista } from "@kasa/compartido/datos";
+import type { Articulo, Evento, Integrante, Persona, ResumenGastos, ResumenLista } from "@kasa/compartido/datos";
 import { dinero, formatear } from "@kasa/compartido/dinero";
 import {
   estadoEfectivo, montoPorPagar, resumenParaInicio, textoVencimiento, type CuentaPorPagar,
-  eventosDeHoyYManiana, listasActivas, mesDe, nombreMes, nombreVisibilidadNota, sumarMeses, textoPendientes, ultimasNotas, yaPaso, type Nota,
+  eventosDeHoyYManiana, listasActivas, MAXIMO_SUPER_INICIO, quienTieneQueHoy, mesDe, nombreMes, nombreVisibilidadNota, sumarMeses, textoPendientes, ultimasNotas, yaPaso, type Nota,
 } from "@kasa/compartido/dominio";
+import { Avatar } from "@/componentes/Avatar";
 import { BannerError, Esqueleto } from "@/componentes/Estados";
 import { Icono } from "@/componentes/Icono";
 import { Fila } from "@/componentes/Opciones";
@@ -28,13 +29,18 @@ interface Lectura<T> {
   recargar: () => void;
 }
 
-function Bloque({ titulo, ver, children }: { titulo: string; ver: { texto: string; href: string }; children: ReactNode }) {
+/** Aspecto de sección del prototipo (SPEC 16): con borde, con fondo superficie o azul de marca. */
+type Variante = "borde" | "superficie" | "marca";
+const claseVariante: Record<Variante, string> = { borde: i.bloque, superficie: `${i.bloque} ${i.bloqueSuperficie}`, marca: `${i.bloque} ${i.bloqueMarca}` };
+
+function Bloque({ titulo, ver, variante = "borde", children }:
+  { titulo: string; ver?: { texto: string; href: string }; variante?: Variante; children: ReactNode }) {
   const id = useId();
   return (
-    <section className={i.bloque} aria-labelledby={id}>
+    <section className={claseVariante[variante]} aria-labelledby={id}>
       <header className={i.bloqueEncabezado}>
         <h2 id={id} className={i.bloqueTitulo}>{titulo}</h2>
-        <Link className={i.ver} href={ver.href}>{ver.texto}</Link>
+        {ver ? <Link className={i.ver} href={ver.href}>{ver.texto}</Link> : null}
       </header>
       {children}
     </section>
@@ -57,11 +63,41 @@ function estado<T>(l: Lectura<T>, etiqueta: string): ReactNode {
   return l.error ? <BannerError mensaje={l.error} alReintentar={l.recargar} /> : <Esqueleto filas={2} etiqueta={etiqueta} />;
 }
 
+/**
+ * Quién tiene qué hoy (SPEC 16): una tarjeta por integrante con lo primero que le toca. Sin
+ * integrantes todavía, esqueleto; si la lectura de quién va falla, cuenta quien creó el evento.
+ */
+export function BloqueQuienes({ integrantes, eventos, participantes, ahora, yo }: {
+  integrantes: Integrante[] | null; eventos: Evento[] | null; participantes: Map<string, string[]> | null; ahora: Date; yo: string;
+}) {
+  const listo = integrantes !== null && eventos !== null && participantes !== null;
+  const quienes = listo ? quienTieneQueHoy({ integrantes, eventosHoy: eventosDeHoyYManiana(eventos, ahora).hoy, participantes, ahora, yo }) : [];
+  const porId = new Map((integrantes ?? []).map((x) => [x.id, x]));
+  return (
+    <Bloque titulo="Quién tiene qué hoy" variante="superficie">
+      {listo ? (
+        <ul className={i.quienes}>
+          {quienes.map((q) => {
+            const x = porId.get(q.id);
+            return (
+              <li key={q.id} className={i.quien}>
+                <Avatar nombre={x?.nombre ?? q.nombre} color={x?.color ?? null} fotoRuta={x?.fotoRuta} tamano={40} />
+                <span className={i.quienNombre}>{q.nombre}</span>
+                <span className={i.quienTexto}>{q.texto}</span>
+              </li>
+            );
+          })}
+        </ul>
+      ) : <Esqueleto filas={1} etiqueta="Cargando quién tiene qué hoy" />}
+    </Bloque>
+  );
+}
+
 export function BloqueCalendario({ lectura, ahora, yo, personas }:
   { lectura: Lectura<Evento[]>; ahora: Date; yo: string; personas: Map<string, Persona> }) {
   const { hoy, maniana } = eventosDeHoyYManiana(lectura.datos ?? [], ahora);
   return (
-    <Bloque titulo="Calendario" ver={{ texto: "Ver calendario", href: "/calendario" }}>
+    <Bloque titulo="Hoy y mañana" ver={{ texto: "Abrir calendario", href: "/calendario" }}>
       {estado(lectura, "Cargando el calendario")}
       {lectura.datos === null ? null : hoy.length === 0 && maniana.length === 0 ? (
         <Vacio texto="Nada en el calendario hoy ni mañana." accion={{ texto: "Agregar evento", href: "/calendario/nuevo" }} />
@@ -154,29 +190,59 @@ export function BloqueFinanzas({ lectura, hoy }: { lectura: Lectura<ResumenGasto
 }
 
 /**
- * Por pagar (RF-11, SPEC 11), solo adultos: lo vencido y lo que vence en 7 días, hasta 5. Sin
- * nada, no se muestra. Vencida se dice con la palabra, no solo en rojo.
+ * Por pagar (RF-11, SPEC 11 y 16), solo adultos: tarjeta azul con lo vencido y lo que vence en
+ * 7 días, hasta 5. Sin nada, no se muestra. Vencida se dice con la palabra, no solo en color.
  */
 export function BloquePorPagar({ lectura, hoy }: { lectura: Lectura<CuentaPorPagar[]>; hoy: string }) {
   const r = lectura.datos ? resumenParaInicio(lectura.datos, hoy) : null;
   if (r && r.visibles.length === 0 && !lectura.error) return null;
   return (
-    <Bloque titulo="Por pagar" ver={{ texto: "Ver todo", href: "/finanzas/por-pagar" }}>
+    <Bloque titulo="Por pagar" variante="marca">
       {estado(lectura, "Cargando lo que hay por pagar")}
       {r ? (
-        <ul className={i.filas}>
+        <ul className={i.pagos}>
           {r.visibles.map((c) => {
             const vencida = estadoEfectivo(c, hoy) === "vencida";
             return (
               <li key={c.id}>
-                <Fila href={`/finanzas/por-pagar/${c.id}`} titulo={`${c.nombre}, ${montoPorPagar(c)}`}
-                  detalle={`${vencida ? "Vencida. " : ""}${textoVencimiento(c, hoy)}`} />
+                <Link className={i.pago} href={`/finanzas/por-pagar/${c.id}`}>
+                  <span className={i.pagoNombre}>
+                    {c.nombre}
+                    <span className={i.pagoDetalle}>{`${vencida ? "Vencida. " : ""}${textoVencimiento(c, hoy)}`}</span>
+                  </span>
+                  <span className={i.pagoMonto}>{montoPorPagar(c)}</span>
+                </Link>
               </li>
             );
           })}
           {r.mas ? <li className={i.nada}>y {r.mas} más</li> : null}
         </ul>
       ) : null}
+      <Link className={i.botonBlanco} href="/finanzas/por-pagar">Ver las finanzas de la casa</Link>
+    </Bloque>
+  );
+}
+
+/**
+ * Falta del súper (SPEC 16): lo pendiente de la primera lista de Compras de la familia, como
+ * etiquetas (hasta 8 y "y N más"). Sin esa lista, no se muestra.
+ */
+export function BloqueSuper({ lista, lectura }: { lista: ResumenLista | null; lectura: Lectura<Articulo[]> }) {
+  if (!lista) return null;
+  const pendientes = (lectura.datos ?? []).filter((a) => !a.hecho);
+  const visibles = pendientes.slice(0, MAXIMO_SUPER_INICIO);
+  const mas = pendientes.length - visibles.length;
+  return (
+    <Bloque titulo="Falta del súper" ver={{ texto: "Abrir lista", href: `/listas/${lista.id}` }}>
+      {estado(lectura, "Cargando la lista del súper")}
+      {lectura.datos === null ? null : pendientes.length === 0 ? (
+        <p className={i.nada}>Ya está todo comprado.</p>
+      ) : (
+        <ul className={i.etiquetas} aria-label={`Falta en ${lista.nombre}`}>
+          {visibles.map((a) => <li key={a.id} className={i.etiqueta}>{a.texto}</li>)}
+          {mas > 0 ? <li className={`${i.etiqueta} ${i.etiquetaMas}`}>y {mas} más</li> : null}
+        </ul>
+      )}
     </Bloque>
   );
 }

@@ -26,22 +26,134 @@
 }
 
 /* Bloques: apilados en pantalla angosta, en columnas en computadora. */
+/* Inicio del prototipo (SPEC 16): secciones con borde o fondo, radio 22. */
 .bloques {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+.dosColumnas,
+.tresColumnas {
   display: grid;
-  grid-template-columns: 1fr;
-  gap: 24px;
+  grid-template-columns: repeat(auto-fit, minmax(min(340px, 100%), 1fr));
+  gap: 20px;
   align-items: start;
 }
-@media (min-width: 1100px) {
-  .bloques {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-  }
+.columnaDerecha {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  min-width: 0;
 }
 .bloque {
   display: flex;
   flex-direction: column;
-  gap: 16px;
+  gap: 14px;
   min-width: 0;
+  padding: 20px;
+  border: 1.5px solid var(--kasa-borde);
+  border-radius: 22px;
+}
+.bloqueSuperficie {
+  border-color: transparent;
+  background: var(--kasa-superficie);
+}
+.bloqueMarca {
+  border-color: transparent;
+  background: var(--kasa-marca);
+  color: var(--kasa-sobre-marca);
+}
+.bloqueMarca .ver,
+.bloqueMarca .nada {
+  color: var(--kasa-sobre-marca);
+}
+/* Quién tiene qué hoy */
+.quienes {
+  list-style: none;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 10px;
+}
+.quien {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 14px;
+  border-radius: 18px;
+  background: var(--kasa-fondo);
+}
+.quienNombre {
+  font-weight: 600;
+}
+.quienTexto {
+  color: var(--kasa-secundario);
+  font-size: 14px;
+}
+/* Por pagar en azul */
+.pagos {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+}
+.pago {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 56px;
+  padding: 10px 0;
+  color: var(--kasa-sobre-marca);
+  text-decoration: none;
+  border-bottom: 1px solid rgb(255 255 255 / 0.2);
+}
+.pago:last-child {
+  border-bottom: 0;
+}
+.pagoNombre {
+  display: flex;
+  flex-direction: column;
+  font-weight: 600;
+}
+.pagoDetalle {
+  color: var(--kasa-sobre-marca);
+  font-size: 14px;
+  font-weight: 400;
+}
+.pagoMonto {
+  font-size: 20px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+.botonBlanco {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 46px;
+  border-radius: 14px;
+  background: var(--kasa-fondo);
+  color: var(--kasa-marca-texto);
+  font-weight: 600;
+  font-size: 16px;
+  text-decoration: none;
+}
+/* Falta del súper */
+.etiquetas {
+  list-style: none;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.etiqueta {
+  padding: 8px 14px;
+  border-radius: 999px;
+  background: var(--kasa-fondo);
+  color: var(--kasa-marca-texto);
+  font-weight: 600;
+  font-size: 15px;
+}
+.etiquetaMas {
+  background: transparent;
+  color: var(--kasa-secundario);
 }
 .bloqueEncabezado {
   display: flex;
@@ -51,8 +163,9 @@
   flex-wrap: wrap;
 }
 .bloqueTitulo {
-  font-size: 22px;
+  font-size: 19px;
   font-weight: 700;
+  letter-spacing: -0.01em;
 }
 .ver {
   display: inline-flex;
@@ -74,13 +187,16 @@
   gap: 10px;
 }
 .recuadro {
-  padding: 16px;
-  border: 1.5px solid var(--kasa-borde);
+  padding: 10px 14px 10px 14px;
   border-radius: 18px;
+  background: var(--kasa-superficie);
 }
 .diaTitulo {
-  font-size: 17px;
+  font-size: 15px;
   font-weight: 700;
+}
+.dia .diaTitulo {
+  color: var(--kasa-marca-texto);
 }
 .lineaDeTiempo {
   position: relative;

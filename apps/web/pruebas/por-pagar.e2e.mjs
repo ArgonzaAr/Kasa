@@ -57,7 +57,8 @@ await correr('Portal: cuentas por pagar', async () => {
   await irA(ana, 'Inicio');
   const bloque = principal(ana).getByRole('region', { name: 'Por pagar' });
   await bloque.waitFor();
-  ok(/Gas, \$50\.00[\s\S]*Vencida[\s\S]*Luz, \$620\.00/.test(await bloque.innerText()), 'Inicio muestra lo vencido y lo que vence en 7 días');
+  ok(/Gas[\s\S]*Vencida[\s\S]*\$50\.00[\s\S]*Luz[\s\S]*\$620\.00/.test(await bloque.innerText()), 'Inicio muestra lo vencido y lo que vence en 7 días');
+  ok(await bloque.getByRole('link', { name: 'Ver las finanzas de la casa' }).isVisible(), 'La tarjeta azul tiene Ver las finanzas de la casa (SPEC 16)');
 
   seccion('Avisos (RF-44)');
   sql('select privado.avisar_pagos()');
@@ -87,7 +88,8 @@ await correr('Portal: cuentas por pagar', async () => {
   ok(sql(`select count(*) from public.movimiento where gasto_id = '${gasto}'`) === '1', 'Con su retiro en Nómina (RN-13)');
   ok(sql(`select count(*) from public.cuenta_por_pagar where familia_id = '${familiaId}' and nombre = 'Luz' and estado <> 'pagada' and monto_centavos = 62000`) === '1',
     'Y aparece la del mes siguiente, con el monto original (RN-11)');
-  ok(await principal(luis).getByRole('link', { name: 'Ver gasto' }).isVisible(), 'La pagada tiene Ver gasto');
+  // El enlace puede llegar un momento después del texto "Pagada".
+  ok(Boolean(await esperar(() => principal(luis).getByRole('link', { name: 'Ver gasto' }).isVisible(), 5000)), 'La pagada tiene Ver gasto');
 
   seccion('Reintentar no duplica');
   const gas = sql(`select id from public.cuenta_por_pagar where familia_id = '${familiaId}' and nombre = 'Gas'`);
