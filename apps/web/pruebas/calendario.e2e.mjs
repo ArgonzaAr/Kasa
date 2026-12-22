@@ -180,7 +180,8 @@ await correr('Portal: calendario', async () => {
   ok(true, 'Tocar el pago abre la cuenta');
   await irA(ana, 'Calendario');
   await ana.getByRole('group', { name: /^Días de/ }).filter({ visible: true }).getByRole('button', { name: /sin eventos$/ }).first().click();
-  ok(await detalle.getByText('Día libre. Usa Agregar para poner algo.').isVisible(), 'Un día sin nada dice "Día libre"');
+  // Si el día es de otro mes, primero se carga ese mes.
+  ok(Boolean(await esperar(() => detalle.getByText('Día libre. Usa Agregar para poner algo.').isVisible(), 10000)), 'Un día sin nada dice "Día libre"');
   ok((await ana.getByRole('group', { name: /^Días de/ }).filter({ visible: true }).locator('button').evaluateAll((bs) => bs.every((b) => {
     const r = b.getBoundingClientRect();
     return r.width >= 44 && r.height >= 44;
