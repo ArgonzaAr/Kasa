@@ -1,23 +1,27 @@
 import { useCallback, useEffect, useState } from "react";
 import { Alert, Pressable, Text, View } from "react-native";
-import { router, useLocalSearchParams } from "expo-router";
+import { router, useFocusEffect, useLocalSearchParams, type Href } from "expo-router";
 import { espacio, radio, tamano } from "@kasa/compartido/tokens";
 import {
   actualizarLista, agregarArticulo, borrarArticulo, borrarLista, editarArticulo, escucharLista, listarArticulos, marcarArticulo,
   obtenerLista, ordenarArticulos, personasDeLaFamilia, type Articulo, type Lista, type Persona,
 } from "@kasa/compartido/datos";
-import { leerPrecioYCantidad, llevaPrecio, nombreTipoLista, totalTachados, validarArticulo, type ErroresPrecio } from "@kasa/compartido/dominio";
+import {
+  AVISO_COMPRA_REGISTRADA, compraPendiente, leerPrecioYCantidad, llevaPrecio, nombreTipoLista, puedeRegistrarCompra, totalTachados, validarArticulo,
+  type ErroresPrecio,
+} from "@kasa/compartido/dominio";
 import { dinero, formatear } from "@kasa/compartido/dinero";
-import { AvisoError, Pantalla } from "../../../../componentes/Pantalla";
-import { Campo } from "../../../../componentes/Campo";
-import { Boton } from "../../../../componentes/Boton";
-import { BannerError, EstadoVacio, Esqueleto } from "../../../../componentes/Estados";
-import { supabase } from "../../../../datos/supabase";
-import { useSesion } from "../../../../datos/sesion";
-import { useFamilia } from "../../../../datos/familia";
-import { FilaArticulo } from "../../../../secciones/listas/FilaArticulo";
-import { FormularioLista } from "../../../../secciones/listas/FormularioLista";
-import { useTema, familia as fuente } from "../../../../tema";
+import { AvisoError, Pantalla } from "../../../../../componentes/Pantalla";
+import { Campo } from "../../../../../componentes/Campo";
+import { Boton } from "../../../../../componentes/Boton";
+import { BannerError, EstadoVacio, Esqueleto } from "../../../../../componentes/Estados";
+import { supabase } from "../../../../../datos/supabase";
+import { useSesion } from "../../../../../datos/sesion";
+import { useFamilia } from "../../../../../datos/familia";
+import { tomarCompraRegistrada } from "../../../../../secciones/listas/compra";
+import { FilaArticulo } from "../../../../../secciones/listas/FilaArticulo";
+import { FormularioLista } from "../../../../../secciones/listas/FormularioLista";
+import { useTema, familia as fuente } from "../../../../../tema";
 
 /** Pone o reemplaza un artículo y deja el orden de siempre (pendientes primero). */
 const conArticulo = (lista: Articulo[], a: Articulo) => ordenarArticulos([...lista.filter((x) => x.id !== a.id), a]);
@@ -37,6 +41,12 @@ export default function VerLista() {
   const [errorCarga, setErrorCarga] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [borrada, setBorrada] = useState(false);
+  // Al volver de registrar la compra (SPEC 09): el gasto, para Ver gasto.
+  const [compraRegistrada, setCompraRegistrada] = useState<string | null>(null);
+  useFocusEffect(useCallback(() => {
+    const g = tomarCompraRegistrada();
+    if (g) setCompraRegistrada(g);
+  }, []));
   const [opciones, setOpciones] = useState(false);
 
   const [texto, setTexto] = useState("");
@@ -100,6 +110,7 @@ export default function VerLista() {
   const conPrecio = llevaPrecio(lista.tipo);
   const esDuenio = lista.duenioId === yo;
   const total = totalTachados(articulos);
+  const compra = familia && puedeRegistrarCompra(familia.rol, lista) ? compraPendiente(articulos) : null;
 
   async function agregar() {
     const errorTexto = validarArticulo(texto);
@@ -173,6 +184,15 @@ export default function VerLista() {
         <Boton texto="Agregar" alPresionar={agregar} cargando={agregando} />
       </View>
 
+      {compraRegistrada ? (
+        <View accessibilityLiveRegion="polite" style={{ gap: espacio.xs, backgroundColor: colores.azulClaro, borderRadius: radio.control, padding: espacio.m }}>
+          <Text style={{ fontFamily: fuente.seminegrita, fontSize: 16, color: colores.marcaTexto }}>{AVISO_COMPRA_REGISTRADA}</Text>
+          <Pressable accessibilityRole="link" onPress={() => router.push(`/finanzas/${compraRegistrada}` as Href)} hitSlop={8}
+            style={{ alignSelf: "flex-start", minHeight: tamano.toqueMinimo, justifyContent: "center" }}>
+            <Text style={{ fontFamily: fuente.seminegrita, fontSize: 16, color: colores.marcaTexto, textDecorationLine: "underline" }}>Ver gasto</Text>
+          </Pressable>
+        </View>
+      ) : null}
       {conPrecio ? (
         <View accessible accessibilityLiveRegion="polite" accessibilityLabel={`Total de lo tachado: ${formatear(dinero(total))}`}
           style={{ flexDirection: "row", justifyContent: "space-between", alignItems: "baseline", padding: espacio.l,
@@ -181,6 +201,7 @@ export default function VerLista() {
           <Text style={{ fontFamily: fuente.negrita, fontSize: 24, color: colores.marcaTexto }}>{formatear(dinero(total))}</Text>
         </View>
       ) : null}
+      {compra ? <Boton texto="Registrar como gasto" alPresionar={() => router.push(`/listas/${lista.id}/gasto` as Href)} /> : null}
 
       {articulos.length === 0 ? (
         <EstadoVacio icono="listas" titulo="La lista está vacía" texto="Escribe arriba lo primero que haga falta." />

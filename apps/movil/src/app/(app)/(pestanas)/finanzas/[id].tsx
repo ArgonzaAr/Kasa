@@ -1,13 +1,13 @@
 import { useState } from "react";
-import { Alert, Text, View } from "react-native";
-import { useLocalSearchParams } from "expo-router";
+import { Alert, Pressable, Text, View } from "react-native";
+import { router, useLocalSearchParams, type Href } from "expo-router";
 import { dinero, formatear } from "@kasa/compartido/dinero";
 import {
-  borradorDeDivision, borradorDeGasto, confirmacionBorrarGasto, detallePartes, nombreCategoria, nombrePersona, puedeEditarGasto, TODA_LA_CASA,
+  borradorDeDivision, borradorDeGasto, confirmacionBorrarGasto, textoAlBorrarCompra, textoDeLaLista, detallePartes, nombreCategoria, nombrePersona, puedeEditarGasto, TODA_LA_CASA,
   textoFechaGasto, type Gasto, type Rol,
 } from "@kasa/compartido/dominio";
 import { borrarGasto, editarGasto } from "@kasa/compartido/datos";
-import { espacio, radio } from "@kasa/compartido/tokens";
+import { espacio, radio, tamano } from "@kasa/compartido/tokens";
 import { Boton } from "../../../../componentes/Boton";
 import { BannerError, Esqueleto, EstadoVacio } from "../../../../componentes/Estados";
 import { AvisoError, Pantalla } from "../../../../componentes/Pantalla";
@@ -50,7 +50,7 @@ function Contenido({ id, yo, familiaId, rol }: { id: string; yo: string; familia
       </Pantalla>
     );
   }
-  const { gasto, partes, personas } = leido;
+  const { gasto, partes, compra, personas } = leido;
 
   if (editando) {
     return (
@@ -91,7 +91,8 @@ function Contenido({ id, yo, familiaId, rol }: { id: string; yo: string; familia
     }
   }
   // "¿Borrar este gasto? Está dividido entre… No se puede deshacer.": el título y el resto (RN-16).
-  const confirmarBorrar = () => Alert.alert("¿Borrar este gasto?", confirmacionBorrarGasto(partes, yo, personas).replace("¿Borrar este gasto? ", ""), [
+  const extra = compra ? textoAlBorrarCompra(compra.nombreLista, compra.cantidad) : null;
+  const confirmarBorrar = () => Alert.alert("¿Borrar este gasto?", confirmacionBorrarGasto(partes, yo, personas, extra).replace("¿Borrar este gasto? ", ""), [
     { text: "Cancelar", style: "cancel" },
     { text: "Borrar", style: "destructive", onPress: () => void borrar() },
   ]);
@@ -113,6 +114,15 @@ function Contenido({ id, yo, familiaId, rol }: { id: string; yo: string; familia
         {dato("Fecha", textoFechaGasto(gasto.fecha, hoy))}
         {gasto.nota ? dato("Nota", gasto.nota) : null}
         {gasto.creadoPor ? dato("Lo registró", nombrePersona(gasto.creadoPor, yo, personas)) : null}
+        {compra ? (
+          <Pressable accessibilityRole="link" accessibilityLabel={`Compra: ${textoDeLaLista(compra.nombreLista, compra.cantidad)}`}
+            onPress={() => router.push(`/listas/${compra.listaId}` as Href)} style={{ minHeight: tamano.toqueMinimo, justifyContent: "center" }}>
+            <Text style={{ fontFamily: fuente.normal, fontSize: 14, color: colores.secundario }}>Compra</Text>
+            <Text style={{ fontFamily: fuente.seminegrita, fontSize: 17, color: colores.marcaTexto, textDecorationLine: "underline" }}>
+              {textoDeLaLista(compra.nombreLista, compra.cantidad)}
+            </Text>
+          </Pressable>
+        ) : null}
       </View>
       {partes.length > 1 ? (
         <View style={{ gap: espacio.s }}>

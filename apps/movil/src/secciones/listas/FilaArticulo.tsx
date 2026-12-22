@@ -1,7 +1,8 @@
 import { useState } from "react";
+import { router, type Href } from "expo-router";
 import { Alert, Pressable, Text, View } from "react-native";
 import { espacio, radio, tamano, coloresIntegrante, textoSobreIntegrante } from "@kasa/compartido/tokens";
-import { cantidadATexto, leerPrecioYCantidad, precioATexto, textoPrecio, validarArticulo, type ErroresPrecio } from "@kasa/compartido/dominio";
+import { cantidadATexto, leerPrecioYCantidad, precioATexto, textoPrecio, TEXTO_EN_UN_GASTO, validarArticulo, type ErroresPrecio } from "@kasa/compartido/dominio";
 import type { Articulo, DatosArticulo, Persona } from "@kasa/compartido/datos";
 import { Campo } from "../../componentes/Campo";
 import { Boton } from "../../componentes/Boton";
@@ -31,7 +32,9 @@ export function FilaArticulo({ articulo: a, conPrecio, personas, alMarcar, alGua
   const quien = a.hecho ? a.hechoPor : a.agregadoPor;
   const persona = quien ? personas.get(quien) : undefined;
   const nombre = persona?.nombre ?? (quien ? "alguien que ya no está" : null);
-  const detalle = [conPrecio ? textoPrecio(a) : null, nombre ? `${a.hecho ? "Lo marcó" : "Lo agregó"} ${nombre}` : null]
+  // Ya se registró como gasto (SPEC 09): no se desmarca ni cambia de precio; lo impide la base.
+  const ligado = a.gastoId !== null;
+  const detalle = [conPrecio ? textoPrecio(a) : null, nombre ? `${a.hecho ? "Lo marcó" : "Lo agregó"} ${nombre}` : null, ligado ? TEXTO_EN_UN_GASTO : null]
     .filter(Boolean).join(". ");
 
   function abrir() {
@@ -57,7 +60,7 @@ export function FilaArticulo({ articulo: a, conPrecio, personas, alMarcar, alGua
   async function guardar() {
     const errorTexto = validarArticulo(texto);
     let cambios: Partial<DatosArticulo> = { texto };
-    if (conPrecio) {
+    if (conPrecio && !ligado) {
       const r = leerPrecioYCantidad(precio, cantidad);
       if ("error" in r) return setErrores({ texto: errorTexto, ...r.error });
       cambios = { ...cambios, ...r.valores };
@@ -78,7 +81,10 @@ export function FilaArticulo({ articulo: a, conPrecio, personas, alMarcar, alGua
       <View style={{ gap: espacio.m, padding: espacio.l, borderRadius: radio.tarjeta, borderWidth: 1.5, borderColor: colores.borde }}>
         <AvisoError mensaje={errores.general ?? null} />
         <Campo etiqueta="Artículo" value={texto} onChangeText={setTexto} error={errores.texto} maxLength={200} autoFocus />
-        {conPrecio ? (
+        {ligado ? (
+          <Text style={{ fontFamily: familia.normal, fontSize: 15, color: colores.secundario }}>Ya está en un gasto: su precio no cambia.</Text>
+        ) : null}
+        {conPrecio && !ligado ? (
           <View style={{ flexDirection: "row", gap: espacio.m }}>
             <View style={{ flex: 1 }}>
               <Campo etiqueta="Precio" keyboardType="decimal-pad" value={precio} onChangeText={setPrecio} error={errores.precio} placeholder="$0.00" />
@@ -101,8 +107,8 @@ export function FilaArticulo({ articulo: a, conPrecio, personas, alMarcar, alGua
   return (
     <View style={{ flexDirection: "row", alignItems: "center", gap: espacio.s, minHeight: 56, paddingLeft: espacio.m, paddingRight: espacio.xs,
       borderRadius: radio.tarjeta, backgroundColor: colores.superficie }}>
-      <Pressable accessibilityRole="checkbox" accessibilityState={{ checked: a.hecho }} accessibilityLabel={a.texto}
-        accessibilityHint={detalle || undefined} onPress={() => alMarcar(!a.hecho)}
+      <Pressable accessibilityRole="checkbox" accessibilityState={{ checked: a.hecho, disabled: ligado }} accessibilityLabel={a.texto}
+        accessibilityHint={detalle || undefined} disabled={ligado} onPress={() => alMarcar(!a.hecho)}
         style={{ flex: 1, flexDirection: "row", alignItems: "center", gap: espacio.m, minHeight: 48, paddingVertical: espacio.xs }}>
         <View style={{ width: 26, height: 26, borderRadius: 8, borderWidth: 2, alignItems: "center", justifyContent: "center",
           borderColor: a.hecho ? colores.marca : colores.secundario, backgroundColor: a.hecho ? colores.marca : "transparent" }}>
@@ -121,6 +127,14 @@ export function FilaArticulo({ articulo: a, conPrecio, personas, alMarcar, alGua
             backgroundColor: persona.color ? coloresIntegrante[persona.color].hex : colores.secundario }}>
           <Text style={{ color: textoSobreIntegrante, fontFamily: familia.negrita, fontSize: 13 }}>{(persona.nombre.trim()[0] ?? "?").toUpperCase()}</Text>
         </View>
+      ) : null}
+      {ligado ? (
+        <Pressable accessibilityRole="link" accessibilityLabel={`${TEXTO_EN_UN_GASTO}: ver el gasto de ${a.texto}`}
+          onPress={() => router.push(`/finanzas/${a.gastoId}` as Href)}
+          style={({ pressed }) => ({ minHeight: tamano.toqueMinimo, paddingHorizontal: espacio.s, borderRadius: radio.control, borderWidth: 1,
+            borderColor: colores.borde, alignItems: "center", justifyContent: "center", backgroundColor: pressed ? colores.azulClaro : "transparent" })}>
+          <Text style={{ fontFamily: familia.seminegrita, fontSize: 14, color: colores.marcaTexto }}>{TEXTO_EN_UN_GASTO}</Text>
+        </Pressable>
       ) : null}
       <Pressable accessibilityRole="button" accessibilityLabel={`Editar ${a.texto}`} onPress={abrir}
         style={({ pressed }) => ({ minWidth: tamano.toqueMinimo, minHeight: tamano.toqueMinimo, paddingHorizontal: espacio.m, borderRadius: radio.control,
