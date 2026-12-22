@@ -42,8 +42,10 @@ await correr('Portal: cuentas compartidas', async () => {
   await boton(ana, 'Guardar cuenta').click();
   await ana.waitForURL('**/finanzas/cuentas');
   await principal(ana).getByText('Cuenta guardada').waitFor();
-  ok(await principal(ana).getByText('Nómina •••• 1234').isVisible() && await principal(ana).getByText('$10,000.00').first().isVisible(),
-    'La lista dice "Nómina •••• 1234" y su saldo');
+  // El aviso "Cuenta guardada" sale antes de que la lista se vuelva a leer.
+  ok(Boolean(await esperar(async () => await principal(ana).getByText('Nómina •••• 1234').isVisible()
+    && await principal(ana).getByText('$10,000.00').first().isVisible(), 5000)),
+  'La lista dice "Nómina •••• 1234" y su saldo');
   ok(sql(`select ultimos4 from public.cuenta_compartida where familia_id = '${familiaId}'`) === '1234', 'En la base solo hay 4 dígitos');
   await ana.goto(WEB + '/finanzas/cuentas/nueva');
   await campo(ana, 'Nombre').fill('Ahorro');
