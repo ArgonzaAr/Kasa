@@ -186,9 +186,16 @@ export function detallePartes(o: { partes: readonly Parte[]; pagoId: string | nu
   });
 }
 
-/** Confirmación al borrar un gasto con división (RN-16). */
-export function confirmacionBorrarGasto(partes: readonly Parte[], yo: string, personas: Personas): string {
-  if (partes.length === 0) return "¿Borrar este gasto? No se puede deshacer.";
-  const nombres = listaNombres(partes.map((p) => nombreEnLista(p.usuarioId, yo, personas)));
-  return `¿Borrar este gasto? Está dividido entre ${nombres}. Al borrarlo se recalculan los saldos. No se puede deshacer.`;
+/**
+ * Confirmación al borrar un gasto con división (RN-16). `extra` agrega lo que pasa con lo
+ * demás, por ejemplo los artículos de una lista que vuelven a contar (SPEC 09).
+ */
+export function confirmacionBorrarGasto(partes: readonly Parte[], yo: string, personas: Personas, extra?: string | null): string {
+  const frases = ["¿Borrar este gasto?"];
+  if (partes.length > 0) {
+    frases.push(`Está dividido entre ${listaNombres(partes.map((p) => nombreEnLista(p.usuarioId, yo, personas)))}. Al borrarlo se recalculan los saldos.`);
+  }
+  if (extra) frases.push(extra);
+  frases.push("No se puede deshacer.");
+  return frases.join(" ");
 }

@@ -80,6 +80,7 @@ describe("esRepetible", () => {
     expect(esRepetible(`${URL_BASE}/rest/v1/rpc/guardar_evento`, "POST")).toBe(true);
     expect(esRepetible(`${URL_BASE}/rest/v1/rpc/guardar_gasto`, "POST")).toBe(true);
     expect(esRepetible(`${URL_BASE}/rest/v1/rpc/guardar_liquidacion`, "POST")).toBe(true);
+    expect(esRepetible(`${URL_BASE}/rest/v1/rpc/registrar_compra`, "POST")).toBe(true);
     expect(esRepetible(`${URL_BASE}/rest/v1/nota`, "POST")).toBe(false);
     expect(esRepetible(`${URL_BASE}/rest/v1/nota?id=eq.1`, "PATCH")).toBe(false);
     expect(esRepetible(`${URL_BASE}/rest/v1/rpc/aceptar_invitacion`, "POST")).toBe(false);

@@ -7,3 +7,4 @@ export * from "./finanzasPersonales";
 export * from "./gastos";
 export * from "./id";
 export * from "./saldos";
+export * from "./compras";

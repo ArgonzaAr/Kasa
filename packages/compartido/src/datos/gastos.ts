@@ -108,7 +108,12 @@ async function guardar(db: ClienteKasa, { id, familiaId, borrador, division }: D
     ...(division ? { p_division: divisionParaGuardar(division) } : {}),
   });
   if (error) fallar(error, "No se pudo guardar el gasto. Vuelve a intentarlo.");
-  const fila = data as unknown as FilaGasto & { division?: FilaParte[] };
+  return leerGastoGuardado(data);
+}
+
+/** Lo que devuelven guardar_gasto y registrar_compra: el gasto con sus partes. */
+export function leerGastoGuardado(data: unknown): GastoGuardado {
+  const fila = data as FilaGasto & { division?: FilaParte[] };
   const partes = Array.isArray(fila.division) ? fila.division.map(aParte) : [];
   return { gasto: { ...aGasto({ ...fila, division: undefined }), participantes: partes.length }, partes };
 }
@@ -129,7 +134,8 @@ function coincideDivision(partes: readonly Parte[], d: BorradorDivision | undefi
   });
 }
 
-const coincide = (g: Gasto, b: BorradorGasto): boolean =>
+/** ¿El gasto guardado tiene lo que dice el formulario? Para saber si un reintento encontró otra versión. */
+export const gastoCoincide = (g: Gasto, b: BorradorGasto): boolean =>
   g.montoCentavos === centavosDesdeTexto(b.monto) && g.categoriaId === b.categoriaId && (g.pagoUsuarioId ?? "") === b.pagoUsuarioId
   && g.beneficiarioId === b.beneficiarioId && g.fecha === b.fecha && (g.nota ?? "") === b.nota.trim();
 
@@ -141,7 +147,7 @@ const coincide = (g: Gasto, b: BorradorGasto): boolean =>
 export async function crearGasto(db: ClienteKasa, datos: DatosGasto): Promise<GastoGuardado> {
   revisar(datos);
   const guardado = await guardar(db, datos, true);
-  if (coincide(guardado.gasto, datos.borrador) && coincideDivision(guardado.partes, datos.division)) return guardado;
+  if (gastoCoincide(guardado.gasto, datos.borrador) && coincideDivision(guardado.partes, datos.division)) return guardado;
   try {
     return await guardar(db, datos, false);
   } catch (e) {
