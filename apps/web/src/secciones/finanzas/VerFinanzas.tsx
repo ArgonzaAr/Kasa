@@ -9,6 +9,7 @@ import { BannerError, Esqueleto, EstadoVacio } from "@/componentes/Estados";
 import { Icono } from "@/componentes/Icono";
 import { useCuenta } from "@/lib/cuenta";
 import { useHoy } from "@/secciones/calendario/datos";
+import { TarjetaCuentas } from "@/secciones/cuentas/TarjetaCuentas";
 import { TarjetaSaldos } from "@/secciones/saldos/TarjetaSaldos";
 import { tomarAviso, useGastosDelMes } from "./datos";
 import { ControlFinanzas } from "./ControlFinanzas";
@@ -89,6 +90,7 @@ function Contenido({ familiaId, yo, rol }: { familiaId: string; yo: string; rol:
               etiqueta={adulto ? (filtrado ? "Suma con estos filtros" : "Total del mes") : "Tus gastos"} />
           ) : null}
           {adulto ? <TarjetaSaldos yo={yo} familiaId={familiaId} vuelta={vuelta} /> : null}
+          {adulto ? <TarjetaCuentas familiaId={familiaId} vuelta={vuelta} /> : null}
           {adulto && (leido.gastos.length || filtrado) ? (
             <FiltrosGastos gastos={leido.gastos} categorias={leido.categorias} filtro={filtro} alCambiar={setFiltro}
               nombrar={(id) => nombrePersona(id, yo, leido.personas)} />

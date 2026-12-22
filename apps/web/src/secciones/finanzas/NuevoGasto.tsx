@@ -35,6 +35,7 @@ function Formulario({ yo, familiaId, rol, alTerminar }: { yo: string; familiaId:
       {opciones ? (
         <EditorGasto inicial={borradorNuevo({ yo, rol, categorias: opciones.categorias, hoy: claveDia(new Date()) })} rol={rol} yo={yo}
           categorias={opciones.categorias} integrantes={opciones.integrantes} nombrar={() => "Yo"} textoGuardar="Guardar gasto" alCancelar={salir}
+          cuentas={opciones.cuentas}
           division={esAdulto(rol)
             ? divisionPropuesta(opciones.predeterminada, opciones.integrantes.filter((i) => esAdulto(i.rol)).map((i) => i.id))
             : undefined}

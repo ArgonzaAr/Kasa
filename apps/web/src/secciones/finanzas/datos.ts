@@ -1,8 +1,8 @@
 "use client";
 import { useCallback, useEffect, useRef, useState } from "react";
-import type { Categoria, Gasto, Parte } from "@kasa/compartido/dominio";
+import type { Categoria, CuentaCompartida, Gasto, Parte } from "@kasa/compartido/dominio";
 import {
-  compraDeGasto, leerDivision, leerDivisionPredeterminada, leerGastosDelMes, leerResumenGastos, listarCategorias, listarIntegrantes, obtenerGasto,
+  compraDeGasto, leerDivision, leerDivisionPredeterminada, leerGastosDelMes, leerResumenGastos, listarCategorias, listarCuentas, listarIntegrantes, obtenerGasto,
   personasDeLaFamilia, type Integrante, type Persona, type ResumenGastos,
 } from "@kasa/compartido/datos";
 import { supabase } from "@/lib/supabase";
@@ -64,14 +64,18 @@ export function useGastosDelMes(familiaId: string, mes: string) {
  * dividir que usé (RF-37). null mientras carga.
  */
 export function useOpcionesGasto(familiaId: string, yo?: string) {
-  const [opciones, setOpciones] = useState<{ categorias: Categoria[]; integrantes: Integrante[]; predeterminada: unknown } | null>(null);
+  const [opciones, setOpciones] = useState<{
+    categorias: Categoria[]; integrantes: Integrante[]; predeterminada: unknown; cuentas: CuentaCompartida[];
+  } | null>(null);
   const [error, setError] = useState<string | null>(null);
   const recargar = useCallback(async () => {
     try {
-      const [categorias, integrantes, predeterminada] = await Promise.all([
+      // Las cuentas solo las ve un adulto; a un Menor la base le devuelve ninguna (SPEC 10).
+      const [categorias, integrantes, predeterminada, cuentas] = await Promise.all([
         listarCategorias(supabase(), familiaId), listarIntegrantes(supabase(), familiaId), yo ? leerDivisionPredeterminada(supabase(), yo) : null,
+        listarCuentas(supabase(), familiaId),
       ]);
-      setOpciones({ categorias, integrantes, predeterminada });
+      setOpciones({ categorias, integrantes, predeterminada, cuentas });
       setError(null);
     } catch (e) {
       setError((e as Error).message);

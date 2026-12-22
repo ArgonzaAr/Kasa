@@ -3,7 +3,7 @@ import { Pressable, Text, View } from "react-native";
 import { espacio, tamano } from "@kasa/compartido/tokens";
 import {
   claveDia, esAdulto, LARGO_NOTA_GASTO, NOMBRE_SIN_CATEGORIA, resumenDivision, TODA_LA_CASA, validarDivision, validarGasto,
-  type BorradorDivision, type BorradorGasto, type Categoria, type Rol,
+  nombreCuenta, type BorradorDivision, type BorradorGasto, type Categoria, type CuentaCompartida, type Rol,
 } from "@kasa/compartido/dominio";
 import type { Integrante } from "@kasa/compartido/datos";
 import { Boton } from "../../componentes/Boton";
@@ -27,13 +27,15 @@ interface Props {
   textoGuardar: string;
   /** Cómo se divide al abrir (SPEC 08). Sin ella, no se ofrece dividir (un Menor). */
   division?: BorradorDivision;
+  /** Las cuentas compartidas (SPEC 10). Sin ellas, o si el borrador no trae cuenta, no se ofrece Desde qué cuenta. */
+  cuentas?: CuentaCompartida[];
   /** `hoy` es el día del dispositivo al guardar. */
   alGuardar: (b: BorradorGasto, hoy: string, division?: BorradorDivision) => Promise<void>;
   alCancelar: () => void;
 }
 
 /** Formulario de un gasto (nuevo o editado). Solo el monto es obligatorio. Si guardar falla, lo escrito se queda. Igual que en web. */
-export function EditorGasto({ inicial, rol, yo, categorias, integrantes, nombrar, editando = false, textoGuardar, division: divisionInicial, alGuardar, alCancelar }: Props) {
+export function EditorGasto({ inicial, rol, yo, categorias, integrantes, nombrar, editando = false, textoGuardar, division: divisionInicial, cuentas = [], alGuardar, alCancelar }: Props) {
   const { colores } = useTema();
   const [campos, setCampos] = useState(inicial);
   const [division, setDivision] = useState(divisionInicial);
@@ -105,6 +107,10 @@ export function EditorGasto({ inicial, rol, yo, categorias, integrantes, nombrar
           {adulto ? (
             <Elegir etiqueta="Para quién" valor={campos.beneficiarioId ?? ""} opciones={para} alCambiar={(v) => cambiar({ beneficiarioId: v || null })}
               ayuda={menor ? `${menor.nombre} podrá ver este gasto.` : undefined} />
+          ) : null}
+          {adulto && campos.cuentaId !== undefined && cuentas.length > 0 ? (
+            <Elegir etiqueta="Desde qué cuenta" valor={campos.cuentaId ?? ""} alCambiar={(v) => cambiar({ cuentaId: v || null })}
+              opciones={[{ valor: "", texto: "Ninguna" }, ...cuentas.map((c) => ({ valor: c.id, texto: nombreCuenta(c) }))]} />
           ) : null}
           {division && adulto ? (
             <CampoDivision valor={division} alCambiar={setDivision} personas={dividen} monto={campos.monto} pagoId={campos.pagoUsuarioId} />
