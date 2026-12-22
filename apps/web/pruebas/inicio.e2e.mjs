@@ -1,5 +1,5 @@
-// Inicio en el portal (SPEC 04): resumen del día con Calendario de hoy y mañana, Listas
-// activas y Notas; familia recién creada con Invitar; en vivo entre dos personas; lo
+// Inicio en el portal (SPEC 04 y 16): resumen del día con Quién tiene qué hoy, Hoy y mañana,
+// Falta del súper, Listas activas y Notas; familia recién creada con Invitar; en vivo entre dos personas; lo
 // Personal de otro no aparece; cumpleaños automático que no se toca; Menor; Finanzas solo
 // para adultos (lo demás de Finanzas se prueba en finanzas.e2e.mjs).
 // Contra Supabase local (base, Auth y Realtime). Requisitos y variables: ver comun.mjs.
@@ -31,7 +31,7 @@ const visible = async (loc) => (await loc.filter({ visible: true }).count()) > 0
 const aparece = async (loc) => Boolean(await esperar(() => visible(loc), 10000));
 const vuelveAInicio = async (p) => {
   await irA(p, 'Inicio');
-  await bloque(p, 'Calendario').waitFor();
+  await bloque(p, 'Hoy y mañana').waitFor();
 };
 
 await correr('Portal: inicio', async () => {
@@ -46,7 +46,7 @@ await correr('Portal: inicio', async () => {
   ok(await ana.getByText(fechaDeHoy(), { exact: true }).isVisible(), `El encabezado muestra la fecha de hoy: "${fechaDeHoy()}"`);
   ok(await ana.getByText(/^Eres Administrador\.$/).isVisible(), 'Y dice "Eres Administrador."');
   ok(await ana.getByText(/llegan? pronto/i).filter({ visible: true }).count() === 0, 'Inicio ya no dice "llega pronto"');
-  ok(!(await visible(ana.getByRole('region', { name: 'Calendario', exact: true }))),
+  ok(!(await visible(ana.getByRole('region', { name: 'Hoy y mañana', exact: true }))),
     'Quien administra una familia sin nadie más y sin nada ve solo el estado de Invitar');
   await ana.getByRole('link', { name: 'Invitar a tu familia' }).click();
   await ana.waitForURL('**/familia/invitar');
@@ -59,19 +59,23 @@ await correr('Portal: inicio', async () => {
   const posadaId = evento(anaId, 'Posada de la cuadra', 0);
   ok(Boolean(await esperar(() => visible(dentro(ana, 'Hoy', 'Posada de la cuadra')), 10000)),
     'Un evento de hoy aparece en Hoy, sin recargar, y deja atrás el estado de Invitar');
-  const lista = insertar(`insert into public.lista (familia_id, duenio_id, visibilidad, nombre, tipo) values ('${familiaId}', '${anaId}', 'familiar', 'Súper de la semana', 'compras') returning id`);
+  // La familia nace con su lista Súper (Compras): es la que usa Falta del súper.
+  const lista = sql(`select id from public.lista where familia_id = '${familiaId}' and nombre = 'Súper'`);
   sql(`insert into public.articulo_lista (lista_id, texto) values ('${lista}', 'Leche')`);
   sql(`insert into public.nota (familia_id, duenio_id, visibilidad, titulo, contenido, fijada, actualizado_en)
     values ('${familiaId}', '${anaId}', 'familiar', 'Clave del wifi', '{"tipo":"texto","texto":"kasa-2026"}', true, now() - interval '30 days')`);
   sql(`insert into public.nota (familia_id, duenio_id, visibilidad, titulo, contenido) values ('${familiaId}', '${anaId}', 'familiar', 'Recado de hoy', '{"tipo":"texto","texto":"Pasar por pan"}')`);
   await ana.reload();
-  await bloque(ana, 'Calendario').waitFor();
-  ok(await aparece(dentro(ana, 'Listas activas', 'Súper de la semana')) && await visible(dentro(ana, 'Listas activas', '1 pendiente')),
+  await bloque(ana, 'Hoy y mañana').waitFor();
+  ok(await aparece(dentro(ana, 'Listas activas', 'Súper')) && await visible(dentro(ana, 'Listas activas', '1 pendiente')),
     'La lista con un pendiente aparece en Listas activas y dice cuántos le faltan');
   await dentro(ana, 'Notas', 'Recado de hoy').first().waitFor();
   const notas = await bloque(ana, 'Notas').getByRole('heading', { level: 3 }).allInnerTexts();
   ok(notas[0] === 'Clave del wifi' && notas[1] === 'Recado de hoy', `La nota fijada sale antes que una más reciente sin fijar: ${notas.join(', ')}`);
   ok(await dentro(ana, 'Mañana', 'Nada para mañana').isVisible(), 'Mañana tiene su propio recuadro, vacío por ahora');
+  ok(await aparece(dentro(ana, 'Falta del súper', 'Leche')), 'Falta del súper muestra lo pendiente de la lista de Compras (SPEC 16)');
+  ok(await aparece(dentro(ana, 'Quién tiene qué hoy', 'Posada de la cuadra, todo el día')) && await visible(dentro(ana, 'Quién tiene qué hoy', 'Tú')),
+    'Quién tiene qué hoy: la tarjeta de Ana dice "Tú" y lo que le toca');
   await ana.screenshot({ path: join(SALIDA, 'inicio-bloques.png'), fullPage: true });
 
   seccion('En vivo con otra persona');
@@ -81,7 +85,7 @@ await correr('Portal: inicio', async () => {
   sql(`update public.usuario set color = 'verde' where id = '${luisId}'`);
   const luis = await entrar(correoLuis, 'casa1234', await contexto(ANCHO));
   await luis.waitForURL('**/inicio');
-  await bloque(luis, 'Calendario').waitFor();
+  await bloque(luis, 'Hoy y mañana').waitFor();
   ok(await aparece(dentro(luis, 'Hoy', 'Posada de la cuadra')), 'Luis ve en su Inicio el evento familiar de Ana');
   evento(luisId, 'Cena en casa de los abuelos', 1);
   ok(Boolean(await esperar(() => visible(dentro(ana, 'Mañana', 'Cena en casa de los abuelos')), 10000)),
@@ -91,9 +95,9 @@ await correr('Portal: inicio', async () => {
   await esperar(() => visible(dentro(luis, 'Hoy', 'Dentista de Luis')), 10000);
   await ana.reload();
   await dentro(ana, 'Mañana', 'Cena en casa de los abuelos').first().waitFor();
-  ok(await visible(dentro(luis, 'Hoy', 'Dentista de Luis')) && !(await visible(dentro(ana, 'Calendario', 'Dentista de Luis'))),
+  ok(await visible(dentro(luis, 'Hoy', 'Dentista de Luis')) && !(await visible(dentro(ana, 'Hoy y mañana', 'Dentista de Luis'))),
     'El evento personal de Luis sale en su Inicio y nunca en el de Ana');
-  ok(!(await visible(dentro(ana, 'Calendario', 'Fiesta de pasado mañana'))), 'Un evento de pasado mañana no aparece en Inicio');
+  ok(!(await visible(dentro(ana, 'Hoy y mañana', 'Fiesta de pasado mañana'))), 'Un evento de pasado mañana no aparece en Inicio');
 
   seccion('Cumpleaños y eventos');
   sql(`update public.usuario set fecha_nacimiento = '1990-${dia(0).slice(5)}' where id = '${luisId}'`);
@@ -109,9 +113,10 @@ await correr('Portal: inicio', async () => {
 
   seccion('Listas en vivo');
   sql(`update public.articulo_lista set hecho = true where lista_id = '${lista}'`);
-  ok(Boolean(await esperar(async () => !(await visible(dentro(ana, 'Listas activas', 'Súper de la semana'))), 10000)),
+  ok(Boolean(await esperar(async () => !(await visible(dentro(ana, 'Listas activas', 'Súper'))), 10000)),
     'Al tachar el último pendiente, la lista sale de Listas activas sin recargar');
   ok(await dentro(ana, 'Listas activas', 'Todo hecho en tus listas').isVisible(), 'Y el bloque dice que todo está hecho');
+  ok(await aparece(dentro(ana, 'Falta del súper', 'Ya está todo comprado.')), 'Y Falta del súper dice "Ya está todo comprado." sin recargar');
 
   seccion('Menor y Finanzas');
   const correoSofi = await cuentaConfirmada('Sofia');
@@ -119,14 +124,29 @@ await correr('Portal: inicio', async () => {
   sql(`insert into public.membresia (usuario_id, familia_id, rol) values ('${sofiId}', '${familiaId}', 'menor')`);
   const sofi = await entrar(correoSofi, 'casa1234', await contexto(ANCHO));
   await sofi.waitForURL('**/inicio');
-  await bloque(sofi, 'Calendario').waitFor();
+  await bloque(sofi, 'Hoy y mañana').waitFor();
   ok(await aparece(dentro(sofi, 'Hoy', 'Posada de la cuadra')) && await aparece(dentro(sofi, 'Notas', 'Clave del wifi'))
     && await sofi.getByText(/^Eres Menor\.$/).isVisible(),
   'Sofía (Menor) ve los bloques con lo familiar');
-  ok(!(await visible(sofi.getByRole('link', { name: 'Invitar a tu familia' }))) && !(await visible(dentro(sofi, 'Calendario', 'Dentista de Luis'))),
+  ok(!(await visible(sofi.getByRole('link', { name: 'Invitar a tu familia' }))) && !(await visible(dentro(sofi, 'Hoy y mañana', 'Dentista de Luis'))),
     'Sin el estado de Invitar y sin lo personal de otros');
   ok(await aparece(dentro(ana, 'Finanzas', 'Todavía no hay gastos este mes')) && await bloque(ana, 'Finanzas').getByRole('link', { name: 'Registrar gasto' }).isVisible(),
     'Ana ve el bloque de Finanzas, vacío y con Registrar gasto');
   ok(await sofi.getByRole('main').filter({ visible: true }).getByText(/finanzas|gasto/i).count() === 0, 'El Inicio de Sofía (Menor) no muestra nada de Finanzas');
   await sofi.screenshot({ path: join(SALIDA, 'inicio-menor.png'), fullPage: true });
+
+  seccion('Quién tiene qué hoy (SPEC 16)');
+  // Solo la junta en el día: lo de todo el día de antes contaría primero.
+  sql(`delete from public.evento where familia_id = '${familiaId}' or duenio_id in ('${anaId}', '${luisId}')`);
+  sql(`update public.usuario set fecha_nacimiento = null where id = '${luisId}'`);
+  const junta = insertar(`insert into public.evento (familia_id, duenio_id, visibilidad, titulo, inicio, todo_el_dia)
+    values ('${familiaId}', '${anaId}', 'familiar', 'Junta escolar', timestamptz '${dia(0)} 19:00 ${ZONA}', false) returning id`);
+  sql(`insert into public.evento_participante (evento_id, usuario_id) values ('${junta}', '${anaId}'), ('${junta}', '${luisId}')`);
+  await ana.reload();
+  const tarjeta = (p, nombre) => bloque(p, 'Quién tiene qué hoy').getByRole('listitem').filter({ hasText: nombre });
+  ok(Boolean(await esperar(async () => (await tarjeta(ana, 'Tú').innerText()).includes('Junta escolar a las 19:00'), 10000))
+    && (await tarjeta(ana, 'Luis').innerText()).includes('Junta escolar a las 19:00'),
+  'Con la junta a las 19:00 para Ana y Luis, las dos tarjetas lo dicen');
+  ok((await tarjeta(ana, 'Sofia').innerText()).includes('Día libre'), 'Y la de Sofía dice "Día libre"');
+  await ana.screenshot({ path: join(SALIDA, 'inicio-quien.png'), fullPage: true });
 });

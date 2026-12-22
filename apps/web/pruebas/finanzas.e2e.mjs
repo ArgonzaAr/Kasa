@@ -146,7 +146,7 @@ await correr('Portal: finanzas', async () => {
   await ana.route('**/rest/v1/rpc/resumen_gastos', (r) => r.fulfill({ status: 400, contentType: 'application/json', body: '{"message":"x","code":"XX000"}' }));
   await ana.reload();
   await region(ana, 'Finanzas').getByRole('button', { name: 'Reintentar' }).waitFor();
-  ok(Boolean(await esperar(async () => await region(ana, 'Calendario').getByRole('button', { name: 'Reintentar' }).count() === 0
+  ok(Boolean(await esperar(async () => await region(ana, 'Hoy y mañana').getByRole('button', { name: 'Reintentar' }).count() === 0
     && await region(ana, 'Notas').getByText('Todavía no hay notas').count() === 1, 10000)), 'Si Finanzas falla, los demás bloques se siguen viendo');
   await ana.unroute('**/rest/v1/rpc/resumen_gastos');
   await region(ana, 'Finanzas').getByRole('button', { name: 'Reintentar' }).click();

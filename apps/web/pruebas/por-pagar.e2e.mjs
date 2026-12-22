@@ -57,7 +57,8 @@ await correr('Portal: cuentas por pagar', async () => {
   await irA(ana, 'Inicio');
   const bloque = principal(ana).getByRole('region', { name: 'Por pagar' });
   await bloque.waitFor();
-  ok(/Gas, \$50\.00[\s\S]*Vencida[\s\S]*Luz, \$620\.00/.test(await bloque.innerText()), 'Inicio muestra lo vencido y lo que vence en 7 días');
+  ok(/Gas[\s\S]*Vencida[\s\S]*\$50\.00[\s\S]*Luz[\s\S]*\$620\.00/.test(await bloque.innerText()), 'Inicio muestra lo vencido y lo que vence en 7 días');
+  ok(await bloque.getByRole('link', { name: 'Ver las finanzas de la casa' }).isVisible(), 'La tarjeta azul tiene Ver las finanzas de la casa (SPEC 16)');
 
   seccion('Avisos (RF-44)');
   sql('select privado.avisar_pagos()');
