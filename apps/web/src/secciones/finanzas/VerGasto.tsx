@@ -5,7 +5,7 @@ import { useParams, useRouter } from "next/navigation";
 import { dinero, formatear } from "@kasa/compartido/dinero";
 import {
   borradorDeDivision, borradorDeGasto, confirmacionBorrarGasto, textoAlBorrarCompra, textoDeLaLista, detallePartes, nombreCategoria, nombrePersona, puedeEditarGasto, TODA_LA_CASA,
-  textoFechaGasto, type Gasto, type Rol,
+  textoFechaGasto, textoPagadoDesde, type Gasto, type Rol,
 } from "@kasa/compartido/dominio";
 import { borrarGasto, editarGasto } from "@kasa/compartido/datos";
 import { AvisoError, Boton, estilos } from "@/componentes/Formulario";
@@ -55,7 +55,7 @@ function Contenido({ id, yo, familiaId, rol }: { id: string; yo: string; familia
         <h1 className={f.titulo}>Editar gasto</h1>
         <EditorGasto inicial={borradorDeGasto(editando)} rol={rol} yo={yo} categorias={opciones.categorias} integrantes={opciones.integrantes}
           nombrar={(x) => nombrePersona(x, yo, personas)} editando textoGuardar="Guardar cambios" alCancelar={() => setEditando(null)}
-          division={borradorDeDivision(partes)}
+          division={borradorDeDivision(partes)} cuentas={opciones.cuentas}
           alGuardar={async (borrador, dia, division) => {
             await editarGasto(supabase(), { id, familiaId, borrador, hoy: dia, division });
             dejarAviso("Gasto guardado");
@@ -105,6 +105,12 @@ function Contenido({ id, yo, familiaId, rol }: { id: string; yo: string; familia
         <div><dt>Fecha</dt><dd>{textoFechaGasto(gasto.fecha, hoy)}</dd></div>
         {gasto.nota ? <div><dt>Nota</dt><dd>{gasto.nota}</dd></div> : null}
         {gasto.creadoPor ? <div><dt>Lo registró</dt><dd>{nombrePersona(gasto.creadoPor, yo, personas)}</dd></div> : null}
+        {gasto.cuentaId ? (() => {
+          const cuenta = opciones.cuentas.find((c) => c.id === gasto.cuentaId);
+          return cuenta ? (
+            <div><dt>Cuenta</dt><dd><Link className={f.enlaceDato} href={`/finanzas/cuentas/${cuenta.id}`}>{textoPagadoDesde(cuenta)}</Link></dd></div>
+          ) : null;
+        })() : null}
         {compra ? (
           <div><dt>Compra</dt><dd><Link className={f.enlaceDato} href={`/listas/${compra.listaId}`}>{textoDeLaLista(compra.nombreLista, compra.cantidad)}</Link></dd></div>
         ) : null}

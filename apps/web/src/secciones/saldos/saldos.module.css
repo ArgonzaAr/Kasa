@@ -90,3 +90,11 @@
   gap: 8px;
   font-size: 17px;
 }
+/* Una fila que es enlace (SPEC 10) */
+.filaEnlace {
+  color: var(--kasa-tinta);
+  text-decoration: none;
+}
+.filaEnlace:hover {
+  background: var(--kasa-azul-claro);
+}
