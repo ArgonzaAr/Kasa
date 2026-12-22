@@ -7,6 +7,7 @@ import {
   eventosDeHoyYManiana, listasActivas, mesDe, nombreMes, nombreVisibilidadNota, sumarMeses, textoPendientes, ultimasNotas, yaPaso, type Nota,
 } from "@kasa/compartido/dominio";
 import { espacio, radio, tamano } from "@kasa/compartido/tokens";
+import { estadoEfectivo, montoPorPagar, resumenParaInicio, textoVencimiento, type CuentaPorPagar } from "@kasa/compartido/dominio";
 import { BannerError, Esqueleto } from "../../componentes/Estados";
 import { Fila } from "../../componentes/Opciones";
 import { useTema, familia } from "../../tema";
@@ -172,6 +173,30 @@ export function BloqueFinanzas({ lectura, hoy }: { lectura: Lectura<ResumenGasto
           </Text>
         </Pressable>
       )}
+    </Bloque>
+  );
+}
+
+/** Por pagar (RF-11, SPEC 11), solo adultos: lo vencido y lo que vence en 7 días. Sin nada, no se muestra. Igual que en web. */
+export function BloquePorPagar({ lectura, hoy }: { lectura: Lectura<CuentaPorPagar[]>; hoy: string }) {
+  const { colores } = useTema();
+  const r = lectura.datos ? resumenParaInicio(lectura.datos, hoy) : null;
+  if (r && r.visibles.length === 0 && !lectura.error) return null;
+  return (
+    <Bloque titulo="Por pagar" ver={{ texto: "Ver todo", ruta: "/finanzas/por-pagar" }}>
+      <Estado lectura={lectura} etiqueta="Cargando lo que hay por pagar" />
+      {r ? (
+        <View style={{ gap: espacio.s }}>
+          {r.visibles.map((c) => {
+            const vencida = estadoEfectivo(c, hoy) === "vencida";
+            return (
+              <Fila key={c.id} titulo={`${c.nombre}, ${montoPorPagar(c)}`} detalle={`${vencida ? "Vencida. " : ""}${textoVencimiento(c, hoy)}`}
+                alPresionar={() => ir(`/finanzas/por-pagar/${c.id}`)} />
+            );
+          })}
+          {r.mas ? <Text style={{ fontFamily: familia.normal, fontSize: 15, color: colores.secundario }}>y {r.mas} más</Text> : null}
+        </View>
+      ) : null}
     </Bloque>
   );
 }
