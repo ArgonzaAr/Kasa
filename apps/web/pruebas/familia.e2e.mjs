@@ -12,8 +12,7 @@
 import { join } from 'node:path';
 import {
   WEB, SALIDA, esLocal, ok, seccion, sql, t, correoDe, esperar, cuentaConfirmada, correoRecibido,
-  navegador, contexto, entrar, navegacion, irA, textoAlerta, correr,
-} from './comun.mjs';
+  navegador, contexto, entrar, navegacion, irA, textoAlerta, correr, pronto } from './comun.mjs';
 
 const familiaDe = (nombre) => `(select m.familia_id from membresia m join usuario u on u.id=m.usuario_id where u.nombre='${nombre}' order by m.desde desc limit 1)`;
 const rolDe = (nombre, familiaDeQuien) => sql(`select m.rol from membresia m join usuario u on u.id=m.usuario_id where u.nombre='${nombre}' and m.familia_id=${familiaDe(familiaDeQuien)} limit 1`);
@@ -41,11 +40,11 @@ await correr('Portal: flujos 1, 2 y 7', async () => {
   await ana.getByLabel('Correo').fill(anaCorreo);
   await ana.getByLabel('Contraseña').fill('corta');
   await ana.getByRole('button', { name: 'Crear cuenta' }).click();
-  ok(await ana.getByRole('alert').first().isVisible(), 'Crear cuenta rechaza una contraseña débil');
+  ok(await pronto(async () => await ana.getByRole('alert').first().isVisible()), 'Crear cuenta rechaza una contraseña débil');
   await ana.getByLabel('Contraseña').fill('casa1234');
   await ana.getByRole('button', { name: 'Crear cuenta' }).click();
   await ana.waitForURL('**/revisa-tu-correo**');
-  ok(await ana.getByText(anaCorreo).isVisible(), 'Ana crea su cuenta y se le pide revisar su correo');
+  ok(await pronto(async () => await ana.getByText(anaCorreo).isVisible()), 'Ana crea su cuenta y se le pide revisar su correo');
 
   // Antes de confirmar no puede entrar (en otra pestaña, para no perder el verificador PKCE).
   const anaSinConfirmar = await entrar(anaCorreo);
@@ -76,10 +75,10 @@ await correr('Portal: flujos 1, 2 y 7', async () => {
   const msjExiste = await textoAlerta(otraVez);
   ok(msjExiste === 'Ya existe una cuenta con ese correo.' && otraVez.url().includes('/crear-cuenta'),
     'Crear cuenta con un correo ya confirmado avisa y no manda a Revisa tu correo: ' + msjExiste);
-  ok(await otraVez.getByRole('link', { name: 'Iniciar sesión' }).isVisible()
-    && await otraVez.getByRole('link', { name: 'Recuperar contraseña' }).isVisible(),
+  ok(await pronto(async () => await otraVez.getByRole('link', { name: 'Iniciar sesión' }).isVisible()
+    && await otraVez.getByRole('link', { name: 'Recuperar contraseña' }).isVisible()),
   'El aviso ofrece Iniciar sesión y Recuperar contraseña');
-  ok(await otraVez.getByLabel('Correo').inputValue() === anaCorreo && await otraVez.getByRole('button', { name: 'Crear cuenta' }).isEnabled(),
+  ok(await pronto(async () => await otraVez.getByLabel('Correo').inputValue() === anaCorreo && await otraVez.getByRole('button', { name: 'Crear cuenta' }).isEnabled()),
     'Lo escrito se conserva y el botón deja de cargar');
   await otraVez.getByRole('link', { name: 'Recuperar contraseña' }).click();
   await otraVez.waitForURL('**/recuperar');
@@ -92,7 +91,7 @@ await correr('Portal: flujos 1, 2 y 7', async () => {
   await ana.waitForURL('**/inicio');
   await navegacion(ana).getByText('Familia Prueba').waitFor();
   ok(true, 'Ana crea la familia y ve su inicio');
-  ok(await ana.getByText(/^Eres Administrador/).isVisible(), 'Quien crea la familia es Administrador');
+  ok(await pronto(async () => await ana.getByText(/^Eres Administrador/).isVisible()), 'Quien crea la familia es Administrador');
 
   // Invitar se abre desde Perfil (solo para quien puede). Se espera a Perfil: Inicio tiene
   // su propio "Invitar a tu familia" y queda oculto en el DOM (cacheComponents).
@@ -105,7 +104,7 @@ await correr('Portal: flujos 1, 2 y 7', async () => {
   ok(/^[A-HJ-NP-Z2-9]{6}$/.test(codigo ?? ''), 'Código creado: ' + codigo);
   const segundos = Number(sql(`select extract(epoch from vence_en - creada_en)::int from invitacion where codigo='${codigo}'`));
   ok(segundos === 86400, `La invitación vence a las 24 horas de crearse (${segundos} s)`);
-  ok(await ana.getByText(/^Vence el /).isVisible(), 'La pantalla muestra cuándo vence: ' + await ana.getByText(/^Vence el /).innerText());
+  ok(await pronto(async () => await ana.getByText(/^Vence el /).isVisible()), 'La pantalla muestra cuándo vence: ' + await ana.getByText(/^Vence el /).innerText());
 
   const luis = await entrar(await cuentaConfirmada('Luis'));
   await luis.waitForURL('**/empezar');
@@ -115,14 +114,14 @@ await correr('Portal: flujos 1, 2 y 7', async () => {
   ok(true, 'Código inexistente explica el error: ' + await textoAlerta(luis));
   await luis.goto(WEB + '/i/' + codigo);
   await luis.waitForURL('**/unirme?codigo=' + codigo);
-  ok(await luis.getByLabel('Código').inputValue() === codigo, 'El enlace /i/CÓDIGO llena el código');
+  ok(await pronto(async () => await luis.getByLabel('Código').inputValue() === codigo), 'El enlace /i/CÓDIGO llena el código');
   await luis.getByRole('button', { name: 'Unirme' }).click();
   await luis.waitForURL('**/inicio');
   await navegacion(luis).getByText('Familia Prueba').waitFor();
-  ok(await luis.getByText(/^Eres Miembro/).isVisible(), 'Luis se une como Miembro');
+  ok(await pronto(async () => await luis.getByText(/^Eres Miembro/).isVisible()), 'Luis se une como Miembro');
   await irA(luis, 'Familia y ajustes');
   await luis.getByRole('link', { name: /Mi familia/ }).waitFor();
-  ok(!(await luis.getByRole('link', { name: /Invitar/ }).isVisible()), 'Un Miembro no ve Invitar en Perfil');
+  ok(await pronto(async () => !(await luis.getByRole('link', { name: /Invitar/ }).isVisible())), 'Un Miembro no ve Invitar en Perfil');
 
   const beto = await entrar(await cuentaConfirmada('Beto'));
   await beto.waitForURL('**/empezar');
@@ -160,12 +159,12 @@ await correr('Portal: flujos 1, 2 y 7', async () => {
   await ana.getByLabel('Usuario').fill('So');
   await ana.getByLabel('Contraseña').fill('sofi1234');
   await ana.getByRole('button', { name: 'Crear cuenta' }).click();
-  ok(await ana.getByText(/De 3 a 30 letras/).isVisible(), 'Un usuario de 2 letras se rechaza');
+  ok(await pronto(async () => await ana.getByText(/De 3 a 30 letras/).isVisible()), 'Un usuario de 2 letras se rechaza');
   await ana.getByLabel('Usuario').fill(usr);
   await ana.getByRole('button', { name: 'Crear cuenta' }).click();
   await ana.waitForURL('**/familia');
   await ana.getByRole('button', { name: /Sofía/ }).waitFor();
-  ok(await ana.getByRole('button', { name: /Sofía.*Menor/ }).isVisible(), 'Ana crea la cuenta de Sofía con usuario y contraseña; aparece como Menor');
+  ok(await pronto(async () => await ana.getByRole('button', { name: /Sofía.*Menor/ }).isVisible()), 'Ana crea la cuenta de Sofía con usuario y contraseña; aparece como Menor');
   const colores = { ana: colorDe('Ana'), luis: colorDe('Luis'), sofia: colorDe('Sofía') };
   ok(!!colores.sofia && colores.sofia !== colores.ana && colores.sofia !== colores.luis,
     `Sin elegir color, Sofía recibe uno que nadie usa (RN-18): ${JSON.stringify(colores)}`);
@@ -176,28 +175,28 @@ await correr('Portal: flujos 1, 2 y 7', async () => {
   await sofia.waitForURL('**/inicio');
   await sofia.getByText(/^Eres Menor/).waitFor();
   ok(true, 'Sofía entra con su usuario (sin correo) y es Menor');
-  ok(await navegacion(sofia).getByRole('link', { name: 'Finanzas', exact: true }).isVisible(), 'El Menor también tiene la navegación (Finanzas le mostrará solo lo suyo)');
+  ok(await pronto(async () => await navegacion(sofia).getByRole('link', { name: 'Finanzas', exact: true }).isVisible()), 'El Menor también tiene la navegación (Finanzas le mostrará solo lo suyo)');
   await irA(sofia, 'Finanzas');
   await sofia.getByRole('heading', { name: /Aún no hay gastos en/ }).waitFor();
-  ok(await sofia.getByText('Aquí verás lo que gastas y lo que se compra para ti.').isVisible(), 'En Finanzas al Menor se le describen solo sus gastos');
+  ok(await pronto(async () => await sofia.getByText('Aquí verás lo que gastas y lo que se compra para ti.').isVisible()), 'En Finanzas al Menor se le describen solo sus gastos');
   await irA(sofia, 'Familia y ajustes');
   await sofia.getByRole('link', { name: /Mi familia/ }).waitFor();
-  ok(!(await sofia.getByRole('link', { name: /Invitar/ }).isVisible()), 'El Menor no ve Invitar en Perfil');
+  ok(await pronto(async () => !(await sofia.getByRole('link', { name: /Invitar/ }).isVisible())), 'El Menor no ve Invitar en Perfil');
   await sofia.goto(WEB + '/familia');
   await sofia.getByRole('img', { name: 'Foto de Ana' }).waitFor();
-  ok(!(await sofia.getByRole('link', { name: 'Agregar a un Menor' }).isVisible()) && !(await sofia.getByRole('link', { name: 'Invitar a alguien' }).isVisible()),
+  ok(await pronto(async () => !(await sofia.getByRole('link', { name: 'Agregar a un Menor' }).isVisible()) && !(await sofia.getByRole('link', { name: 'Invitar a alguien' }).isVisible())),
     'En Mi familia el Menor no ve Invitar ni Agregar a un Menor');
-  ok(await sofia.getByRole('button', { name: /Ana/ }).count() === 0, 'El Menor no puede abrir las acciones de otros integrantes');
+  ok(await pronto(async () => await sofia.getByRole('button', { name: /Ana/ }).count() === 0), 'El Menor no puede abrir las acciones de otros integrantes');
   // La interfaz solo oculta: la base y la función son la barrera.
   await sofia.goto(WEB + '/familia/invitar');
   await sofia.getByRole('button', { name: 'Crear invitación' }).click();
-  ok((await textoAlerta(sofia)).length > 0 && await sofia.locator('[data-codigo]').count() === 0, 'Aunque abra la dirección, el Menor no puede crear invitaciones');
+  ok(await pronto(async () => (await textoAlerta(sofia)).length > 0 && await sofia.locator('[data-codigo]').count() === 0), 'Aunque abra la dirección, el Menor no puede crear invitaciones');
   await sofia.goto(WEB + '/familia/agregar-menor');
   await sofia.getByLabel('Nombre', { exact: true }).fill('Hack');
   await sofia.getByLabel('Usuario').fill('hack' + (t % 1000));
   await sofia.getByLabel('Contraseña').fill('hack1234');
   await sofia.getByRole('button', { name: 'Crear cuenta' }).click();
-  ok((await textoAlerta(sofia)).length > 0 && sql(`select count(*) from usuario where nombre='Hack'`) === '0', 'Aunque abra la dirección, el Menor no puede crear cuentas');
+  ok(await pronto(async () => (await textoAlerta(sofia)).length > 0 && sql(`select count(*) from usuario where nombre='Hack'`) === '0'), 'Aunque abra la dirección, el Menor no puede crear cuentas');
 
   await ana.getByRole('button', { name: /Sofía/ }).click();
   await ana.getByRole('link', { name: 'Cambiar contraseña' }).click();
@@ -219,14 +218,14 @@ await correr('Portal: flujos 1, 2 y 7', async () => {
   ok(rolDe('Luis', 'Ana') === 'administrador', 'Ana hace Administrador a Luis');
   await luis.reload();
   await luis.getByText(/Eres Administrador\./).waitFor();
-  ok(await luis.getByRole('link', { name: /Invitar/ }).isVisible(), 'Luis ve su nuevo rol al recargar y ya puede invitar');
+  ok(await pronto(async () => await luis.getByRole('link', { name: /Invitar/ }).isVisible()), 'Luis ve su nuevo rol al recargar y ya puede invitar');
   await ana.getByRole('button', { name: /Luis/ }).click();
   await ana.getByRole('button', { name: 'Hacer Miembro' }).click();
   await ana.getByRole('button', { name: /Luis.*Miembro/ }).waitFor();
   ok(rolDe('Luis', 'Ana') === 'miembro', 'Ana lo regresa a Miembro');
   await luis.reload();
   await luis.getByText(/Eres Miembro\./).waitFor();
-  ok(!(await luis.getByRole('link', { name: /Invitar/ }).isVisible()), 'Luis vuelve a ser Miembro y ya no ve Invitar');
+  ok(await pronto(async () => !(await luis.getByRole('link', { name: /Invitar/ }).isVisible())), 'Luis vuelve a ser Miembro y ya no ve Invitar');
   await ana.getByRole('button', { name: /Ana/ }).click();
   await ana.getByRole('button', { name: 'Hacer Miembro' }).click();
   const msjAdmin = await textoAlerta(ana);
@@ -258,7 +257,7 @@ await correr('Portal: flujos 1, 2 y 7', async () => {
   await ana.goto(WEB + '/perfil/editar');
   await perfilListo(ana);
   await ana.getByRole('radio', { name: /^Verde/ }).click();
-  ok(await ana.getByRole('radio', { name: /^Verde/ }).getAttribute('aria-checked') === 'true', 'Ana elige Verde como su color');
+  ok(await pronto(async () => await ana.getByRole('radio', { name: /^Verde/ }).getAttribute('aria-checked') === 'true'), 'Ana elige Verde como su color');
   await ana.getByRole('button', { name: 'Guardar' }).click();
   await ana.waitForURL('**/perfil');
   ok(colorDe('Ana') === 'verde', 'El color de Ana queda guardado');
@@ -268,7 +267,7 @@ await correr('Portal: flujos 1, 2 y 7', async () => {
   const verdeOcupado = luis.getByRole('radio', { name: 'Verde, ya lo usa alguien' });
   await verdeOcupado.waitFor();
   ok(true, 'Luis ve que Verde ya lo usa alguien de su familia');
-  ok(await luis.getByText('Puedes repetir; se distinguen por la inicial o la foto.').isVisible(), 'Se le explica que puede repetirlo y que se distinguen por la inicial');
+  ok(await pronto(async () => await luis.getByText('Puedes repetir; se distinguen por la inicial o la foto.').isVisible()), 'Se le explica que puede repetirlo y que se distinguen por la inicial');
   await verdeOcupado.click();
   await luis.getByRole('button', { name: 'Guardar' }).click();
   await luis.waitForURL('**/perfil');
@@ -298,7 +297,7 @@ await correr('Portal: flujos 1, 2 y 7', async () => {
   await ana.getByLabel('Nombre', { exact: true }).fill('Ana María');
   await ana.getByLabel('Día').fill('31'); await ana.getByLabel('Mes').fill('2'); await ana.getByLabel('Año').fill('1985');
   await ana.getByRole('button', { name: 'Guardar' }).click();
-  ok(await ana.getByText('Revisa la fecha de tu cumpleaños.').isVisible(), 'El 31 de febrero se rechaza');
+  ok(await pronto(async () => await ana.getByText('Revisa la fecha de tu cumpleaños.').isVisible()), 'El 31 de febrero se rechaza');
   await ana.getByLabel('Día').fill('14');
   await ana.locator('input[type=file]').setInputFiles(foto);
   await ana.getByRole('button', { name: 'Cambiar foto' }).waitFor();

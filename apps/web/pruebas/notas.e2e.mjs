@@ -4,7 +4,7 @@
 // Requisitos y variables: ver comun.mjs.
 // Uso: node apps/web/pruebas/notas.e2e.mjs
 import { join } from 'node:path';
-import { elegirCompleto, botonAgregar, WEB, SALIDA, ok, seccion, conFamilia, contexto, entrar, cuentaConfirmada, correoDe, irA, correr, sql, esperar, textoAlerta } from './comun.mjs';
+import { elegirCompleto, botonAgregar, WEB, SALIDA, ok, seccion, conFamilia, contexto, entrar, cuentaConfirmada, correoDe, irA, correr, sql, esperar, textoAlerta, pronto } from './comun.mjs';
 
 const ANCHO = { viewport: { width: 1280, height: 900 } };
 // Solo lo visible: Inicio (oculto por cacheComponents) también muestra las tarjetas de las notas.
@@ -23,8 +23,8 @@ await correr('Portal: notas', async () => {
   await ana.getByRole('link', { name: 'Escribir una nota' }).click();
   await ana.waitForURL('**/notas/nueva');
   await ana.getByRole('button', { name: 'Guardar nota' }).click();
-  ok((await textoAlerta(ana)).includes('Escribe un título'), 'Una nota vacía no se guarda y dice por qué');
-  ok(await ana.getByRole('radio', { name: 'Familiar' }).getAttribute('aria-checked') === 'true', 'Una nota nueva es Familiar de entrada');
+  ok(await pronto(async () => (await textoAlerta(ana)).includes('Escribe un título')), 'Una nota vacía no se guarda y dice por qué');
+  ok(await pronto(async () => await ana.getByRole('radio', { name: 'Familiar' }).getAttribute('aria-checked') === 'true'), 'Una nota nueva es Familiar de entrada');
   await ana.getByLabel('Título').fill('Clave del wifi');
   await ana.getByLabel('Nota', { exact: true }).fill('Red: Casa\nClave: kasa1234');
   await ana.getByRole('button', { name: 'Guardar nota' }).click();
@@ -41,7 +41,7 @@ await correr('Portal: notas', async () => {
   await ana.getByRole('button', { name: 'Guardar nota' }).click();
   await ana.waitForURL('**/notas');
   await tarjeta(ana, 'Regalo sorpresa').waitFor();
-  ok(/Personal/.test(await tarjeta(ana, 'Regalo sorpresa').innerText()), 'Desde el + se crea una nota Personal, y la tarjeta lo dice');
+  ok(await pronto(async () => /Personal/.test(await tarjeta(ana, 'Regalo sorpresa').innerText())), 'Desde el + se crea una nota Personal, y la tarjeta lo dice');
   ok(sql(`select familia_id is null from public.nota where titulo = 'Regalo sorpresa para Luis' and duenio_id =
             (select id from auth.users where email = '${correoDe('Ana')}')`) === 't', 'Lo Personal se guarda sin familia (RN-15)');
   await ana.screenshot({ path: join(SALIDA, 'notas-lista.png') });
@@ -51,9 +51,9 @@ await correr('Portal: notas', async () => {
   await ana.getByRole('link', { name: '+ Nueva nota' }).click();
   await ana.waitForURL('**/notas/nueva');
   const guardarNota = ana.getByRole('button', { name: 'Guardar nota' });
-  ok(await ana.getByLabel('Título').inputValue() === ''
+  ok(await pronto(async () => await ana.getByLabel('Título').inputValue() === ''
       && await ana.getByRole('radio', { name: 'Familiar' }).getAttribute('aria-checked') === 'true'
-      && await guardarNota.count() === 1 && await guardarNota.isEnabled(),
+      && await guardarNota.count() === 1 && await guardarNota.isEnabled()),
     'Al volver a Nueva nota, el formulario está vacío, es Familiar y "Guardar nota" está disponible');
   await ana.getByRole('button', { name: 'Cancelar' }).click();
   await ana.waitForURL('**/notas');
@@ -69,7 +69,7 @@ await correr('Portal: notas', async () => {
   const luis = await integrante('Luis', 'miembro');
   await irA(luis, 'Notas');
   await tarjeta(luis, 'Clave del wifi').waitFor();
-  ok(await luis.getByText('Regalo sorpresa para Luis').count() === 0, 'Luis ve la nota familiar de Ana, no la personal');
+  ok(await pronto(async () => await luis.getByText('Regalo sorpresa para Luis').count() === 0), 'Luis ve la nota familiar de Ana, no la personal');
   const idPersonal = sql(`select id from public.nota where titulo = 'Regalo sorpresa para Luis' and duenio_id =
                            (select id from auth.users where email = '${correoDe('Ana')}')`);
   await luis.goto(`${WEB}/notas/${idPersonal}`);
@@ -88,7 +88,7 @@ await correr('Portal: notas', async () => {
   await ana.getByRole('button', { name: 'Guardar nota' }).click();
   await ana.waitForURL('**/notas');
   ok(await esperar(async () => await tarjeta(luis, 'Súper del sábado').count() > 0), 'Luis ve la nota nueva de Ana sin recargar');
-  ok(/0 de 2/.test(await tarjeta(luis, 'Súper del sábado').innerText()), 'La tarjeta dice cuántas casillas van hechas');
+  ok(await pronto(async () => /0 de 2/.test(await tarjeta(luis, 'Súper del sábado').innerText())), 'La tarjeta dice cuántas casillas van hechas');
 
   await tarjeta(ana, 'Súper del sábado').click();
   await enNota(ana);
@@ -104,7 +104,7 @@ await correr('Portal: notas', async () => {
   await ana.getByLabel('Casilla 2', { exact: true }).waitFor();
   await luis.getByRole('checkbox', { name: 'Pan' }).check();
   await ana.getByText('Alguien cambió esta nota mientras la editabas').waitFor();
-  ok(await ana.getByLabel('Casilla 2', { exact: true }).inputValue() === 'Pan', 'Ana ve el aviso y no pierde lo que estaba editando');
+  ok(await pronto(async () => await ana.getByLabel('Casilla 2', { exact: true }).inputValue() === 'Pan'), 'Ana ve el aviso y no pierde lo que estaba editando');
   await ana.getByRole('button', { name: 'Ver la versión nueva' }).click();
   ok(await esperar(() => ana.getByRole('checkbox', { name: 'Hecha: Pan' }).isChecked()), '"Ver la versión nueva" trae lo que marcó Luis');
   await ana.getByLabel('Casilla 2', { exact: true }).press('Enter');
@@ -112,7 +112,7 @@ await correr('Portal: notas', async () => {
   await ana.getByRole('button', { name: 'Guardar cambios' }).click();
   await ana.waitForURL('**/notas');
   await luis.getByRole('checkbox', { name: 'Huevo' }).waitFor();
-  ok(await luis.getByRole('checkbox', { name: 'Leche' }).isChecked(), 'Ana agrega "Huevo", Luis lo ve en vivo y lo marcado se conserva');
+  ok(await pronto(async () => await luis.getByRole('checkbox', { name: 'Leche' }).isChecked()), 'Ana agrega "Huevo", Luis lo ve en vivo y lo marcado se conserva');
 
   seccion('Menor');
   const sofi = await integrante('Sofia', 'menor');
@@ -120,8 +120,8 @@ await correr('Portal: notas', async () => {
   await tarjeta(sofi, 'Súper del sábado').click();
   await enNota(sofi);
   await sofi.getByRole('checkbox', { name: 'Huevo' }).waitFor();
-  ok(await sofi.getByRole('checkbox', { name: 'Huevo' }).isDisabled(), 'Sofía (Menor) ve las casillas de una nota de Ana, pero no las marca');
-  ok(await sofi.getByRole('button', { name: 'Editar' }).count() === 0 && await sofi.getByRole('button', { name: 'Borrar' }).count() === 0,
+  ok(await pronto(async () => await sofi.getByRole('checkbox', { name: 'Huevo' }).isDisabled()), 'Sofía (Menor) ve las casillas de una nota de Ana, pero no las marca');
+  ok(await pronto(async () => await sofi.getByRole('button', { name: 'Editar' }).count() === 0 && await sofi.getByRole('button', { name: 'Borrar' }).count() === 0),
     'Ni ve Editar ni Borrar en la nota de otra persona');
   await irA(sofi, 'Notas');
   await sofi.getByRole('link', { name: '+ Nueva nota' }).click();
@@ -132,7 +132,7 @@ await correr('Portal: notas', async () => {
   await tarjeta(sofi, 'Material para la escuela').click();
   await enNota(sofi);
   await sofi.getByRole('heading', { name: 'Material para la escuela' }).waitFor();
-  ok(await sofi.getByRole('button', { name: 'Editar' }).isVisible(), 'Sofía escribe una nota familiar y sí puede editar la suya');
+  ok(await pronto(async () => await sofi.getByRole('button', { name: 'Editar' }).isVisible()), 'Sofía escribe una nota familiar y sí puede editar la suya');
 
   seccion('Fijar, editar y borrar');
   await tarjeta(ana, 'Clave del wifi').click();
@@ -152,7 +152,7 @@ await correr('Portal: notas', async () => {
   await tarjeta(ana, 'Clave del wifi de la casa').click();
   await enNota(ana);
   await ana.getByRole('heading', { name: 'Clave del wifi de la casa' }).waitFor();
-  ok(await ana.getByRole('heading', { name: 'Editar nota' }).count() === 0 && await ana.getByRole('button', { name: 'Editar' }).isVisible(),
+  ok(await pronto(async () => await ana.getByRole('heading', { name: 'Editar nota' }).count() === 0 && await ana.getByRole('button', { name: 'Editar' }).isVisible()),
     'Al volver a abrir la nota que editó, Ana ve la nota y no el editor');
   await ana.getByRole('button', { name: 'Borrar' }).click();
   await ana.waitForURL('**/notas');

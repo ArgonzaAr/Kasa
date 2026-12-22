@@ -4,7 +4,7 @@
 // Requisitos y variables: ver comun.mjs.
 // Uso: node apps/web/pruebas/calendario.e2e.mjs
 import { join } from 'node:path';
-import { elegirCompleto, botonAgregar, WEB, SALIDA, ok, seccion, conFamilia, contexto, entrar, cuentaConfirmada, correoDe, irA, correr, sql, esperar, textoAlerta } from './comun.mjs';
+import { elegirCompleto, botonAgregar, WEB, SALIDA, ok, seccion, conFamilia, contexto, entrar, cuentaConfirmada, correoDe, irA, correr, sql, esperar, textoAlerta, pronto } from './comun.mjs';
 
 const ANCHO = { viewport: { width: 1280, height: 900 } };
 const MESES = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'];
@@ -61,11 +61,11 @@ await correr('Portal: calendario', async () => {
   await ana.getByRole('heading', { level: 1, name: 'Calendario' }).waitFor();
   const hoy = ana.locator('button[aria-current="date"]').filter({ visible: true });
   await hoy.waitFor();
-  ok(await ana.getByRole('radio', { name: 'Mes' }).getAttribute('aria-checked') === 'true' && await hoy.getAttribute('aria-pressed') === 'true',
+  ok(await pronto(async () => await ana.getByRole('radio', { name: 'Mes' }).getAttribute('aria-checked') === 'true' && await hoy.getAttribute('aria-pressed') === 'true'),
     'Calendario abre en Mes, con hoy marcado y elegido');
   await agenda(ana);
   await ana.getByRole('heading', { name: 'No hay nada próximo' }).waitFor();
-  ok(await hoy.count() === 0, 'Agenda sin eventos muestra un estado vacío');
+  ok(await pronto(async () => await hoy.count() === 0), 'Agenda sin eventos muestra un estado vacío');
   await ana.getByRole('radio', { name: 'Mes' }).click();
   await hoy.waitFor();
   ok(true, 'Y se puede volver a Mes');
@@ -78,12 +78,12 @@ await correr('Portal: calendario', async () => {
   await elegirCompleto(ana, 'Evento');
   await ana.waitForURL('**/calendario/nuevo');
   await ana.getByRole('button', { name: 'Guardar evento' }).click();
-  ok((await textoAlerta(ana)).includes('Escribe un título'), 'Un evento sin título no se guarda y dice por qué');
+  ok(await pronto(async () => (await textoAlerta(ana)).includes('Escribe un título')), 'Un evento sin título no se guarda y dice por qué');
   await guardarEvento(ana, { titulo: 'Cena familiar', fecha: iso(dia(10)), hora: '20:00', horaFin: '22:00', aviso: '1 día antes' });
   await ana.getByRole('status').filter({ hasText: 'Evento guardado' }).waitFor();
   ok(true, 'Desde el + se crea un evento y al guardar regresa a Calendario con el aviso "Evento guardado"');
   ok(await esperar(async () => await evento(luis, 'Cena familiar').count() > 0), 'Luis ve el evento familiar de Ana sin recargar');
-  ok(/8:00.*10:00/.test(await evento(luis, 'Cena familiar').innerText()), 'Con su horario');
+  ok(await pronto(async () => /8:00.*10:00/.test(await evento(luis, 'Cena familiar').innerText())), 'Con su horario');
   ok(sql(`select inicio = timestamptz '${iso(dia(10))} 20:00 America/Mexico_City' from public.evento where titulo = 'Cena familiar' and familia_id = '${familiaId}'`) === 't',
     'La hora escrita se guarda como el instante correcto');
 
@@ -95,22 +95,22 @@ await correr('Portal: calendario', async () => {
   await evento(ana, 'Cena familiar').click();
   await enEvento(ana);
   await ana.getByRole('heading', { level: 1, name: 'Cena familiar' }).waitFor();
-  ok(await ana.getByText('1 día antes').filter({ visible: true }).count() > 0, 'Al abrir el evento, Ana ve su recordatorio');
+  ok(await pronto(async () => await ana.getByText('1 día antes').filter({ visible: true }).count() > 0), 'Al abrir el evento, Ana ve su recordatorio');
   await evento(luis, 'Cena familiar').click();
   await enEvento(luis);
   await luis.getByRole('button', { name: 'Editar' }).waitFor();
-  ok(await luis.getByText('1 día antes').filter({ visible: true }).count() === 0, 'Luis no ve el recordatorio de Ana: cada quien tiene el suyo');
+  ok(await pronto(async () => await luis.getByText('1 día antes').filter({ visible: true }).count() === 0), 'Luis no ve el recordatorio de Ana: cada quien tiene el suyo');
 
   seccion('Personal');
   await irA(ana, 'Calendario');
   await nuevo(ana, { titulo: 'Regalo para Luis', fecha: iso(dia(5)), hora: '12:00', personal: true });
   await agenda(ana);
   await evento(ana, 'Regalo para Luis').waitFor();
-  ok(/Personal/.test(await evento(ana, 'Regalo para Luis').innerText()), 'Ana ve su evento personal, y la fila lo dice');
+  ok(await pronto(async () => /Personal/.test(await evento(ana, 'Regalo para Luis').innerText())), 'Ana ve su evento personal, y la fila lo dice');
   await luis.goto(`${WEB}/calendario`);
   await agenda(luis);
   await evento(luis, 'Cena familiar').waitFor();
-  ok(await luis.getByText('Regalo para Luis').count() === 0, 'Luis ve lo familiar de Ana, no lo personal');
+  ok(await pronto(async () => await luis.getByText('Regalo para Luis').count() === 0), 'Luis ve lo familiar de Ana, no lo personal');
   await luis.goto(`${WEB}/calendario/${sql(`select id from public.evento where titulo = 'Regalo para Luis' and duenio_id = '${anaId}'`)}`);
   await luis.getByRole('heading', { name: 'Este evento ya no está' }).waitFor();
   ok(true, 'Ni abriendo su dirección: Luis no ve el evento personal de Ana');
@@ -120,7 +120,7 @@ await correr('Portal: calendario', async () => {
   await nuevo(luis, { titulo: 'Partido de Luis', tipo: 'Cita', fecha: iso(dia(6)), hora: '17:00' });
   await agenda(luis);
   await evento(luis, 'Partido de Luis').waitFor();
-  ok(await colorDe(luis, 'Cena familiar') === 'morado' && await colorDe(luis, 'Partido de Luis') === 'verde',
+  ok(await pronto(async () => await colorDe(luis, 'Cena familiar') === 'morado' && await colorDe(luis, 'Partido de Luis') === 'verde'),
     'Lo de Ana sale en su color (morado) y lo de Luis en el suyo (verde)');
 
   seccion('Cumpleaños');
@@ -130,9 +130,9 @@ await correr('Portal: calendario', async () => {
   await nuevo(ana, { titulo: 'Cumpleaños de la abuela', tipo: 'Cumpleaños', fecha: `1952-${iso(fiesta).slice(5)}` });
   await agenda(ana);
   await fila(ana, 'Cumpleaños de Luis').waitFor();
-  ok(await colorDe(ana, 'Cumpleaños de Luis') === 'verde', 'El cumpleaños de Luis sale solo, con su color, sin haberlo creado');
-  ok(await evento(ana, 'Cumpleaños de Luis').count() === 0, 'Y no se abre para editarlo: sale de su perfil');
-  ok(await evento(ana, 'Cumpleaños de la abuela').count() === 1, 'Un cumpleaños creado a mano aparece este año aunque empezó en 1952');
+  ok(await pronto(async () => await colorDe(ana, 'Cumpleaños de Luis') === 'verde'), 'El cumpleaños de Luis sale solo, con su color, sin haberlo creado');
+  ok(await pronto(async () => await evento(ana, 'Cumpleaños de Luis').count() === 0), 'Y no se abre para editarlo: sale de su perfil');
+  ok(await pronto(async () => await evento(ana, 'Cumpleaños de la abuela').count() === 1), 'Un cumpleaños creado a mano aparece este año aunque empezó en 1952');
   ok(sql(`select tipo || '|' || regla_repeticion || '|' || todo_el_dia from public.evento where titulo = 'Cumpleaños de la abuela' and familia_id = '${familiaId}'`) === 'cumpleanios|FREQ=YEARLY|true',
     'Se guarda como cumpleaños que se repite cada año');
   ok(sql(`select count(*) from public.evento where familia_id = '${familiaId}' and titulo = 'Cumpleaños de Luis'`) === '0', 'El automático no se guarda como fila');
@@ -157,7 +157,7 @@ await correr('Portal: calendario', async () => {
   await evento(sofi, 'Cena familiar').click();
   await enEvento(sofi);
   await sofi.getByText('Solo quien lo creó o un adulto de la familia puede cambiar este evento.').waitFor();
-  ok(await sofi.getByRole('button', { name: 'Editar' }).count() === 0 && await sofi.getByRole('button', { name: 'Borrar' }).count() === 0,
+  ok(await pronto(async () => await sofi.getByRole('button', { name: 'Editar' }).count() === 0 && await sofi.getByRole('button', { name: 'Borrar' }).count() === 0),
     'Sofía (Menor) ve el evento de Ana, pero no Editar ni Borrar');
   await irA(sofi, 'Calendario');
   await nuevo(sofi, { titulo: 'Festival de la escuela', fecha: iso(dia(7)), hora: '09:00' });
@@ -176,12 +176,12 @@ await correr('Portal: calendario', async () => {
   await evento(ana, 'Cena familiar').click();
   await enEvento(ana);
   await ana.getByRole('button', { name: 'Editar' }).click();
-  ok(await ana.getByRole('combobox', { name: 'Avísame' }).inputValue() === '1dia' && await campo(ana, 'Hora de inicio').inputValue() === '20:00',
+  ok(await pronto(async () => await ana.getByRole('combobox', { name: 'Avísame' }).inputValue() === '1dia' && await campo(ana, 'Hora de inicio').inputValue() === '20:00'),
     'El formulario trae la hora y el recordatorio guardados');
   await evento(luis, 'Cena familiar').click();
   await enEvento(luis);
   await luis.getByRole('button', { name: 'Editar' }).click();
-  ok(await luis.getByRole('radio', { name: 'Personal' }).count() === 0, 'Luis edita el evento de Ana, pero no puede volverlo Personal');
+  ok(await pronto(async () => await luis.getByRole('radio', { name: 'Personal' }).count() === 0), 'Luis edita el evento de Ana, pero no puede volverlo Personal');
   await luis.getByRole('textbox', { name: 'Título' }).fill('Cena de fin de año');
   await luis.getByRole('button', { name: 'Guardar cambios' }).click();
   await luis.waitForURL('**/calendario');
@@ -196,12 +196,12 @@ await correr('Portal: calendario', async () => {
   await agenda(ana);
   await agenda(luis);
   await evento(luis, 'Cena de fin de año').waitFor();
-  ok(await colorDe(luis, 'Cena de fin de año') === 'morado', 'Aunque lo editó Luis, conserva el color de Ana');
+  ok(await pronto(async () => await colorDe(luis, 'Cena de fin de año') === 'morado'), 'Aunque lo editó Luis, conserva el color de Ana');
   await evento(ana, 'Cena de fin de año').click();
   await enEvento(ana);
   await ana.getByRole('button', { name: 'Borrar' }).click();
   await ana.waitForURL('**/calendario');
   await ana.getByRole('status').filter({ hasText: 'Evento borrado' }).waitFor();
   ok(await esperar(async () => await evento(luis, 'Cena de fin de año').count() === 0), 'Ana lo borra y desaparece en vivo de la pantalla de Luis');
-  ok(await evento(luis, 'Partido de Luis').count() === 1, 'Lo demás sigue ahí');
+  ok(await pronto(async () => await evento(luis, 'Partido de Luis').count() === 1), 'Lo demás sigue ahí');
 });

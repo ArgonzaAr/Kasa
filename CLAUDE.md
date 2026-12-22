@@ -41,7 +41,7 @@ En `apps/movil`, instala dependencias con `npx expo install <paquete>` (resuelve
 3. Portal en :3000 (`pnpm --filter @kasa/web dev`, o `build` + `start` como en CI). Necesita `psql` en el PATH y Chromium de Playwright.
 4. `node apps/web/pruebas/familia.e2e.mjs` (uno) o `pnpm --filter @kasa/web e2e` (todos). La función Edge se prueba con `node supabase/tests/funciones/menores.mjs`.
 
-Variables y ayudas (`conFamilia`, `irA`, `ok`, `correr`, `falloConocido`…) están en `apps/web/pruebas/comun.mjs`. Una sección nueva agrega su propio `pruebas/<sección>.e2e.mjs`; CI corre todos sin tocar `ci.yml`.
+Variables y ayudas (`conFamilia`, `irA`, `ok`, `correr`, `falloConocido`…) están en `apps/web/pruebas/comun.mjs`. Lo que se comprueba en pantalla va como `ok(await pronto(async () => …), 'mensaje')`: la página tarda en ponerse al día después de guardar, navegar o recibir un cambio en vivo, y una comprobación instantánea falla de vez en cuando en CI. Una sección nueva agrega su propio `pruebas/<sección>.e2e.mjs`; CI corre todos sin tocar `ci.yml`.
 
 ### CI (`.github/workflows/ci.yml`)
 

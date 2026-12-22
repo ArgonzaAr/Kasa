@@ -3,7 +3,7 @@
 // reintentos sin duplicar y el bloque de Inicio. Contra Supabase local.
 // Requisitos y variables: ver comun.mjs. Uso: node apps/web/pruebas/finanzas.e2e.mjs
 import { join } from 'node:path';
-import { elegirCompleto, botonAgregar, SALIDA, WEB, ok, seccion, conFamilia, contexto, entrar, cuentaConfirmada, correoDe, irA, textoAlerta, correr, sql, esperar } from './comun.mjs';
+import { elegirCompleto, botonAgregar, SALIDA, WEB, ok, seccion, conFamilia, contexto, entrar, cuentaConfirmada, correoDe, irA, textoAlerta, correr, sql, esperar, pronto } from './comun.mjs';
 
 const ANCHO = { viewport: { width: 1280, height: 900 } };
 const ZONA = 'America/Mexico_City';
@@ -34,13 +34,13 @@ await correr('Portal: finanzas', async () => {
   const categoria = (n) => sql(`select id from public.categoria where familia_id = '${familiaId}' and nombre = '${n}'`);
   await irA(ana, 'Finanzas');
   await ana.getByRole('heading', { name: /Aún no hay gastos en/ }).waitFor();
-  ok(await ana.getByRole('main').filter({ visible: true }).getByRole('link', { name: 'Registrar gasto' }).isVisible(), 'Sin gastos hay una frase y una acción');
+  ok(await pronto(async () => await ana.getByRole('main').filter({ visible: true }).getByRole('link', { name: 'Registrar gasto' }).isVisible()), 'Sin gastos hay una frase y una acción');
   await botonAgregar(ana).click();
   await elegirCompleto(ana, 'Gasto');
   await ana.waitForURL('**/finanzas/nuevo');
   await campo(ana, 'Monto').waitFor();
-  ok(await campo(ana, 'Categoría').isVisible() && await campo(ana, 'Quién pagó').isVisible()
-    && await campo(ana, 'Fecha').count() === 0 && await campo(ana, 'Para quién').count() === 0 && await campo(ana, 'Nota (opcional)').count() === 0,
+  ok(await pronto(async () => await campo(ana, 'Categoría').isVisible() && await campo(ana, 'Quién pagó').isVisible()
+    && await campo(ana, 'Fecha').count() === 0 && await campo(ana, 'Para quién').count() === 0 && await campo(ana, 'Nota (opcional)').count() === 0),
   '+ y Gasto abren el formulario con tres campos; lo demás está en Más opciones');
   for (const [monto, motivo] of [['', 'vacío'], ['0', 'en cero'], ['abc', 'con letras'], ['10000000', 'de diez millones']]) {
     await campo(ana, 'Monto').fill(monto);
@@ -74,18 +74,18 @@ await correr('Portal: finanzas', async () => {
   await campo(ana, 'Quién pagó').selectOption({ label: 'Luis' });
   await boton(ana, 'Más opciones').click();
   await campo(ana, 'Para quién').selectOption({ label: 'Sofia' });
-  ok(await ana.getByText('Sofia podrá ver este gasto.').filter({ visible: true }).isVisible(), 'Al elegir a una Menor, avisa que podrá verlo');
-  ok(await campo(ana, 'Fecha').getAttribute('max') === hoy, 'El calendario de Fecha no pasa de hoy');
+  ok(await pronto(async () => await ana.getByText('Sofia podrá ver este gasto.').filter({ visible: true }).isVisible()), 'Al elegir a una Menor, avisa que podrá verlo');
+  ok(await pronto(async () => await campo(ana, 'Fecha').getAttribute('max') === hoy), 'El calendario de Fecha no pasa de hoy');
   await campo(ana, 'Fecha').fill(maniana);
   await boton(ana, 'Guardar gasto').click();
-  ok(/futura/.test(await textoAlerta(ana)), 'Y escribir una fecha futura tampoco se guarda');
-  ok(await campo(ana, 'Monto').inputValue() === '300.50', 'Con el error, lo escrito se queda');
+  ok(await pronto(async () => /futura/.test(await textoAlerta(ana))), 'Y escribir una fecha futura tampoco se guarda');
+  ok(await pronto(async () => await campo(ana, 'Monto').inputValue() === '300.50'), 'Con el error, lo escrito se queda');
   await campo(ana, 'Fecha').fill(hoy);
   await campo(ana, 'Nota (opcional)').fill('Lonche de la semana');
   await boton(ana, 'Guardar gasto').click();
   await enFinanzas(ana);
   await filas(ana).filter({ hasText: 'Lonche de la semana' }).waitFor();
-  ok(/Comida/.test(await filas(ana).filter({ hasText: 'Lonche' }).innerText()) && /Pagó Luis\. Para Sofia/.test(await filas(ana).filter({ hasText: 'Lonche' }).innerText()),
+  ok(await pronto(async () => /Comida/.test(await filas(ana).filter({ hasText: 'Lonche' }).innerText()) && /Pagó Luis\. Para Sofia/.test(await filas(ana).filter({ hasText: 'Lonche' }).innerText())),
     'La fila dice categoría, quién pagó, para quién y la nota');
 
   seccion('Resumen y filtros');
@@ -101,7 +101,7 @@ await correr('Portal: finanzas', async () => {
     `Las barras van de mayor a menor, con nombre y monto, y suman el total: ${barras.map((x) => x.replace(/\s+/g, ' ')).join(', ')}`);
   await chip(ana, 'Categoría', 'Comida').click();
   ok(await suma(ana, 'Suma con estos filtros', '$500.50') && await filas(ana).count() === 2, 'Filtrar por Comida deja solo esos gastos y su suma');
-  ok(await chip(ana, 'Categoría', 'Comida').getAttribute('aria-pressed') === 'true', 'El filtro activo se anuncia (aria-pressed) y lleva ✓');
+  ok(await pronto(async () => await chip(ana, 'Categoría', 'Comida').getAttribute('aria-pressed') === 'true'), 'El filtro activo se anuncia (aria-pressed) y lleva ✓');
   await chip(ana, 'Quién pagó', 'Tú').click();
   ok(await suma(ana, 'Suma con estos filtros', '$200.00') && await filas(ana).count() === 1, 'Con quién pagó, quedan los de Comida que pagó Ana');
   await ana.screenshot({ path: join(SALIDA, 'finanzas-filtros.png'), fullPage: true });
@@ -122,13 +122,13 @@ await correr('Portal: finanzas', async () => {
   await ana.route('**/rest/v1/gasto?*', (r) => r.fulfill({ status: 400, contentType: 'application/json', body: '{"message":"x","code":"XX000"}' }));
   await boton(ana, 'Actualizar').click();
   await ana.getByRole('button', { name: 'Reintentar' }).filter({ visible: true }).waitFor();
-  ok(await filas(ana).count() === 2, 'Si Actualizar falla, los gastos ya cargados siguen junto al error');
+  ok(await pronto(async () => await filas(ana).count() === 2), 'Si Actualizar falla, los gastos ya cargados siguen junto al error');
   await ana.unroute('**/rest/v1/gasto?*');
   await ana.getByRole('button', { name: 'Reintentar' }).filter({ visible: true }).click();
   ok(Boolean(await esperar(async () => await ana.getByRole('button', { name: 'Reintentar' }).filter({ visible: true }).count() === 0, 10000)), 'Reintentar quita el error');
 
   seccion('Meses');
-  ok(await boton(ana, 'Mes siguiente').count() === 0, 'En el mes actual no hay forma de avanzar');
+  ok(await pronto(async () => await boton(ana, 'Mes siguiente').count() === 0), 'En el mes actual no hay forma de avanzar');
   await boton(ana, 'Mes anterior').click();
   await ana.getByText('Ningún gasto de este mes coincide con los filtros.').filter({ visible: true }).waitFor();
   ok(true, 'Al cambiar de mes se conservan los filtros');
@@ -158,14 +158,14 @@ await correr('Portal: finanzas', async () => {
   const sofi = await entrar(correoSofi, 'casa1234', await contexto(ANCHO));
   await sofi.waitForURL('**/inicio');
   await region(sofi, 'Notas').waitFor();
-  ok(await region(sofi, 'Finanzas').count() === 0, 'Su Inicio no tiene bloque de Finanzas');
+  ok(await pronto(async () => await region(sofi, 'Finanzas').count() === 0), 'Su Inicio no tiene bloque de Finanzas');
   await irA(sofi, 'Finanzas');
   ok(await suma(sofi, 'Tus gastos', '$300.50') && await filas(sofi).count() === 1, 'Ve solo el gasto hecho para ella');
-  ok(await sofi.getByRole('group', { name: 'Categoría' }).count() === 0 && await region(sofi, 'Total del mes').count() === 0, 'Sin total de la casa ni filtros');
+  ok(await pronto(async () => await sofi.getByRole('group', { name: 'Categoría' }).count() === 0 && await region(sofi, 'Total del mes').count() === 0), 'Sin total de la casa ni filtros');
   await sofi.getByRole('main').filter({ visible: true }).getByRole('link', { name: '+ Nuevo gasto' }).click();
   await campo(sofi, 'Monto').waitFor();
   await boton(sofi, 'Más opciones').click();
-  ok(await campo(sofi, 'Quién pagó').count() === 0 && await campo(sofi, 'Para quién').count() === 0, 'Al registrar no elige quién pagó ni para quién');
+  ok(await pronto(async () => await campo(sofi, 'Quién pagó').count() === 0 && await campo(sofi, 'Para quién').count() === 0), 'Al registrar no elige quién pagó ni para quién');
   await campo(sofi, 'Monto').fill('50');
   await campo(sofi, 'Categoría').selectOption({ label: 'Escuela' });
   // La primera respuesta se pierde, aunque el gasto sí se guarda: volver a tocar Guardar no lo duplica.
@@ -184,7 +184,7 @@ await correr('Portal: finanzas', async () => {
   ok(sql(`select count(*) from public.gasto where creado_por = '${sofiId}'`) === '1', 'Aunque se perdió la primera respuesta, el gasto quedó una sola vez');
   await filas(sofi).filter({ hasText: 'Escuela' }).click();
   await sofi.getByText('Si algo está mal, pídele a un adulto que lo corrija.').filter({ visible: true }).waitFor();
-  ok(await boton(sofi, 'Editar').count() === 0 && await boton(sofi, 'Borrar').count() === 0, 'No ve Editar ni Borrar');
+  ok(await pronto(async () => await boton(sofi, 'Editar').count() === 0 && await boton(sofi, 'Borrar').count() === 0), 'No ve Editar ni Borrar');
   await boton(ana, 'Actualizar').click();
   ok(await suma(ana, 'Total del mes', '$1,451.50') && /Pagó Sofia/.test(await filas(ana).filter({ hasText: 'Escuela' }).innerText()),
     'Ana lo ve con el nombre de Sofía y cuenta en el total de la casa');
@@ -194,9 +194,9 @@ await correr('Portal: finanzas', async () => {
   await ana.reload();
   await filas(ana).filter({ hasText: 'Lonche' }).click();
   await ana.getByRole('heading', { level: 1, name: '$300.50' }).waitFor();
-  ok(await ana.locator('dl').filter({ visible: true }).getByText('Luis').count() === 1, 'El gasto que pagó Luis conserva su nombre aunque ya no esté');
+  ok(await pronto(async () => await ana.locator('dl').filter({ visible: true }).getByText('Luis').count() === 1), 'El gasto que pagó Luis conserva su nombre aunque ya no esté');
   await boton(ana, 'Editar').click();
-  ok(await campo(ana, 'Monto').inputValue() === '300.50' && await campo(ana, 'Nota (opcional)').inputValue() === 'Lonche de la semana', 'Editar abre con lo guardado');
+  ok(await pronto(async () => await campo(ana, 'Monto').inputValue() === '300.50' && await campo(ana, 'Nota (opcional)').inputValue() === 'Lonche de la semana'), 'Editar abre con lo guardado');
   await campo(ana, 'Monto').fill('400.50');
   await boton(ana, 'Guardar cambios').click();
   await enFinanzas(ana);

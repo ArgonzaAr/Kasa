@@ -68,6 +68,18 @@ export const esperar = async (fn, ms = 15000, cada = 250) => {
   const fin = Date.now() + ms;
   for (;;) { const v = await fn(); if (v) return v; if (Date.now() > fin) return v; await new Promise((r) => setTimeout(r, cada)); }
 };
+/**
+ * Lo que se comprueba en pantalla, con margen: la página tarda en ponerse al día después de
+ * guardar, navegar o recibir un cambio en vivo. Regresa en cuanto se cumple (o a los `ms`);
+ * si la comprobación lanza un error, cuenta como "todavía no".
+ */
+export const pronto = async (fn, ms = 5000) => Boolean(await esperar(async () => {
+  try {
+    return await fn();
+  } catch {
+    return false;
+  }
+}, ms));
 
 /** Cuenta adulta ya confirmada, sin pasar por el correo (el flujo con correo se prueba en familia.e2e.mjs). */
 export async function cuentaConfirmada(nombre) {
