@@ -373,3 +373,16 @@ export function escucharEventos(db: ClienteKasa, o: OpcionesEscucharEventos): ()
     });
   return () => { void db.removeChannel(canal); };
 }
+
+/**
+ * Quién va a un evento (SPEC 15): deja exactamente a esas personas en `evento_participante`.
+ * Lo puede hacer quien creó el evento o un adulto en uno familiar (RLS).
+ */
+export async function ponerParticipantes(db: ClienteKasa, eventoId: string, usuarios: readonly string[]): Promise<void> {
+  const { error: errorQuitar } = await db.from("evento_participante").delete().eq("evento_id", eventoId)
+    .not("usuario_id", "in", `(${usuarios.join(",") || "00000000-0000-0000-0000-000000000000"})`);
+  if (errorQuitar) fallar(errorQuitar, "No se pudo guardar quién va.");
+  if (usuarios.length === 0) return;
+  const { error } = await db.from("evento_participante").upsert(usuarios.map((u) => ({ evento_id: eventoId, usuario_id: u })), { onConflict: "evento_id,usuario_id", ignoreDuplicates: true });
+  if (error) fallar(error, "No se pudo guardar quién va.");
+}

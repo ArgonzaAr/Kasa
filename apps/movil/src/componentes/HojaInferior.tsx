@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { Modal, Pressable, Text, View } from "react-native";
+import { Modal, Pressable, ScrollView, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { espacio, radio, tamano } from "@kasa/compartido/tokens";
 import { Icono } from "./Icono";
@@ -21,7 +21,7 @@ export function HojaInferior({ abierta, alCerrar, titulo, descripcion, children 
         <Pressable onPress={alCerrar} importantForAccessibility="no" accessibilityElementsHidden
           style={{ position: "absolute", top: 0, right: 0, bottom: 0, left: 0, backgroundColor: "rgba(11, 37, 64, 0.45)" }} />
         <View accessibilityViewIsModal
-          style={{ backgroundColor: colores.fondo, borderTopLeftRadius: radio.tarjeta, borderTopRightRadius: radio.tarjeta,
+          style={{ maxHeight: "88%", backgroundColor: colores.fondo, borderTopLeftRadius: radio.dialogo, borderTopRightRadius: radio.dialogo,
             paddingHorizontal: espacio.xl, paddingTop: espacio.m, paddingBottom: espacio.xl + margen.bottom, gap: espacio.l }}>
           <View style={{ alignSelf: "center", width: 40, height: 4, borderRadius: 2, backgroundColor: colores.borde }} />
           <View style={{ flexDirection: "row", alignItems: "flex-start", justifyContent: "space-between", gap: espacio.m }}>
@@ -35,7 +35,10 @@ export function HojaInferior({ abierta, alCerrar, titulo, descripcion, children 
               <Icono nombre="cerrar" color={colores.tinta} />
             </Pressable>
           </View>
-          {children}
+          {/* Los formularios del + pueden ser largos: se desplazan y el teclado no los tapa. */}
+          <ScrollView keyboardShouldPersistTaps="handled" style={{ flexGrow: 0 }} contentContainerStyle={{ gap: espacio.l }}>
+            {children}
+          </ScrollView>
         </View>
       </View>
     </Modal>

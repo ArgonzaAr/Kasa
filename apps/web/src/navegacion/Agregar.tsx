@@ -1,12 +1,9 @@
 "use client";
-import { createContext, useCallback, useContext, useMemo, useState, type ReactNode } from "react";
-import Link from "next/link";
-import { AVISO_PRONTO, accionesParaRol } from "@kasa/compartido/navegacion";
-import { esAdulto } from "@kasa/compartido/dominio";
+import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
+import { usePathname } from "next/navigation";
 import { Dialogo } from "@/componentes/Dialogo";
-import { Icono } from "@/componentes/Icono";
 import { useCuenta } from "@/lib/cuenta";
-import { accionesAgregar } from "./acciones";
+import { AgregarRapido, TITULOS, type Paso } from "./AgregarRapido";
 import s from "./navegacion.module.css";
 
 interface ValorAgregar {
@@ -18,40 +15,63 @@ interface ValorAgregar {
 }
 const Contexto = createContext<ValorAgregar>({ abrir: () => {}, abierto: false, conEncabezado: false, avisarEncabezado: () => {} });
 
+/**
+ * Páginas que muestran EncabezadoPagina (con su propio Agregar) en cuanto cargan. Con la
+ * ruta se sabe antes de que el encabezado se monte, y la barra no enseña un Agregar que
+ * salta al encabezado un instante después. Las demás avisan al montarlo.
+ */
+const RUTAS_CON_ENCABEZADO = new Set(["/inicio", "/calendario", "/listas", "/notas", "/finanzas", "/finanzas/personal", "/perfil"]);
+export const rutaConEncabezado = (ruta: string) => RUTAS_CON_ENCABEZADO.has(ruta.replace(/\/+$/, "") || "/");
+
 /** Se dispara al guardar Editar mi perfil, para que la ficha de la barra se ponga al día. */
 export const EVENTO_PERFIL = "kasa:perfil";
 
 /** Abre el diálogo Agregar desde la barra o desde el encabezado de cualquier página (SPEC 14). */
 export const useAgregar = () => useContext(Contexto);
 
+/** El diálogo Agregar con su mosaico y formularios rápidos (SPEC 15), y el aviso oscuro al guardar. */
 export function ProveedorAgregar({ children }: { children: ReactNode }) {
   const [abierto, setAbierto] = useState(false);
-  const abrir = useCallback(() => setAbierto(true), []);
+  const [paso, setPaso] = useState<Paso>("menu");
+  const [vuelta, setVuelta] = useState(0);
+  const [aviso, setAviso] = useState<string | null>(null);
+  const abrir = useCallback(() => {
+    setPaso("menu");
+    setVuelta((v) => v + 1);
+    setAbierto(true);
+  }, []);
   const [encabezados, setEncabezados] = useState(0);
   const avisarEncabezado = useCallback((presente: boolean) => setEncabezados((n) => n + (presente ? 1 : -1)), []);
-  const valor = useMemo(() => ({ abrir, abierto, conEncabezado: encabezados > 0, avisarEncabezado }), [abrir, abierto, encabezados, avisarEncabezado]);
-  // Un Menor no ve las acciones que son solo de adultos (Por pagar).
-  const { familia } = useCuenta();
-  const acciones = accionesParaRol(accionesAgregar, esAdulto(familia?.rol));
+  const ruta = usePathname();
+  const conEncabezado = encabezados > 0 || rutaConEncabezado(ruta);
+  const valor = useMemo(() => ({ abrir, abierto, conEncabezado, avisarEncabezado }), [abrir, abierto, conEncabezado, avisarEncabezado]);
+  const { sesion, familia } = useCuenta();
+  useEffect(() => {
+    if (!aviso) return;
+    const t = setTimeout(() => setAviso(null), 5000);
+    return () => clearTimeout(t);
+  }, [aviso]);
   return (
     <Contexto.Provider value={valor}>
       {children}
-      <Dialogo abierto={abierto} alCerrar={() => setAbierto(false)} titulo="Agregar" descripcion="¿Qué quieres agregar?">
-        <ul className={s.acciones}>
-          {acciones.map((a) => (
-            <li key={a.clave}>
-              <Link href={a.ruta} className={s.accion} onClick={() => setAbierto(false)}>
-                <span className={s.accionIcono}><Icono nombre={a.icono} /></span>
-                <span className={s.accionTexto}>
-                  <span className={s.accionNombre}>{a.nombre}</span>
-                  <span className={s.accionDetalle}>{a.disponible ? a.descripcion : AVISO_PRONTO}</span>
-                </span>
-                <Icono nombre="siguiente" tamano={20} />
-              </Link>
-            </li>
-          ))}
-        </ul>
+      <Dialogo abierto={abierto} alCerrar={() => setAbierto(false)} titulo={TITULOS[paso]} descripcion={paso === "menu" ? "¿Qué quieres agregar?" : undefined}>
+        {sesion && familia ? (
+          <AgregarRapido key={vuelta} paso={paso} alPaso={setPaso} yo={sesion.user.id} familiaId={familia.id} rol={familia.rol}
+            alCerrar={() => setAbierto(false)}
+            alGuardar={(texto) => {
+              setAbierto(false);
+              setAviso(texto);
+            }} />
+        ) : null}
       </Dialogo>
+      <div role="status" aria-live="polite">
+        {aviso ? (
+          <p className={s.avisoGuardado}>
+            <span>{aviso}</span>
+            <button type="button" className={s.avisoListo} onClick={() => setAviso(null)}>Listo</button>
+          </p>
+        ) : null}
+      </div>
     </Contexto.Provider>
   );
 }

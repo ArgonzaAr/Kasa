@@ -3,12 +3,13 @@
 // Requisitos y variables: ver comun.mjs.
 // Uso: node apps/web/pruebas/navegacion.e2e.mjs
 import { join } from 'node:path';
-import { botonAgregar, WEB, SALIDA, ok, seccion, conFamilia, contexto, entrar, cuentaConfirmada, navegacion, irA, correr } from './comun.mjs';
+import { elegirCompleto, botonAgregar, WEB, SALIDA, ok, seccion, conFamilia, contexto, entrar, cuentaConfirmada, navegacion, irA, correr } from './comun.mjs';
 
 // En el escritorio, Perfil se llama "Familia y ajustes" (SPEC 14); en la barra inferior, Perfil.
 const SECCIONES = ['Inicio', 'Calendario', 'Listas', 'Notas', 'Finanzas', 'Familia y ajustes'];
 // Por pagar (SPEC 11) solo la ven los adultos; quien corre esta prueba administra su familia.
-const ACCIONES = ['Evento', 'Lista', 'Nota', 'Gasto', 'Por pagar'];
+// El mosaico (SPEC 15) y, debajo, lo que abre su pantalla.
+const ACCIONES = ['Evento', 'Artículo de lista', 'Nota', 'Gasto', 'Por pagar', 'Nueva lista'];
 // Secciones ya construidas: ni su página ni su acción de Agregar dicen "llega pronto".
 // Cada sección se prueba a fondo en su propio pruebas/<sección>.e2e.mjs.
 const CONSTRUIDAS = { Calendario: 'Evento', Listas: 'Lista', Notas: 'Nota', Finanzas: 'Gasto' };
@@ -64,13 +65,9 @@ await correr('Portal: navegación', async () => {
   await agregar.click();
   const dialogo = p.getByRole('dialog', { name: 'Agregar' });
   await dialogo.waitFor();
-  const acciones = (await dialogo.getByRole('link').allInnerTexts()).map((x) => x.split('\n')[0].trim());
-  ok(JSON.stringify(acciones) === JSON.stringify(ACCIONES), 'Agregar ofrece Evento, Lista, Nota, Gasto y Por pagar: ' + acciones.join(', '));
-  const disponibles = [...Object.values(CONSTRUIDAS), 'Por pagar'];
-  for (const accion of ACCIONES) {
-    const pronto = await dialogo.getByRole('link', { name: new RegExp(`^${accion}`) }).getByText('Llega pronto').count() === 1;
-    ok(pronto === !disponibles.includes(accion), `${accion} ${disponibles.includes(accion) ? 'ya está disponible' : 'avisa que llega pronto'}`);
-  }
+  const acciones = (await dialogo.locator('button:not([aria-label="Cerrar"]), a').allInnerTexts()).map((x) => x.split('\n')[0].trim()).filter(Boolean);
+  ok(JSON.stringify(acciones) === JSON.stringify(ACCIONES), 'Agregar ofrece el mosaico y, debajo, Por pagar y Nueva lista: ' + acciones.join(', '));
+  ok(await dialogo.getByText('Llega pronto').count() === 0, 'Ninguna acción dice "Llega pronto"');
   await p.screenshot({ path: join(SALIDA, 'navegacion-agregar.png') });
   await p.keyboard.press('Escape');
   await dialogo.waitFor({ state: 'hidden' });
@@ -80,12 +77,12 @@ await correr('Portal: navegación', async () => {
   await dialogo.waitFor({ state: 'hidden' });
   ok(true, 'El botón Cerrar (con nombre accesible) cierra el diálogo');
   await agregar.click();
-  await dialogo.getByRole('link', { name: /^Nota/ }).click();
+  await elegirCompleto(p, 'Nota');
   await p.waitForURL('**/notas/nueva');
   await p.getByRole('heading', { level: 1, name: 'Nueva nota' }).waitFor();
   ok(await dialogo.isHidden() && await actual(p) === 'Notas', 'Elegir Nota cierra el diálogo y abre una nota nueva, con Notas como sección actual');
   await agregar.click();
-  await dialogo.getByRole('link', { name: /^Evento/ }).click();
+  await elegirCompleto(p, 'Evento');
   await p.waitForURL('**/calendario/nuevo');
   await p.getByRole('heading', { level: 1, name: 'Nuevo evento' }).waitFor();
   ok(await dialogo.isHidden() && await actual(p) === 'Calendario', 'Elegir Evento abre un evento nuevo, con Calendario como sección actual');

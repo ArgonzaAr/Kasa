@@ -191,6 +191,133 @@
   font-size: 14px;
 }
 
+/* Mosaico y formularios rápidos de Agregar (SPEC 15, prototipo) */
+.mosaicoCaja {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+.mosaico {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+.mosaicoBoton {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: space-between;
+  height: 104px;
+  padding: 16px;
+  border: 0;
+  border-radius: 20px;
+  font: inherit;
+  font-weight: 600;
+  font-size: 17px;
+  text-align: left;
+  cursor: pointer;
+}
+.mosaicoMarca {
+  background: var(--kasa-marca);
+  color: var(--kasa-sobre-marca);
+}
+.mosaicoClaro {
+  background: var(--kasa-azul-claro);
+  color: var(--kasa-marca-presionada);
+}
+[data-modo="oscuro"] .mosaicoClaro {
+  color: var(--kasa-marca-texto);
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-modo="claro"]) .mosaicoClaro {
+    color: var(--kasa-marca-texto);
+  }
+}
+.mosaicoTinta {
+  background: var(--kasa-tinta);
+  color: var(--kasa-fondo);
+}
+.mosaicoBoton:hover {
+  filter: brightness(0.95);
+}
+.otras {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.chip {
+  min-height: 44px;
+  padding: 0 16px;
+  border-radius: 999px;
+  border: 1.5px solid var(--kasa-borde);
+  background: var(--kasa-fondo);
+  color: var(--kasa-tinta);
+  font: inherit;
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.chip[aria-pressed="true"] {
+  border-color: var(--kasa-marca);
+  background: var(--kasa-marca);
+  color: var(--kasa-sobre-marca);
+}
+.montoGrande {
+  height: 64px;
+  font-size: 32px;
+  font-weight: 700;
+}
+.textoNota {
+  height: auto;
+  min-height: 120px;
+  padding: 12px 14px;
+  resize: vertical;
+}
+.pieRapido {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 4px;
+}
+.pieRapido > * {
+  color: var(--kasa-marca-texto);
+}
+/* Aviso al guardar desde Agregar: oscuro, abajo al centro, con Listo. */
+.avisoGuardado {
+  position: fixed;
+  left: 50%;
+  bottom: calc(24px + env(safe-area-inset-bottom));
+  z-index: 30;
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 52px;
+  max-width: min(560px, calc(100vw - 32px));
+  padding: 0 8px 0 18px;
+  border-radius: 16px;
+  background: var(--kasa-tinta);
+  color: var(--kasa-fondo);
+  font-size: 15px;
+}
+.avisoListo {
+  min-height: 44px;
+  padding: 0 12px;
+  border: 0;
+  background: transparent;
+  color: var(--kasa-fondo);
+  font: inherit;
+  font-weight: 700;
+  font-size: 15px;
+  cursor: pointer;
+}
+
 /* Pantallas angostas (teléfono en el navegador): barra inferior con el + al centro. */
 @media (max-width: 719px) {
   .app {
@@ -232,6 +359,9 @@
     display: flex;
     align-items: center;
     justify-content: center;
+  }
+  .avisoGuardado {
+    bottom: calc(88px + env(safe-area-inset-bottom));
   }
   .agregar {
     width: 54px;

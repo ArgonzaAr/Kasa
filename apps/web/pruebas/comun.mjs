@@ -138,6 +138,14 @@ export const navegacion = (p) => p.getByRole('navigation', { name: 'Principal' }
  */
 export const botonAgregar = (p) => p.getByRole('button', { name: 'Agregar', exact: true }).filter({ visible: true }).first();
 /**
+ * Con Agregar abierto, elige una acción del mosaico y abre su pantalla completa con Más
+ * opciones (SPEC 15).
+ */
+export async function elegirCompleto(p, accion) {
+  await p.getByRole('dialog').getByRole('button', { name: new RegExp(`^${accion}`) }).click();
+  await p.getByRole('dialog').getByRole('link', { name: 'Más opciones' }).click();
+}
+/**
  * Va a una sección con la navegación principal y espera a que quede como actual: hasta
  * entonces la página anterior sigue a la vista, y con cacheComponents se queda oculta en el
  * DOM con sus propios enlaces (por ejemplo, Inicio muestra tarjetas de notas y eventos).

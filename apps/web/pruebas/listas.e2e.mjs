@@ -56,8 +56,8 @@ await correr('Portal: listas', async () => {
 
   await botonAgregar(ana).click();
   const dialogo = ana.getByRole('dialog', { name: 'Agregar' });
-  ok(await dialogo.getByRole('link', { name: /^Lista/ }).getByText('Llega pronto').count() === 0, 'En Agregar, Lista ya no dice "Llega pronto"');
-  await dialogo.getByRole('link', { name: /^Lista/ }).click();
+  ok(await dialogo.getByText('Llega pronto').count() === 0, 'En Agregar, nada dice "Llega pronto"');
+  await dialogo.getByRole('link', { name: /^Nueva lista/ }).click();
   await ana.waitForURL('**/listas/nueva');
   await ana.getByRole('button', { name: 'Crear lista' }).click();
   ok(await ana.getByText('Escribe el nombre de la lista.').isVisible(), 'Sin nombre no se crea y lo explica');

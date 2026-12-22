@@ -38,7 +38,7 @@ export function seccionDeRuta(ruta: string): ClaveSeccion | null {
   return null;
 }
 
-export type ClaveAccion = "evento" | "lista" | "nota" | "gasto" | "pago";
+export type ClaveAccion = "evento" | "lista" | "nota" | "gasto" | "pago" | "nuevaLista";
 
 export interface AccionAgregar {
   clave: ClaveAccion;
@@ -49,15 +49,18 @@ export interface AccionAgregar {
   seccion: ClaveSeccion;
   /** Solo la ven los adultos (un Menor no tiene acceso a esa parte). */
   soloAdultos?: boolean;
+  /** Va en el mosaico y se llena ahí mismo (SPEC 15); las demás abren su pantalla. */
+  rapida?: boolean;
 }
 
 /** Las acciones del + (móvil) y de Agregar (web), en este orden. */
 export const ACCIONES_AGREGAR: readonly AccionAgregar[] = [
-  { clave: "evento", nombre: "Evento", descripcion: "Una cita, un pendiente o un cumpleaños", icono: "calendario", seccion: "calendario" },
-  { clave: "lista", nombre: "Lista", descripcion: "Compras, tareas o lo que haga falta", icono: "listas", seccion: "listas" },
-  { clave: "nota", nombre: "Nota", descripcion: "Algo que la familia debe saber", icono: "notas", seccion: "notas" },
-  { clave: "gasto", nombre: "Gasto", descripcion: "Lo que se pagó y quién lo pagó", icono: "finanzas", seccion: "finanzas" },
+  { clave: "evento", nombre: "Evento", descripcion: "Una cita, un pendiente o un cumpleaños", icono: "calendario", seccion: "calendario", rapida: true },
+  { clave: "lista", nombre: "Artículo de lista", descripcion: "Lo que falta en una lista", icono: "listas", seccion: "listas", rapida: true },
+  { clave: "nota", nombre: "Nota", descripcion: "Algo que la familia debe saber", icono: "notas", seccion: "notas", rapida: true },
+  { clave: "gasto", nombre: "Gasto", descripcion: "Lo que se pagó y quién lo pagó", icono: "finanzas", seccion: "finanzas", rapida: true },
   { clave: "pago", nombre: "Por pagar", descripcion: "Un pago con fecha límite, como la luz", icono: "finanzas", seccion: "finanzas", soloAdultos: true },
+  { clave: "nuevaLista", nombre: "Nueva lista", descripcion: "Compras, tareas o lo que haga falta", icono: "listas", seccion: "listas" },
 ];
 
 /** Las acciones que ve cada rol: un Menor no ve las que son solo de adultos. */
