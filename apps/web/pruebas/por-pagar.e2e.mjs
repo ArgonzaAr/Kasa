@@ -3,7 +3,7 @@
 // la siguiente), reintentos sin duplicar, deshacer y el Menor sin acceso. Contra Supabase local.
 // Requisitos y variables: ver comun.mjs. Uso: node apps/web/pruebas/por-pagar.e2e.mjs
 import { join } from 'node:path';
-import { botonAgregar, SALIDA, WEB, ok, seccion, conFamilia, contexto, entrar, cuentaConfirmada, correoDe, irA, navegacion, textoAlerta, correr, sql, esperar } from './comun.mjs';
+import { botonAgregar, SALIDA, WEB, ok, seccion, conFamilia, contexto, entrar, cuentaConfirmada, correoDe, irA, textoAlerta, correr, sql, esperar } from './comun.mjs';
 
 const ANCHO = { viewport: { width: 1280, height: 900 } };
 const ZONA = 'America/Mexico_City';

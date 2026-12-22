@@ -3,9 +3,7 @@
 // reintentos sin duplicar y el bloque de Inicio. Contra Supabase local.
 // Requisitos y variables: ver comun.mjs. Uso: node apps/web/pruebas/finanzas.e2e.mjs
 import { join } from 'node:path';
-import { botonAgregar,
-  SALIDA, WEB, ok, seccion, conFamilia, contexto, entrar, cuentaConfirmada, correoDe, navegacion, irA, textoAlerta, correr, sql, esperar,
-} from './comun.mjs';
+import { botonAgregar, SALIDA, WEB, ok, seccion, conFamilia, contexto, entrar, cuentaConfirmada, correoDe, irA, textoAlerta, correr, sql, esperar } from './comun.mjs';
 
 const ANCHO = { viewport: { width: 1280, height: 900 } };
 const ZONA = 'America/Mexico_City';
