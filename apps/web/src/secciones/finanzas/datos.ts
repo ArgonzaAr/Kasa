@@ -2,7 +2,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { Categoria, Gasto, Parte } from "@kasa/compartido/dominio";
 import {
-  leerDivision, leerDivisionPredeterminada, leerGastosDelMes, leerResumenGastos, listarCategorias, listarIntegrantes, obtenerGasto,
+  compraDeGasto, leerDivision, leerDivisionPredeterminada, leerGastosDelMes, leerResumenGastos, listarCategorias, listarIntegrantes, obtenerGasto,
   personasDeLaFamilia, type Integrante, type Persona, type ResumenGastos,
 } from "@kasa/compartido/datos";
 import { supabase } from "@/lib/supabase";
@@ -81,16 +81,21 @@ export function useOpcionesGasto(familiaId: string, yo?: string) {
   return { opciones, error, recargar };
 }
 
-/** Un gasto con sus partes. `undefined` mientras carga; `gasto` null si no existe o no lo puedo ver. */
+export type CompraDeGasto = Awaited<ReturnType<typeof compraDeGasto>>;
+
+/**
+ * Un gasto con sus partes y, si salió de una lista, de cuál (SPEC 09). `undefined` mientras
+ * carga; `gasto` null si no existe o no lo puedo ver.
+ */
 export function useGasto(id: string, familiaId: string) {
-  const [leido, setLeido] = useState<{ gasto: Gasto | null; partes: Parte[]; personas: Map<string, Persona> } | undefined>(undefined);
+  const [leido, setLeido] = useState<{ gasto: Gasto | null; partes: Parte[]; compra: CompraDeGasto; personas: Map<string, Persona> } | undefined>(undefined);
   const [error, setError] = useState<string | null>(null);
   const recargar = useCallback(async () => {
     try {
-      const [gasto, partes, personas] = await Promise.all([
-        obtenerGasto(supabase(), id), leerDivision(supabase(), id), personasDeLaFamilia(supabase(), familiaId),
+      const [gasto, partes, compra, personas] = await Promise.all([
+        obtenerGasto(supabase(), id), leerDivision(supabase(), id), compraDeGasto(supabase(), id), personasDeLaFamilia(supabase(), familiaId),
       ]);
-      setLeido({ gasto, partes, personas });
+      setLeido({ gasto, partes, compra, personas });
       setError(null);
     } catch (e) {
       setError((e as Error).message);

@@ -6,12 +6,15 @@ import {
   actualizarLista, agregarArticulo, borrarArticulo, borrarLista, editarArticulo, escucharLista, listarArticulos, marcarArticulo,
   obtenerLista, ordenarArticulos, personasDeLaFamilia, type Articulo, type Lista, type Persona,
 } from "@kasa/compartido/datos";
-import { leerPrecioYCantidad, llevaPrecio, nombreTipoLista, totalTachados, validarArticulo } from "@kasa/compartido/dominio";
+import {
+  AVISO_COMPRA_REGISTRADA, compraPendiente, leerPrecioYCantidad, llevaPrecio, nombreTipoLista, puedeRegistrarCompra, totalTachados, validarArticulo,
+} from "@kasa/compartido/dominio";
 import { dinero, formatear } from "@kasa/compartido/dinero";
 import { AvisoError, Boton, Campo, Exito, Pagina, estilos } from "@/componentes/Formulario";
 import { BannerError, EstadoVacio, Esqueleto } from "@/componentes/Estados";
 import { supabase } from "@/lib/supabase";
 import { useCuenta } from "@/lib/cuenta";
+import { tomarCompraRegistrada } from "@/secciones/listas/compra";
 import { FilaArticulo } from "@/secciones/listas/FilaArticulo";
 import { FormularioLista } from "@/secciones/listas/FormularioLista";
 import s from "@/secciones/listas/listas.module.css";
@@ -33,6 +36,12 @@ function Contenido() {
   const [errorCarga, setErrorCarga] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [borrada, setBorrada] = useState(false);
+  // Al volver de registrar la compra (SPEC 09): el gasto, para Ver gasto.
+  const [compraRegistrada, setCompraRegistrada] = useState<string | null>(null);
+  useEffect(() => {
+    const t = setTimeout(() => setCompraRegistrada(tomarCompraRegistrada()), 0);
+    return () => clearTimeout(t);
+  }, []);
 
   const [texto, setTexto] = useState("");
   const [precio, setPrecio] = useState("");
@@ -98,6 +107,7 @@ function Contenido() {
   const conPrecio = llevaPrecio(lista.tipo);
   const esDuenio = lista.duenioId === yo;
   const total = totalTachados(articulos);
+  const compra = familia && puedeRegistrarCompra(familia.rol, lista) ? compraPendiente(articulos) : null;
 
   async function agregar(ev: FormEvent) {
     ev.preventDefault();
@@ -153,12 +163,18 @@ function Contenido() {
         <Boton type="submit" cargando={agregando}>Agregar</Boton>
       </form>
 
+      {compraRegistrada ? (
+        <p className={s.compraRegistrada} role="status">
+          {AVISO_COMPRA_REGISTRADA}. <Link href={`/finanzas/${compraRegistrada}`}>Ver gasto</Link>
+        </p>
+      ) : null}
       {conPrecio ? (
         <p className={s.total} aria-live="polite">
           <span>Total de lo tachado</span>
           <span className={s.totalCifra}>{formatear(dinero(total))}</span>
         </p>
       ) : null}
+      {compra ? <Link className={s.registrarCompra} href={`/listas/${lista.id}/gasto`}>Registrar como gasto</Link> : null}
 
       {articulos.length === 0 ? (
         <EstadoVacio icono="listas" titulo="La lista está vacía" texto="Agrega lo primero que haga falta."
