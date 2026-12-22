@@ -1,6 +1,6 @@
 # SPEC 16 — Rediseño 3: Inicio
 
-> **Estado:** Aprobado (parte del rediseño pedido el 2026-12-22; plan en la SPEC 14)
+> **Estado:** Implementada (criterios cubiertos en CI y probada en el teléfono el 2026-12-22; plan en la SPEC 14)
 > **Depende de:** SPEC 14 y 15
 > **Fecha:** 2026-12-22
 > **Objetivo:** Que Inicio se vea como en el prototipo: quién tiene qué hoy, el día como línea de tiempo, lo que hay por pagar en una tarjeta azul y lo que falta del súper, sin perder lo que aprobaron las SPEC 04, 07 y 11.
@@ -23,13 +23,13 @@ Sin migraciones. En `packages/compartido`: `listarParticipantes(db, eventoIds)` 
 
 ## Criterios de aceptación
 
-- [ ] Con "Junta escolar" hoy a las 19:00 para Ana y Luis, la tarjeta de los dos dice "Junta escolar a las 19:00" y la de Sofía "Día libre".
-- [ ] Hoy se ve como línea de tiempo y Mañana en su recuadro; un evento de pasado mañana no aparece (SPEC 04).
-- [ ] La tarjeta azul de Por pagar muestra lo vencido y lo próximo a un adulto y no a Sofía.
-- [ ] Falta del súper muestra lo pendiente de Súper; al tachar todo, "Ya está todo comprado."
-- [ ] Listas activas, Notas y Finanzas siguen funcionando como en las SPEC 04 y 07; si uno falla, los demás se ven.
-- [ ] Todo lo tocable mide al menos 44 × 44.
-- [ ] `pnpm typecheck`, `pnpm lint`, `pnpm test`, todos los `*.e2e.mjs` y el bundle de Android pasan en CI.
+- [x] Con "Junta escolar" hoy a las 19:00 para Ana y Luis, la tarjeta de los dos dice "Junta escolar a las 19:00" y la de Sofía "Día libre".
+- [x] Hoy se ve como línea de tiempo y Mañana en su recuadro; un evento de pasado mañana no aparece (SPEC 04).
+- [x] La tarjeta azul de Por pagar muestra lo vencido y lo próximo a un adulto y no a Sofía.
+- [x] Falta del súper muestra lo pendiente de Súper; al tachar todo, "Ya está todo comprado."
+- [x] Listas activas, Notas y Finanzas siguen funcionando como en las SPEC 04 y 07; si uno falla, los demás se ven.
+- [x] Todo lo tocable mide al menos 44 × 44.
+- [x] `pnpm typecheck`, `pnpm lint`, `pnpm test`, todos los `*.e2e.mjs` y el bundle de Android pasan en CI.
 
 ## Decisiones
 
