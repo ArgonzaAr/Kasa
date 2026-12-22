@@ -3,10 +3,11 @@ import { Alert, Text, View } from "react-native";
 import { useLocalSearchParams } from "expo-router";
 import { dinero, formatear } from "@kasa/compartido/dinero";
 import {
-  borradorDeGasto, nombreCategoria, nombrePersona, puedeEditarGasto, TODA_LA_CASA, textoFechaGasto, type Gasto, type Rol,
+  borradorDeDivision, borradorDeGasto, confirmacionBorrarGasto, detallePartes, nombreCategoria, nombrePersona, puedeEditarGasto, TODA_LA_CASA,
+  textoFechaGasto, type Gasto, type Rol,
 } from "@kasa/compartido/dominio";
 import { borrarGasto, editarGasto } from "@kasa/compartido/datos";
-import { espacio } from "@kasa/compartido/tokens";
+import { espacio, radio } from "@kasa/compartido/tokens";
 import { Boton } from "../../../../componentes/Boton";
 import { BannerError, Esqueleto, EstadoVacio } from "../../../../componentes/Estados";
 import { AvisoError, Pantalla } from "../../../../componentes/Pantalla";
@@ -49,15 +50,16 @@ function Contenido({ id, yo, familiaId, rol }: { id: string; yo: string; familia
       </Pantalla>
     );
   }
-  const { gasto, personas } = leido;
+  const { gasto, partes, personas } = leido;
 
   if (editando) {
     return (
       <Pantalla titulo="Editar gasto" atras={false} enPestana>
         <EditorGasto inicial={borradorDeGasto(editando)} rol={rol} yo={yo} categorias={opciones.categorias} integrantes={opciones.integrantes}
           nombrar={(x) => nombrePersona(x, yo, personas)} editando textoGuardar="Guardar cambios" alCancelar={() => setEditando(null)}
-          alGuardar={async (borrador, dia) => {
-            await editarGasto(supabase, { id, familiaId, borrador, hoy: dia });
+          division={borradorDeDivision(partes)}
+          alGuardar={async (borrador, dia, division) => {
+            await editarGasto(supabase, { id, familiaId, borrador, hoy: dia, division });
             dejarAviso("Gasto guardado");
             irAFinanzas();
           }} />
@@ -88,7 +90,8 @@ function Contenido({ id, yo, familiaId, rol }: { id: string; yo: string; familia
       setBorrando(false);
     }
   }
-  const confirmarBorrar = () => Alert.alert("¿Borrar este gasto?", "No se puede deshacer.", [
+  // "¿Borrar este gasto? Está dividido entre… No se puede deshacer.": el título y el resto (RN-16).
+  const confirmarBorrar = () => Alert.alert("¿Borrar este gasto?", confirmacionBorrarGasto(partes, yo, personas).replace("¿Borrar este gasto? ", ""), [
     { text: "Cancelar", style: "cancel" },
     { text: "Borrar", style: "destructive", onPress: () => void borrar() },
   ]);
@@ -111,6 +114,22 @@ function Contenido({ id, yo, familiaId, rol }: { id: string; yo: string; familia
         {gasto.nota ? dato("Nota", gasto.nota) : null}
         {gasto.creadoPor ? dato("Lo registró", nombrePersona(gasto.creadoPor, yo, personas)) : null}
       </View>
+      {partes.length > 1 ? (
+        <View style={{ gap: espacio.s }}>
+          <Text accessibilityRole="header" style={{ fontFamily: fuente.negrita, fontSize: 20, color: colores.tinta }}>Cómo se dividió</Text>
+          {detallePartes({ partes, pagoId: gasto.pagoUsuarioId, yo, personas }).map((p) => (
+            <View key={p.usuarioId} accessible accessibilityLabel={`${p.nombre}, ${p.monto}. ${p.nota}`}
+              style={{ flexDirection: "row", alignItems: "center", gap: espacio.m, minHeight: 56, paddingHorizontal: espacio.m,
+                borderRadius: radio.tarjeta, backgroundColor: colores.superficie }}>
+              <View style={{ flex: 1 }}>
+                <Text style={{ fontFamily: fuente.seminegrita, fontSize: 17, color: colores.tinta }}>{p.nombre}</Text>
+                <Text style={{ fontFamily: fuente.normal, fontSize: 14, color: colores.secundario }}>{p.nota}</Text>
+              </View>
+              <Text style={{ fontFamily: fuente.seminegrita, fontSize: 17, color: colores.tinta }}>{p.monto}</Text>
+            </View>
+          ))}
+        </View>
+      ) : null}
       <AvisoError mensaje={errorAccion} />
       {puedeEditarGasto(rol) ? (
         <View style={{ gap: espacio.s }}>

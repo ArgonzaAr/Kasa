@@ -2,7 +2,7 @@ import { useState } from "react";
 import { Pressable, ScrollView, Text, View } from "react-native";
 import { dinero, formatear } from "@kasa/compartido/dinero";
 import {
-  detalleGasto, hayFiltros, iconoCategoria, nombreCategoria, opcionesFiltro, SIN_FILTROS, sumarGastos, totalesPorCategoria,
+  detalleGasto, hayFiltros, iconoCategoria, nombreCategoria, opcionesFiltro, SIN_FILTROS, sumarGastos, textoDividido, totalesPorCategoria,
   type Categoria, type FiltroGastos, type Gasto,
 } from "@kasa/compartido/dominio";
 import type { Persona } from "@kasa/compartido/datos";
@@ -19,7 +19,8 @@ export function FilaGasto({ gasto, yo, categorias, personas, alPresionar }:
   const { colores } = useTema();
   const categoria = nombreCategoria(gasto.categoriaId, categorias);
   const monto = formatear(dinero(gasto.montoCentavos, gasto.moneda));
-  const detalle = detalleGasto(gasto, yo, personas);
+  const detalle = [detalleGasto(gasto, yo, personas), (gasto.participantes ?? 0) > 1 ? textoDividido(gasto.participantes ?? 0) : null]
+    .filter(Boolean).join(". ");
   return (
     <Pressable accessibilityRole="button" accessibilityLabel={[categoria, monto, detalle].filter(Boolean).join(". ")} onPress={alPresionar}
       style={({ pressed }) => ({ flexDirection: "row", alignItems: "center", gap: espacio.m, minHeight: 64, paddingVertical: 10, paddingHorizontal: espacio.m,

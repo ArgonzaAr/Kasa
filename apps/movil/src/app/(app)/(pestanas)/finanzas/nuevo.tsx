@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { borradorNuevo, claveDia, type Rol } from "@kasa/compartido/dominio";
+import { borradorNuevo, claveDia, divisionPropuesta, esAdulto, type Rol } from "@kasa/compartido/dominio";
 import { crearGasto, nuevoId } from "@kasa/compartido/datos";
 import { BannerError, Esqueleto } from "../../../../componentes/Estados";
 import { Pantalla } from "../../../../componentes/Pantalla";
@@ -23,15 +23,18 @@ export default function NuevoGasto() {
 function Formulario({ yo, familiaId, rol }: { yo: string; familiaId: string; rol: Rol }) {
   // Un id por formulario: volver a tocar Guardar después de un error no duplica el gasto.
   const [id] = useState(nuevoId);
-  const { opciones, error, recargar } = useOpcionesGasto(familiaId);
+  const { opciones, error, recargar } = useOpcionesGasto(familiaId, yo);
   if (!opciones) {
     return error ? <BannerError mensaje={error} alReintentar={() => void recargar()} /> : <Esqueleto filas={3} etiqueta="Cargando el formulario" />;
   }
   return (
     <EditorGasto inicial={borradorNuevo({ yo, rol, categorias: opciones.categorias, hoy: claveDia(new Date()) })} rol={rol} yo={yo}
       categorias={opciones.categorias} integrantes={opciones.integrantes} nombrar={() => "Yo"} textoGuardar="Guardar gasto" alCancelar={irAFinanzas}
-      alGuardar={async (borrador, hoy) => {
-        await crearGasto(supabase, { id, familiaId, borrador, hoy });
+      division={esAdulto(rol)
+        ? divisionPropuesta(opciones.predeterminada, opciones.integrantes.filter((i) => esAdulto(i.rol)).map((i) => i.id))
+        : undefined}
+      alGuardar={async (borrador, hoy, division) => {
+        await crearGasto(supabase, { id, familiaId, borrador, hoy, division });
         dejarAviso("Gasto guardado");
         irAFinanzas();
       }} />
