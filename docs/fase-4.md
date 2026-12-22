@@ -64,6 +64,19 @@ La fase va en siete specs: gastos de la casa (07), dividir y liquidar (08), comp
 - **Pruebas**: `supabase/tests/database/13_compra_como_gasto.test.sql`, `packages/compartido/test/compras.test.ts` y `apps/web/pruebas/compras.e2e.mjs`.
 - **Sin probar en el teléfono**: el botón debajo del total, el formulario lleno y su texto de artículos, guardar y regresar a la lista con Ver gasto, "En un gasto" y que no se desmarque, el aviso si alguien se adelantó, el detalle del gasto con su lista, borrar con la alerta del sistema, VoiceOver, TalkBack y letra grande.
 
+## Cuentas compartidas (SPEC 10)
+
+- **Qué hace**: cuentas del banco de la casa (nombre, banco, últimos 4 dígitos y saldo inicial) en `/finanzas/cuentas`, con su saldo, el total y el historial. Depósito, Retiro y Transferir; un movimiento a mano se borra (una transferencia, entera) pero no se edita. En De la casa, una tarjeta Cuentas; sin cuentas, solo un enlace para agregar la primera.
+- **Nunca más de 4 dígitos** (RF-34): el campo no acepta más y la base tampoco.
+- **Pagar un gasto desde una cuenta** (RN-13): "Desde qué cuenta" en "Más opciones" del gasto. La base crea, mueve y borra su retiro (`privado.sincronizar_movimiento_de_gasto`), y nadie lo toca a mano: en la cuenta dice "Gasto" y abre el gasto, que dice "Pagado desde Nómina •••• 1234".
+- **APK anterior**: `guardar_gasto` ganó `p_cuenta` con valor por defecto; sin ella, una edición conserva la cuenta.
+- **No duplicar dinero**: `guardar_movimiento` y `transferir` se repiten con el id del formulario y están en `RPC_REPETIBLES`.
+- **Menor**: no ve cuentas ni el campo; `/finanzas/cuentas` lo regresa a Finanzas.
+- **Base** (`supabase/migrations/20261223000001_cuentas_compartidas.sql`): límites, el retiro de un gasto y su protección, transferencias enteras, `guardar_movimiento`, `transferir`, `saldos_cuentas` y `guardar_gasto` con cuenta.
+- **Dónde está**: dominio en `packages/compartido/src/dominio/cuentas.ts` y datos en `datos/cuentas.ts`; pantallas en `src/secciones/cuentas/` de cada app, con rutas `/finanzas/cuentas`, `/nueva`, `/[id]` (editar ahí mismo) y `/[id]/movimiento?tipo=`.
+- **Pruebas**: `supabase/tests/database/14_cuentas_compartidas.test.sql`, `packages/compartido/test/cuentas.test.ts` y `apps/web/pruebas/cuentas.e2e.mjs`.
+- **Sin probar en el teléfono**: crear una cuenta con el teclado numérico de los dígitos, depósito, retiro y transferir con la hoja de cuentas, borrar con la alerta del sistema, deslizar para refrescar, Desde qué cuenta en un gasto y el retiro que crea, VoiceOver, TalkBack y letra grande.
+
 ## Finanzas personales (SPEC 13)
 
 - **Qué hace**: cada adulto registra sus ingresos y gastos y ve, por mes, Ingresos, Gastos y la diferencia con palabras ("Te quedan $2,300.00"). Está en Finanzas, en el control **De la casa / Mío**; Finanzas abre en De la casa.

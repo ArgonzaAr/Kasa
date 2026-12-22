@@ -1,6 +1,6 @@
 # SPEC 10 — Cuentas compartidas y pagar un gasto desde una cuenta
 
-> **Estado:** Aprobado (pedido del dueño el 2026-12-22: redactar las SPEC 10 a 12 y aplicarlas en cola)
+> **Estado:** Implementado (falta CI y la prueba en un teléfono)
 > **Depende de:** SPEC 07, 08 y 09, ya fusionadas en `main`
 > **Fecha:** 2026-12-22
 > **Objetivo:** Que la familia lleve sus cuentas del banco compartidas (saldo y movimientos) y que un gasto pagado desde una de ellas se refleje en su saldo, en web y móvil.
@@ -74,7 +74,7 @@ No hay tablas nuevas. **Una migración nueva**, `20261223000001_cuentas_comparti
 
 1. **Migración y pgTAP** (`supabase/tests/database/14_cuentas_compartidas.test.sql`): saldo con todos los tipos; transferencia de $1,000 (una baja, otra sube); repetir no duplica; un gasto con cuenta crea, mueve y borra su retiro; nadie edita ni borra a mano el movimiento de un gasto; borrar media transferencia borra la otra; Menor y otra familia no ven ni escriben; límites y fecha.
 2. **Dominio y datos** con `test/cuentas.test.ts`.
-3. **Web**: `src/secciones/cuentas/` (lista, detalle, formularios de cuenta y de movimiento, tarjeta) con rutas `/finanzas/cuentas`, `/nueva`, `/[id]`, `/[id]/editar` y `/[id]/movimiento`; Desde qué cuenta en `EditorGasto` y "Pagado desde" en `VerGasto`.
+3. **Web**: `src/secciones/cuentas/` (lista, detalle, formularios de cuenta y de movimiento, tarjeta) con rutas `/finanzas/cuentas`, `/nueva`, `/[id]` (se edita ahí mismo) y `/[id]/movimiento`; Desde qué cuenta en `EditorGasto` y "Pagado desde" en `VerGasto`.
 4. **Móvil**: lo mismo en `apps/movil/src/secciones/cuentas/` y `(pestanas)/finanzas/cuentas/`.
 5. **Pruebas de punta a punta**: `apps/web/pruebas/cuentas.e2e.mjs`.
 6. **Documentación**: `docs/fase-4.md`.
