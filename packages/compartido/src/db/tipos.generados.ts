@@ -63,17 +63,23 @@ isOneToOne: false
                   ]
                 },"asignacion": {
                   Row: {
-                    "concepto": string | null,"creado_en": string,"familia_id": string,"fecha": string,"id": string,"menor_id": string,"moneda": string,"monto_centavos": number
+                    "concepto": string | null,"creado_en": string,"creado_por": string | null,"familia_id": string,"fecha": string,"id": string,"menor_id": string,"moneda": string,"monto_centavos": number
                   }
                   ComputedFields: never
                   Insert: {
-                    "concepto"?: string | null,"creado_en"?: string,"familia_id": string,"fecha"?: string,"id"?: string,"menor_id": string,"moneda"?: string,"monto_centavos": number
+                    "concepto"?: string | null,"creado_en"?: string,"creado_por"?: string | null,"familia_id": string,"fecha"?: string,"id"?: string,"menor_id": string,"moneda"?: string,"monto_centavos": number
                   }
                   Update: {
-                    "concepto"?: string | null,"creado_en"?: string,"familia_id"?: string,"fecha"?: string,"id"?: string,"menor_id"?: string,"moneda"?: string,"monto_centavos"?: number
+                    "concepto"?: string | null,"creado_en"?: string,"creado_por"?: string | null,"familia_id"?: string,"fecha"?: string,"id"?: string,"menor_id"?: string,"moneda"?: string,"monto_centavos"?: number
                   }
                   Relationships: [
                     {
+      foreignKeyName: "asignacion_creado_por_fkey"
+      columns: ["creado_por"]
+isOneToOne: false
+      referencedRelation: "usuario"
+      referencedColumns: ["id"]
+    },{
       foreignKeyName: "asignacion_familia_id_fkey"
       columns: ["familia_id"]
 isOneToOne: false
@@ -750,8 +756,16 @@ isOneToOne: false
               "codigo": string,"id": string,"vence_en": string
             }[]
                            },
+"dar_dinero":
+{ Args: { "p_concepto": string,"p_familia": string,"p_fecha": string,"p_id": string,"p_menor": string,"p_monto": number }; Returns: Json
+                           },
 "deshacer_pago":
 { Args: { "p_id": string }; Returns: Json
+                           },
+"dinero_menor":
+{ Args: { "p_familia": string,"p_menor": string }; Returns: {
+              "asignado_centavos": number,"gastado_centavos": number,"saldo_centavos": number
+            }[]
                            },
 "es_admin":
 { Args: { "p_familia": string }; Returns: boolean
