@@ -156,7 +156,7 @@ export function ListaAbierta({ id, creada = false }: { id: string; creada?: bool
       <View style={{ flexDirection: "row", alignItems: "baseline", justifyContent: "space-between", gap: espacio.m, flexWrap: "wrap" }}>
         <Text accessibilityRole="header" style={{ flexShrink: 1, fontFamily: fuente.negrita, fontSize: 21, color: colores.tinta }}>{lista.nombre}</Text>
         <Text style={{ fontFamily: fuente.normal, fontSize: 14, color: colores.secundario }}>
-          {`${nombreTipoLista[lista.tipo]}. ${lista.visibilidad === "familiar" ? "De la familia" : "Solo para ti"}`}
+          {`${nombreTipoLista[lista.tipo]}. ${lista.visibilidad === "familiar" ? "De la familia: todos la ven y la editan." : "Personal: solo la ves tú."}`}
         </Text>
       </View>
       {creada ? (

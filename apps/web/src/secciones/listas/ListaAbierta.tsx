@@ -150,7 +150,7 @@ export function ListaAbierta({ id, creada = false }: { id: string; creada?: bool
       <header className={s.abiertaEncabezado}>
         <h2 id="lista-abierta" className={s.tarjetaTitulo}>{lista.nombre}</h2>
         <span className={s.abiertaTipo}>
-          {`${nombreTipoLista[lista.tipo]}. ${lista.visibilidad === "familiar" ? "De la familia" : "Solo para ti"}`}
+          {`${nombreTipoLista[lista.tipo]}. ${lista.visibilidad === "familiar" ? "De la familia: todos la ven y la editan." : "Personal: solo la ves tú."}`}
         </span>
       </header>
       {creada ? <Exito>Lista creada.</Exito> : null}
