@@ -1,6 +1,6 @@
 # SPEC 11 — Cuentas por pagar, sus avisos y su bloque en Inicio
 
-> **Estado:** Implementado (falta CI y la prueba en un teléfono)
+> **Estado:** Implementado (falta la prueba en un teléfono)
 > **Depende de:** SPEC 10 (cuentas compartidas), para registrar desde qué cuenta se pagó
 > **Fecha:** 2026-12-22
 > **Objetivo:** Que la familia anote lo que tiene que pagar (luz, renta, colegiatura), le llegue un aviso antes de la fecha, vea en Inicio lo que vence pronto, y al pagarlo se registre el gasto sin escribirlo de nuevo.
@@ -80,18 +80,18 @@ En `packages/compartido`: `dominio/porPagar.ts` (estados efectivos con la fecha 
 
 ## Criterios de aceptación
 
-- [ ] Ana crea "Luz", $620, límite el 20, cada mes, avisar 3 días antes. Aparece en Por pagar ordenada por fecha.
-- [ ] El 17 a las 9:00 (hora de la familia) Ana y Luis reciben "Luz vence en 3 días: $620.00"; Sofía no. Con "Pagos por vencer" apagado, no llega por push.
-- [ ] Luis la marca pagada desde Nómina con $640: se crea un gasto de $640 de Casa pagado por Luis, Nómina baja $640 y aparece "Luz" del mes siguiente por $620 con límite el 20.
-- [ ] Repetir el guardado del pago no crea otro gasto ni otra cuenta.
-- [ ] Una cuenta del 31 de enero que se repite cada mes sigue el 28 (o 29) de febrero y el 31 de marzo.
-- [ ] Sin pagar, al día siguiente del límite pasa a Vencida, en rojo y con la palabra, y llega un solo aviso.
-- [ ] Deshacer pago la regresa a pendiente, quita el gasto y su movimiento, y quita la siguiente si nadie la tocó.
-- [ ] Inicio muestra a un adulto lo vencido y lo que vence en 7 días; a Sofía, no.
-- [ ] Desde el +, Por pagar abre el formulario.
-- [ ] Sofía no ve nada de esto, ni consultando la base.
-- [ ] Todo lo tocable mide al menos 44 × 44, y Vencida se dice con texto, no solo en rojo.
-- [ ] `pnpm typecheck`, `pnpm lint`, `pnpm test`, `pnpm db:test`, todos los `*.e2e.mjs` y el bundle de Android pasan en CI. Los tipos coinciden con el esquema.
+- [x] Ana crea "Luz", $620, límite el 20, cada mes, avisar 3 días antes. Aparece en Por pagar ordenada por fecha.
+- [x] El 17 a las 9:00 (hora de la familia) Ana y Luis reciben "Luz vence en 3 días: $620.00"; Sofía no. Con "Pagos por vencer" apagado, no llega por push.
+- [x] Luis la marca pagada desde Nómina con $640: se crea un gasto de $640 de Casa pagado por Luis, Nómina baja $640 y aparece "Luz" del mes siguiente por $620 con límite el 20.
+- [x] Repetir el guardado del pago no crea otro gasto ni otra cuenta.
+- [x] Una cuenta del 31 de enero que se repite cada mes sigue el 28 (o 29) de febrero y el 31 de marzo.
+- [x] Sin pagar, al día siguiente del límite pasa a Vencida, en rojo y con la palabra, y llega un solo aviso.
+- [x] Deshacer pago la regresa a pendiente, quita el gasto y su movimiento, y quita la siguiente si nadie la tocó.
+- [x] Inicio muestra a un adulto lo vencido y lo que vence en 7 días; a Sofía, no.
+- [x] Desde el +, Por pagar abre el formulario.
+- [x] Sofía no ve nada de esto, ni consultando la base.
+- [x] Todo lo tocable mide al menos 44 × 44, y Vencida se dice con texto, no solo en rojo.
+- [x] `pnpm typecheck`, `pnpm lint`, `pnpm test`, `pnpm db:test`, todos los `*.e2e.mjs` y el bundle de Android pasan en CI. Los tipos coinciden con el esquema.
 
 ## Decisiones
 
