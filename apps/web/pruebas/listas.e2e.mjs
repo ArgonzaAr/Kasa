@@ -5,7 +5,7 @@
 // Requisitos y variables: ver comun.mjs.
 // Uso: node apps/web/pruebas/listas.e2e.mjs
 import { join } from 'node:path';
-import { botonAgregar, WEB, SALIDA, ok, seccion, sql, correoDe, cuentaConfirmada, conFamilia, entrar, contexto, irA, esperar, correr } from './comun.mjs';
+import { botonAgregar, WEB, SALIDA, ok, seccion, sql, correoDe, cuentaConfirmada, conFamilia, entrar, contexto, irA, esperar, correr, pronto } from './comun.mjs';
 
 const ANCHO = { viewport: { width: 1280, height: 900 } };
 /** RF-21 pide menos de 2 segundos; en CI se da margen y se reporta el tiempo medido. */
@@ -51,25 +51,25 @@ await correr('Portal: listas', async () => {
   const familiares = ana.getByRole('region', { name: 'De la familia' });
   await familiares.getByRole('link').first().waitFor();
   for (const nombre of ['Súper', 'Por hacer', 'Películas']) {
-    ok(await familiares.getByRole('link', { name: new RegExp(`^${nombre}`) }).isVisible(), `La familia nueva ya tiene la lista ${nombre}`);
+    ok(await pronto(async () => await familiares.getByRole('link', { name: new RegExp(`^${nombre}`) }).isVisible()), `La familia nueva ya tiene la lista ${nombre}`);
   }
 
   await botonAgregar(ana).click();
   const dialogo = ana.getByRole('dialog', { name: 'Agregar' });
-  ok(await dialogo.getByText('Llega pronto').count() === 0, 'En Agregar, nada dice "Llega pronto"');
+  ok(await pronto(async () => await dialogo.getByText('Llega pronto').count() === 0), 'En Agregar, nada dice "Llega pronto"');
   await dialogo.getByRole('link', { name: /^Nueva lista/ }).click();
   await ana.waitForURL('**/listas/nueva');
   await ana.getByRole('button', { name: 'Crear lista' }).click();
-  ok(await ana.getByText('Escribe el nombre de la lista.').isVisible(), 'Sin nombre no se crea y lo explica');
+  ok(await pronto(async () => await ana.getByText('Escribe el nombre de la lista.').isVisible()), 'Sin nombre no se crea y lo explica');
   await ana.getByLabel('Nombre de la lista').fill('Regalos de Navidad');
   await ana.getByRole('radio', { name: 'Otra' }).click();
   await ana.getByRole('radio', { name: 'Solo yo' }).click();
   await ana.getByRole('button', { name: 'Crear lista' }).click();
   await ana.getByRole('heading', { level: 1, name: 'Regalos de Navidad' }).waitFor();
   const regalos = ana.url().match(/\/listas\/([0-9a-f-]{36})/)?.[1];
-  ok(!!regalos && await ana.getByText('Lista creada.').isVisible(), 'Desde Agregar se crea una lista personal y se abre con el aviso "Lista creada"');
-  ok(await ana.getByText(/Personal: solo la ves tú/).isVisible(), 'La lista dice que es personal');
-  ok(await formAgregar(ana).getByLabel('Precio (opcional)').count() === 0, 'Una lista de tipo Otra no pide precio (RF-47)');
+  ok(await pronto(async () => !!regalos && await ana.getByText('Lista creada.').isVisible()), 'Desde Agregar se crea una lista personal y se abre con el aviso "Lista creada"');
+  ok(await pronto(async () => await ana.getByText(/Personal: solo la ves tú/).isVisible()), 'La lista dice que es personal');
+  ok(await pronto(async () => await formAgregar(ana).getByLabel('Precio (opcional)').count() === 0), 'Una lista de tipo Otra no pide precio (RF-47)');
   await agregar(ana, 'Bufanda para mamá');
   ok(sql(`select visibilidad||'|'||coalesce(familia_id::text,'') from lista where id='${regalos}'`) === 'personal|', 'En la base la lista personal no lleva familia');
 
@@ -79,7 +79,7 @@ await correr('Portal: listas', async () => {
   for (const [nombre, p] of [['Luis (Miembro)', luis], ['Sofía (Menor)', sofia]]) {
     await irA(p, 'Listas');
     await p.getByRole('link', { name: /^Súper/ }).filter({ visible: true }).first().waitFor();
-    ok(await p.getByRole('link', { name: /^Regalos de Navidad/ }).filter({ visible: true }).count() === 0, `${nombre} no ve la lista personal de Ana`);
+    ok(await pronto(async () => await p.getByRole('link', { name: /^Regalos de Navidad/ }).filter({ visible: true }).count() === 0), `${nombre} no ve la lista personal de Ana`);
   }
   await sofia.goto(`${WEB}/listas/${regalos}`);
   await sofia.getByRole('heading', { name: 'Esta lista ya no existe' }).waitFor();
@@ -89,12 +89,12 @@ await correr('Portal: listas', async () => {
   await abrirLista(ana, 'Súper');
   await abrirLista(luis, 'Súper');
   await abrirLista(sofia, 'Súper');
-  ok(await formAgregar(ana).getByLabel('Precio (opcional)').isVisible(), 'La lista de Compras pide precio y cantidad');
+  ok(await pronto(async () => await formAgregar(ana).getByLabel('Precio (opcional)').isVisible()), 'La lista de Compras pide precio y cantidad');
   await formAgregar(ana).getByLabel('Agregar a la lista').fill('Leche');
   await formAgregar(ana).getByLabel('Precio (opcional)').fill('28');
   await formAgregar(ana).getByLabel('Cantidad (opcional)').fill('dos');
   await formAgregar(ana).getByRole('button', { name: 'Agregar' }).click();
-  ok(await ana.getByText('Escribe una cantidad como 2 o 1.5.').isVisible() && await formAgregar(ana).getByLabel('Agregar a la lista').inputValue() === 'Leche',
+  ok(await pronto(async () => await ana.getByText('Escribe una cantidad como 2 o 1.5.').isVisible() && await formAgregar(ana).getByLabel('Agregar a la lista').inputValue() === 'Leche'),
     'Una cantidad inválida se explica y no se pierde lo escrito');
   await formAgregar(ana).getByLabel('Cantidad (opcional)').fill('2');
   const inicio = Date.now();
@@ -102,7 +102,7 @@ await correr('Portal: listas', async () => {
   await casilla(ana, 'Leche').waitFor();
   const msLeche = await enVivo(() => casilla(luis, 'Leche').isVisible());
   ok(msLeche !== null, `Ana agrega Leche y Luis la ve sin recargar (${msLeche ?? '>' + LIMITE_EN_VIVO} ms desde que llegó; ${Date.now() - inicio} ms desde el clic)`);
-  ok(await luis.getByText(/\$28\.00 × 2 = \$56\.00\. Lo agregó Ana/).isVisible(), 'Luis ve el precio por cantidad y que la agregó Ana');
+  ok(await pronto(async () => await luis.getByText(/\$28\.00 × 2 = \$56\.00\. Lo agregó Ana/).isVisible()), 'Luis ve el precio por cantidad y que la agregó Ana');
   await agregar(ana, 'Pan', '45');
   await agregar(sofia, 'Galletas', '19.50');
   ok(await enVivo(() => casilla(ana, 'Galletas').isVisible()) !== null, 'Sofía (Menor) agrega Galletas y Ana la ve en vivo');
@@ -133,10 +133,10 @@ await correr('Portal: listas', async () => {
 
   seccion('Tareas y opciones de la lista');
   await abrirLista(sofia, 'Por hacer');
-  ok(await formAgregar(sofia).getByLabel('Precio (opcional)').count() === 0, 'Una lista de Tareas no pide precio');
+  ok(await pronto(async () => await formAgregar(sofia).getByLabel('Precio (opcional)').count() === 0), 'Una lista de Tareas no pide precio');
   await agregar(sofia, 'Sacar la basura');
   await visible(sofia.getByText('Cambiar o borrar la lista')).click();
-  ok(await sofia.getByRole('radiogroup', { name: '¿Quién la ve?' }).count() === 0 && await visible(sofia.getByText('Solo quien la creó puede volverla personal.')).isVisible(),
+  ok(await pronto(async () => await sofia.getByRole('radiogroup', { name: '¿Quién la ve?' }).count() === 0 && await visible(sofia.getByText('Solo quien la creó puede volverla personal.')).isVisible()),
     'Quien no creó la lista no puede volverla personal');
   await visible(sofia.getByLabel('Nombre de la lista')).fill('Pendientes de la casa');
   await sofia.getByRole('button', { name: 'Guardar cambios' }).click();
@@ -149,8 +149,8 @@ await correr('Portal: listas', async () => {
   await ana.getByRole('button', { name: 'Borrar lista' }).click();
   await ana.waitForURL('**/listas');
   await ana.getByRole('link', { name: /^Súper/ }).filter({ visible: true }).first().waitFor();
-  ok(await ana.getByRole('link', { name: /^Regalos de Navidad/ }).filter({ visible: true }).count() === 0 && sql(`select count(*) from lista where id='${regalos}'`) === '0',
+  ok(await pronto(async () => await ana.getByRole('link', { name: /^Regalos de Navidad/ }).filter({ visible: true }).count() === 0 && sql(`select count(*) from lista where id='${regalos}'`) === '0'),
     'Ana borra su lista personal y desaparece de Listas');
-  ok(await ana.getByRole('link', { name: /^Pendientes de la casa/ }).filter({ visible: true }).isVisible(), 'Ana ve el nombre nuevo que puso Sofía');
+  ok(await pronto(async () => await ana.getByRole('link', { name: /^Pendientes de la casa/ }).filter({ visible: true }).isVisible()), 'Ana ve el nombre nuevo que puso Sofía');
   await ana.screenshot({ path: join(SALIDA, 'listas-indice.png'), fullPage: true });
 });

@@ -5,7 +5,7 @@
 // Contra Supabase local (base, Auth y Realtime). Requisitos y variables: ver comun.mjs.
 // Uso: node apps/web/pruebas/inicio.e2e.mjs
 import { join } from 'node:path';
-import { SALIDA, ok, seccion, conFamilia, contexto, entrar, cuentaConfirmada, correoDe, irA, correr, sql, esperar } from './comun.mjs';
+import { SALIDA, ok, seccion, conFamilia, contexto, entrar, cuentaConfirmada, correoDe, irA, correr, sql, esperar, pronto } from './comun.mjs';
 
 const ANCHO = { viewport: { width: 1280, height: 900 } };
 const ZONA = 'America/Mexico_City';
@@ -43,10 +43,10 @@ await correr('Portal: inicio', async () => {
     values (${personal ? 'null' : `'${familiaId}'`}, '${duenio}', '${personal ? 'personal' : 'familiar'}', '${esc(titulo)}', '${todoElDia(n)}', true) returning id`);
 
   await ana.getByRole('heading', { name: 'Tu familia empieza aquí' }).waitFor();
-  ok(await ana.getByText(fechaDeHoy(), { exact: true }).isVisible(), `El encabezado muestra la fecha de hoy: "${fechaDeHoy()}"`);
-  ok(await ana.getByText(/^Eres Administrador\.$/).isVisible(), 'Y dice "Eres Administrador."');
-  ok(await ana.getByText(/llegan? pronto/i).filter({ visible: true }).count() === 0, 'Inicio ya no dice "llega pronto"');
-  ok(!(await visible(ana.getByRole('region', { name: 'Hoy y mañana', exact: true }))),
+  ok(await pronto(async () => await ana.getByText(fechaDeHoy(), { exact: true }).isVisible()), `El encabezado muestra la fecha de hoy: "${fechaDeHoy()}"`);
+  ok(await pronto(async () => await ana.getByText(/^Eres Administrador\.$/).isVisible()), 'Y dice "Eres Administrador."');
+  ok(await pronto(async () => await ana.getByText(/llegan? pronto/i).filter({ visible: true }).count() === 0), 'Inicio ya no dice "llega pronto"');
+  ok(await pronto(async () => !(await visible(ana.getByRole('region', { name: 'Hoy y mañana', exact: true })))),
     'Quien administra una familia sin nadie más y sin nada ve solo el estado de Invitar');
   await ana.getByRole('link', { name: 'Invitar a tu familia' }).click();
   await ana.waitForURL('**/familia/invitar');
@@ -72,7 +72,7 @@ await correr('Portal: inicio', async () => {
   await dentro(ana, 'Notas', 'Recado de hoy').first().waitFor();
   const notas = await bloque(ana, 'Notas').getByRole('heading', { level: 3 }).allInnerTexts();
   ok(notas[0] === 'Clave del wifi' && notas[1] === 'Recado de hoy', `La nota fijada sale antes que una más reciente sin fijar: ${notas.join(', ')}`);
-  ok(await dentro(ana, 'Mañana', 'Nada para mañana').isVisible(), 'Mañana tiene su propio recuadro, vacío por ahora');
+  ok(await pronto(async () => await dentro(ana, 'Mañana', 'Nada para mañana').isVisible()), 'Mañana tiene su propio recuadro, vacío por ahora');
   ok(await aparece(dentro(ana, 'Falta del súper', 'Leche')), 'Falta del súper muestra lo pendiente de la lista de Compras (SPEC 16)');
   ok(await aparece(dentro(ana, 'Quién tiene qué hoy', 'Posada de la cuadra, todo el día')) && await visible(dentro(ana, 'Quién tiene qué hoy', 'Tú')),
     'Quién tiene qué hoy: la tarjeta de Ana dice "Tú" y lo que le toca');
@@ -95,16 +95,16 @@ await correr('Portal: inicio', async () => {
   await esperar(() => visible(dentro(luis, 'Hoy', 'Dentista de Luis')), 10000);
   await ana.reload();
   await dentro(ana, 'Mañana', 'Cena en casa de los abuelos').first().waitFor();
-  ok(await visible(dentro(luis, 'Hoy', 'Dentista de Luis')) && !(await visible(dentro(ana, 'Hoy y mañana', 'Dentista de Luis'))),
+  ok(await pronto(async () => await visible(dentro(luis, 'Hoy', 'Dentista de Luis')) && !(await visible(dentro(ana, 'Hoy y mañana', 'Dentista de Luis')))),
     'El evento personal de Luis sale en su Inicio y nunca en el de Ana');
-  ok(!(await visible(dentro(ana, 'Hoy y mañana', 'Fiesta de pasado mañana'))), 'Un evento de pasado mañana no aparece en Inicio');
+  ok(await pronto(async () => !(await visible(dentro(ana, 'Hoy y mañana', 'Fiesta de pasado mañana')))), 'Un evento de pasado mañana no aparece en Inicio');
 
   seccion('Cumpleaños y eventos');
   sql(`update public.usuario set fecha_nacimiento = '1990-${dia(0).slice(5)}' where id = '${luisId}'`);
   await ana.reload();
   await dentro(ana, 'Hoy', 'Cumpleaños de Luis').first().waitFor();
-  ok(await bloque(ana, 'Hoy').getByRole('link', { name: /Cumpleaños de Luis/ }).count() === 0
-    && await bloque(ana, 'Hoy').getByRole('button', { name: /Cumpleaños de Luis/ }).count() === 0,
+  ok(await pronto(async () => await bloque(ana, 'Hoy').getByRole('link', { name: /Cumpleaños de Luis/ }).count() === 0
+    && await bloque(ana, 'Hoy').getByRole('button', { name: /Cumpleaños de Luis/ }).count() === 0),
   'El cumpleaños automático de Luis sale en Hoy y no es un enlace ni un botón');
   await bloque(ana, 'Hoy').getByRole('link', { name: /Posada de la cuadra/ }).click();
   await ana.waitForURL(`**/calendario/${posadaId}`);
@@ -115,7 +115,7 @@ await correr('Portal: inicio', async () => {
   sql(`update public.articulo_lista set hecho = true where lista_id = '${lista}'`);
   ok(Boolean(await esperar(async () => !(await visible(dentro(ana, 'Listas activas', 'Súper'))), 10000)),
     'Al tachar el último pendiente, la lista sale de Listas activas sin recargar');
-  ok(await dentro(ana, 'Listas activas', 'Todo hecho en tus listas').isVisible(), 'Y el bloque dice que todo está hecho');
+  ok(await pronto(async () => await dentro(ana, 'Listas activas', 'Todo hecho en tus listas').isVisible()), 'Y el bloque dice que todo está hecho');
   ok(await aparece(dentro(ana, 'Falta del súper', 'Ya está todo comprado.')), 'Y Falta del súper dice "Ya está todo comprado." sin recargar');
 
   seccion('Menor y Finanzas');
@@ -128,11 +128,11 @@ await correr('Portal: inicio', async () => {
   ok(await aparece(dentro(sofi, 'Hoy', 'Posada de la cuadra')) && await aparece(dentro(sofi, 'Notas', 'Clave del wifi'))
     && await sofi.getByText(/^Eres Menor\.$/).isVisible(),
   'Sofía (Menor) ve los bloques con lo familiar');
-  ok(!(await visible(sofi.getByRole('link', { name: 'Invitar a tu familia' }))) && !(await visible(dentro(sofi, 'Hoy y mañana', 'Dentista de Luis'))),
+  ok(await pronto(async () => !(await visible(sofi.getByRole('link', { name: 'Invitar a tu familia' }))) && !(await visible(dentro(sofi, 'Hoy y mañana', 'Dentista de Luis')))),
     'Sin el estado de Invitar y sin lo personal de otros');
   ok(await aparece(dentro(ana, 'Finanzas', 'Todavía no hay gastos este mes')) && await bloque(ana, 'Finanzas').getByRole('link', { name: 'Registrar gasto' }).isVisible(),
     'Ana ve el bloque de Finanzas, vacío y con Registrar gasto');
-  ok(await sofi.getByRole('main').filter({ visible: true }).getByText(/finanzas|gasto/i).count() === 0, 'El Inicio de Sofía (Menor) no muestra nada de Finanzas');
+  ok(await pronto(async () => await sofi.getByRole('main').filter({ visible: true }).getByText(/finanzas|gasto/i).count() === 0), 'El Inicio de Sofía (Menor) no muestra nada de Finanzas');
   await sofi.screenshot({ path: join(SALIDA, 'inicio-menor.png'), fullPage: true });
 
   seccion('Quién tiene qué hoy (SPEC 16)');
@@ -148,6 +148,6 @@ await correr('Portal: inicio', async () => {
   const dice = async (nombre) => (await tarjeta(ana, nombre).innerText()).includes('Junta escolar a las 19:00');
   ok(Boolean(await esperar(async () => await dice('Tú') && await dice('Luis'), 10000)),
     'Con la junta a las 19:00 para Ana y Luis, las dos tarjetas lo dicen');
-  ok((await tarjeta(ana, 'Sofia').innerText()).includes('Día libre'), 'Y la de Sofía dice "Día libre"');
+  ok(await pronto(async () => (await tarjeta(ana, 'Sofia').innerText()).includes('Día libre')), 'Y la de Sofía dice "Día libre"');
   await ana.screenshot({ path: join(SALIDA, 'inicio-quien.png'), fullPage: true });
 });

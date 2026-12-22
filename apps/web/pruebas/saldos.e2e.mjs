@@ -4,7 +4,7 @@
 // Menor sin acceso. Contra Supabase local.
 // Requisitos y variables: ver comun.mjs. Uso: node apps/web/pruebas/saldos.e2e.mjs
 import { join } from 'node:path';
-import { SALIDA, WEB, ok, seccion, conFamilia, contexto, entrar, cuentaConfirmada, correoDe, irA, textoAlerta, correr, sql, esperar } from './comun.mjs';
+import { SALIDA, WEB, ok, seccion, conFamilia, contexto, entrar, cuentaConfirmada, correoDe, irA, textoAlerta, correr, sql, esperar, pronto } from './comun.mjs';
 
 const ANCHO = { viewport: { width: 1280, height: 900 } };
 const idDe = (nombre) => sql(`select id from auth.users where email = '${correoDe(nombre)}'`);
@@ -35,19 +35,19 @@ await correr('Portal: dividir y liquidar', async () => {
   sql(`insert into public.membresia (usuario_id, familia_id, rol) values ('${betoId}', '${familiaId}', 'miembro'), ('${sofiId}', '${familiaId}', 'menor')`);
   await irA(ana, 'Finanzas');
   await ana.getByRole('heading', { name: /Aún no hay gastos en/ }).waitFor();
-  ok(await tarjeta(ana).count() === 0, 'Una familia sin divisiones ni pagos no ve la tarjeta Quién debe a quién');
+  ok(await pronto(async () => await tarjeta(ana).count() === 0), 'Una familia sin divisiones ni pagos no ve la tarjeta Quién debe a quién');
 
   seccion('Partes iguales (RF-37, RN-09)');
   await ana.goto(WEB + '/finanzas/nuevo');
   await campo(ana, 'Monto').fill('1000');
-  ok(await radio(ana, 'No dividir').count() === 0, 'Dividir está en Más opciones');
+  ok(await pronto(async () => await radio(ana, 'No dividir').count() === 0), 'Dividir está en Más opciones');
   await boton(ana, 'Más opciones').click();
-  ok(await radio(ana, 'No dividir').getAttribute('aria-checked') === 'true', 'Sin nada guardado, se propone no dividir');
+  ok(await pronto(async () => await radio(ana, 'No dividir').getAttribute('aria-checked') === 'true'), 'Sin nada guardado, se propone no dividir');
   await radio(ana, 'Partes iguales').click();
-  ok(await casilla(ana, 'Yo').isChecked(), 'Al empezar a dividir, quien pagó viene marcado');
-  ok(await casilla(ana, 'Sofia').count() === 0, 'Un Menor no se ofrece para dividir');
+  ok(await pronto(async () => await casilla(ana, 'Yo').isChecked()), 'Al empezar a dividir, quien pagó viene marcado');
+  ok(await pronto(async () => await casilla(ana, 'Sofia').count() === 0), 'Un Menor no se ofrece para dividir');
   await boton(ana, 'Guardar gasto').click();
-  ok(/dos personas/.test(await textoAlerta(ana)), 'Con una sola persona no se guarda');
+  ok(await pronto(async () => /dos personas/.test(await textoAlerta(ana))), 'Con una sola persona no se guarda');
   await casilla(ana, 'Luis').check();
   await casilla(ana, 'Beto').check();
   ok(await ve(ana, '$333.34') && await texto(ana, '$333.33').count() === 2, 'Cada quien ve su parte, y el centavo extra es de quien pagó');
@@ -58,7 +58,7 @@ await correr('Portal: dividir y liquidar', async () => {
   ok(Boolean(await esperar(async () => /Dividido entre 3/.test(await principal(ana).locator(`a[href="/finanzas/${cena}"]`).innerText().catch(() => '')), 10000)),
     'La fila del gasto dice "Dividido entre 3"');
   await tarjeta(ana).waitFor();
-  ok(await tarjeta(ana).getByText('Luis te debe $333.33').count() === 1 && await tarjeta(ana).getByText('Beto te debe $333.33').count() === 1,
+  ok(await pronto(async () => await tarjeta(ana).getByText('Luis te debe $333.33').count() === 1 && await tarjeta(ana).getByText('Beto te debe $333.33').count() === 1),
     'Aparece la tarjeta con lo que me deben');
 
   seccion('Por porcentaje y la última forma');
@@ -72,7 +72,7 @@ await correr('Portal: dividir y liquidar', async () => {
   await campo(ana, 'Porcentaje de Beto').fill('10');
   ok(await ve(ana, 'Faltan 10 %'), 'Lo que falta para 100 % se dice con texto');
   await boton(ana, 'Guardar gasto').click();
-  ok(/Faltan 10 %/.test(await textoAlerta(ana)), 'Porcentajes que no suman 100 no se guardan');
+  ok(await pronto(async () => /Faltan 10 %/.test(await textoAlerta(ana))), 'Porcentajes que no suman 100 no se guardan');
   await campo(ana, 'Porcentaje de Beto').fill('20');
   ok(await ve(ana, 'Suma 100 %'), 'Con 50, 30 y 20 suma 100 %');
   await boton(ana, 'Guardar gasto').click();
@@ -102,13 +102,13 @@ await correr('Portal: dividir y liquidar', async () => {
   await principal(ana).getByRole('link', { name: 'Registrar pago. Luis te debe $229.99' }).click();
   await ana.waitForURL('**/finanzas/saldos/nuevo**');
   await campo(ana, 'Monto').waitFor();
-  ok(await campo(ana, 'Quién pagó').inputValue() === luisId && await campo(ana, 'A quién').inputValue() === anaId
-    && await campo(ana, 'Monto').inputValue() === '229.99', 'Viene lleno con el par y el saldo completo');
+  ok(await pronto(async () => await campo(ana, 'Quién pagó').inputValue() === luisId && await campo(ana, 'A quién').inputValue() === anaId
+    && await campo(ana, 'Monto').inputValue() === '229.99'), 'Viene lleno con el par y el saldo completo');
   await campo(ana, 'Monto').fill('250');
   ok(await ve(ana, 'Con esto, le deberás $20.01 a Luis.'), 'Pagar de más avisa antes de guardar cómo queda');
   await campo(ana, 'A quién').selectOption({ label: 'Luis' });
   await boton(ana, 'Registrar pago').click();
-  ok(/distintas/.test(await textoAlerta(ana)), 'Nadie se paga a sí mismo');
+  ok(await pronto(async () => /distintas/.test(await textoAlerta(ana))), 'Nadie se paga a sí mismo');
   await campo(ana, 'A quién').selectOption({ label: 'Yo' });
   await campo(ana, 'Monto').fill('229.99');
   await boton(ana, 'Registrar pago').click();
@@ -173,17 +173,17 @@ await correr('Portal: dividir y liquidar', async () => {
   await sofi.waitForURL('**/inicio');
   await irA(sofi, 'Finanzas');
   await principal(sofi).getByRole('link', { name: '+ Nuevo gasto' }).waitFor();
-  ok(await tarjeta(sofi).count() === 0, 'Sofía no ve la tarjeta Quién debe a quién');
+  ok(await pronto(async () => await tarjeta(sofi).count() === 0), 'Sofía no ve la tarjeta Quién debe a quién');
   await sofi.goto(WEB + '/finanzas/saldos');
   await sofi.waitForURL('**/finanzas');
   ok(true, 'Si abre /finanzas/saldos, regresa a Finanzas');
   await sofi.goto(WEB + '/finanzas/nuevo');
   await campo(sofi, 'Monto').waitFor();
   await boton(sofi, 'Más opciones').click();
-  ok(await radio(sofi, 'Partes iguales').count() === 0, 'Al registrar un gasto no se le ofrece dividir');
+  ok(await pronto(async () => await radio(sofi, 'Partes iguales').count() === 0), 'Al registrar un gasto no se le ofrece dividir');
   await sofi.goto(WEB + '/perfil/avisos');
   await sofi.getByRole('switch').first().waitFor();
-  ok(await sofi.getByRole('switch', { name: /Pagos entre la familia/ }).count() === 0, 'Ni el interruptor de pagos');
+  ok(await pronto(async () => await sofi.getByRole('switch', { name: /Pagos entre la familia/ }).count() === 0), 'Ni el interruptor de pagos');
 
   seccion('Quien ya salió (RN-15)');
   sql(`delete from public.membresia where usuario_id = '${luisId}'`);
@@ -191,7 +191,7 @@ await correr('Portal: dividir y liquidar', async () => {
   ok(await ve(ana, 'Le debes $29.99 a Luis') && await ve(ana, 'Luis ya no está en la familia'), 'El saldo con Luis sigue, con su nombre y que ya salió');
   await principal(ana).getByRole('link', { name: 'Registrar pago. Le debes $29.99 a Luis' }).click();
   await campo(ana, 'Monto').waitFor();
-  ok(await campo(ana, 'Monto').inputValue() === '29.99', 'Se le puede pagar');
+  ok(await pronto(async () => await campo(ana, 'Monto').inputValue() === '29.99'), 'Se le puede pagar');
   await boton(ana, 'Registrar pago').click();
   await ana.waitForURL('**/finanzas/saldos');
   ok(Boolean(await esperar(async () => await texto(ana, 'Le debes $29.99 a Luis').count() === 0, 10000)), 'Y el saldo con Luis queda en cero');
