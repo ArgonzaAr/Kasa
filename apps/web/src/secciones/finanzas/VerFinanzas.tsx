@@ -10,6 +10,7 @@ import { Icono } from "@/componentes/Icono";
 import { useCuenta } from "@/lib/cuenta";
 import { useHoy } from "@/secciones/calendario/datos";
 import { TarjetaCuentas } from "@/secciones/cuentas/TarjetaCuentas";
+import { TarjetaMenores, TuDinero } from "@/secciones/menores/Pantallas";
 import { TarjetaPorPagar } from "@/secciones/por-pagar/Pantallas";
 import { TarjetaSaldos } from "@/secciones/saldos/TarjetaSaldos";
 import { tomarAviso, useGastosDelMes } from "./datos";
@@ -72,7 +73,7 @@ function Contenido({ familiaId, yo, rol }: { familiaId: string; yo: string; rol:
         <h1 className={f.titulo}>Finanzas</h1>
         <Link className={f.nuevo} href="/finanzas/nuevo">+ Nuevo gasto</Link>
       </header>
-      {adulto ? <ControlFinanzas actual="casa" /> : null}
+      {adulto ? <ControlFinanzas actual="casa" /> : <TuDinero key={vuelta} yo={yo} familiaId={familiaId} />}
       <div role="status" aria-live="polite">{aviso ? <p className={f.avisoTemporal}>{aviso}</p> : null}</div>
       <div className={f.barraMes}>
         <button type="button" className={f.flecha} aria-label="Mes anterior" onClick={() => mover(-1)}>‹</button>
@@ -93,6 +94,7 @@ function Contenido({ familiaId, yo, rol }: { familiaId: string; yo: string; rol:
           {adulto ? <TarjetaPorPagar familiaId={familiaId} vuelta={vuelta} /> : null}
           {adulto ? <TarjetaSaldos yo={yo} familiaId={familiaId} vuelta={vuelta} /> : null}
           {adulto ? <TarjetaCuentas familiaId={familiaId} vuelta={vuelta} /> : null}
+          {adulto ? <TarjetaMenores key={vuelta} familiaId={familiaId} /> : null}
           {adulto && (leido.gastos.length || filtrado) ? (
             <FiltrosGastos gastos={leido.gastos} categorias={leido.categorias} filtro={filtro} alCambiar={setFiltro}
               nombrar={(id) => nombrePersona(id, yo, leido.personas)} />
