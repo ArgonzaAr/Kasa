@@ -59,14 +59,15 @@ await correr('Portal: inicio', async () => {
   const posadaId = evento(anaId, 'Posada de la cuadra', 0);
   ok(Boolean(await esperar(() => visible(dentro(ana, 'Hoy', 'Posada de la cuadra')), 10000)),
     'Un evento de hoy aparece en Hoy, sin recargar, y deja atrás el estado de Invitar');
-  const lista = insertar(`insert into public.lista (familia_id, duenio_id, visibilidad, nombre, tipo) values ('${familiaId}', '${anaId}', 'familiar', 'Súper de la semana', 'compras') returning id`);
+  // La familia nace con su lista Súper (Compras): es la que usa Falta del súper.
+  const lista = sql(`select id from public.lista where familia_id = '${familiaId}' and nombre = 'Súper'`);
   sql(`insert into public.articulo_lista (lista_id, texto) values ('${lista}', 'Leche')`);
   sql(`insert into public.nota (familia_id, duenio_id, visibilidad, titulo, contenido, fijada, actualizado_en)
     values ('${familiaId}', '${anaId}', 'familiar', 'Clave del wifi', '{"tipo":"texto","texto":"kasa-2026"}', true, now() - interval '30 days')`);
   sql(`insert into public.nota (familia_id, duenio_id, visibilidad, titulo, contenido) values ('${familiaId}', '${anaId}', 'familiar', 'Recado de hoy', '{"tipo":"texto","texto":"Pasar por pan"}')`);
   await ana.reload();
   await bloque(ana, 'Hoy y mañana').waitFor();
-  ok(await aparece(dentro(ana, 'Listas activas', 'Súper de la semana')) && await visible(dentro(ana, 'Listas activas', '1 pendiente')),
+  ok(await aparece(dentro(ana, 'Listas activas', 'Súper')) && await visible(dentro(ana, 'Listas activas', '1 pendiente')),
     'La lista con un pendiente aparece en Listas activas y dice cuántos le faltan');
   await dentro(ana, 'Notas', 'Recado de hoy').first().waitFor();
   const notas = await bloque(ana, 'Notas').getByRole('heading', { level: 3 }).allInnerTexts();
@@ -112,7 +113,7 @@ await correr('Portal: inicio', async () => {
 
   seccion('Listas en vivo');
   sql(`update public.articulo_lista set hecho = true where lista_id = '${lista}'`);
-  ok(Boolean(await esperar(async () => !(await visible(dentro(ana, 'Listas activas', 'Súper de la semana'))), 10000)),
+  ok(Boolean(await esperar(async () => !(await visible(dentro(ana, 'Listas activas', 'Súper'))), 10000)),
     'Al tachar el último pendiente, la lista sale de Listas activas sin recargar');
   ok(await dentro(ana, 'Listas activas', 'Todo hecho en tus listas').isVisible(), 'Y el bloque dice que todo está hecho');
   ok(await aparece(dentro(ana, 'Falta del súper', 'Ya está todo comprado.')), 'Y Falta del súper dice "Ya está todo comprado." sin recargar');
