@@ -9,3 +9,4 @@ export * from "./id";
 export * from "./saldos";
 export * from "./compras";
 export * from "./cuentas";
+export * from "./porPagar";

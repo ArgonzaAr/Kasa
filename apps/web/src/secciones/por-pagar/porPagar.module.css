@@ -1,0 +1,21 @@
+/* Cuentas por pagar (SPEC 11). Vencida: #C93B3B (RF-33), siempre con la palabra. */
+.vencida {
+  border: 1.5px solid #c93b3b;
+}
+.textoVencida {
+  color: #c93b3b;
+  font-weight: 600;
+}
+.casilla {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.casilla input {
+  width: 22px;
+  height: 22px;
+  accent-color: var(--kasa-marca);
+}

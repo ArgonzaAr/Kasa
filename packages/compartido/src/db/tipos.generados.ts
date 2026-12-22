@@ -175,17 +175,23 @@ isOneToOne: false
                   ]
                 },"cuenta_por_pagar": {
                   Row: {
-                    "creado_en": string,"estado": Database["public"]['Enums']["estado_cxp"],"familia_id": string,"fecha_limite": string,"gasto_id": string | null,"id": string,"moneda": string,"monto_centavos": number,"nombre": string,"regla_repeticion": string | null
+                    "avisado_para": string | null,"aviso_dias": number | null,"creado_en": string,"creado_por": string | null,"dia_original": number | null,"estado": Database["public"]['Enums']["estado_cxp"],"familia_id": string,"fecha_limite": string,"gasto_id": string | null,"id": string,"moneda": string,"monto_centavos": number,"nombre": string,"pagada_en": string | null,"pagada_por": string | null,"regla_repeticion": string | null,"siguiente_id": string | null,"vencida_avisada": boolean
                   }
                   ComputedFields: never
                   Insert: {
-                    "creado_en"?: string,"estado"?: Database["public"]['Enums']["estado_cxp"],"familia_id": string,"fecha_limite": string,"gasto_id"?: string | null,"id"?: string,"moneda"?: string,"monto_centavos": number,"nombre": string,"regla_repeticion"?: string | null
+                    "avisado_para"?: string | null,"aviso_dias"?: number | null,"creado_en"?: string,"creado_por"?: string | null,"dia_original"?: number | null,"estado"?: Database["public"]['Enums']["estado_cxp"],"familia_id": string,"fecha_limite": string,"gasto_id"?: string | null,"id"?: string,"moneda"?: string,"monto_centavos": number,"nombre": string,"pagada_en"?: string | null,"pagada_por"?: string | null,"regla_repeticion"?: string | null,"siguiente_id"?: string | null,"vencida_avisada"?: boolean
                   }
                   Update: {
-                    "creado_en"?: string,"estado"?: Database["public"]['Enums']["estado_cxp"],"familia_id"?: string,"fecha_limite"?: string,"gasto_id"?: string | null,"id"?: string,"moneda"?: string,"monto_centavos"?: number,"nombre"?: string,"regla_repeticion"?: string | null
+                    "avisado_para"?: string | null,"aviso_dias"?: number | null,"creado_en"?: string,"creado_por"?: string | null,"dia_original"?: number | null,"estado"?: Database["public"]['Enums']["estado_cxp"],"familia_id"?: string,"fecha_limite"?: string,"gasto_id"?: string | null,"id"?: string,"moneda"?: string,"monto_centavos"?: number,"nombre"?: string,"pagada_en"?: string | null,"pagada_por"?: string | null,"regla_repeticion"?: string | null,"siguiente_id"?: string | null,"vencida_avisada"?: boolean
                   }
                   Relationships: [
                     {
+      foreignKeyName: "cuenta_por_pagar_creado_por_fkey"
+      columns: ["creado_por"]
+isOneToOne: false
+      referencedRelation: "usuario"
+      referencedColumns: ["id"]
+    },{
       foreignKeyName: "cuenta_por_pagar_familia_id_fkey"
       columns: ["familia_id"]
 isOneToOne: false
@@ -196,6 +202,18 @@ isOneToOne: false
       columns: ["gasto_id"]
 isOneToOne: true
       referencedRelation: "gasto"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "cuenta_por_pagar_pagada_por_fkey"
+      columns: ["pagada_por"]
+isOneToOne: false
+      referencedRelation: "usuario"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "cuenta_por_pagar_siguiente_id_fkey"
+      columns: ["siguiente_id"]
+isOneToOne: false
+      referencedRelation: "cuenta_por_pagar"
       referencedColumns: ["id"]
     }
                   ]
@@ -732,6 +750,9 @@ isOneToOne: false
               "codigo": string,"id": string,"vence_en": string
             }[]
                            },
+"deshacer_pago":
+{ Args: { "p_id": string }; Returns: Json
+                           },
 "es_admin":
 { Args: { "p_familia": string }; Returns: boolean
                            },
@@ -740,6 +761,9 @@ isOneToOne: false
                            },
 "es_miembro":
 { Args: { "p_familia": string }; Returns: boolean
+                           },
+"guardar_cuenta_por_pagar":
+{ Args: { "p_aviso_dias": number,"p_familia": string,"p_fecha_limite": string,"p_id": string,"p_monto": number,"p_nombre": string,"p_nuevo": boolean,"p_regla": string }; Returns: Json
                            },
 "guardar_evento":
 { Args: { "p_anticipacion": string,"p_familia": string,"p_fin": string,"p_id": string,"p_inicio": string,"p_regla": string,"p_tipo": Database["public"]['Enums']["tipo_evento"],"p_titulo": string,"p_todo_el_dia": boolean,"p_visibilidad": Database["public"]['Enums']["visibilidad"] }; Returns: Json
@@ -759,6 +783,9 @@ isOneToOne: false
 "mi_rol":
 { Args: { "p_familia": string }; Returns: Database["public"]['Enums']["rol"]
                            },
+"pagar_cuenta":
+{ Args: { "p_categoria": string,"p_cuenta": string,"p_fecha": string,"p_gasto": string,"p_id": string,"p_monto": number,"p_pago": string,"p_registrar_gasto": boolean }; Returns: Json
+                           },
 "quitar_miembro":
 { Args: { "p_usuario": string }; Returns: undefined
                            },
@@ -771,6 +798,11 @@ isOneToOne: false
 "resumen_gastos":
 { Args: { "p_familia": string,"p_hoy": string }; Returns: {
               "anterior_centavos": number,"total_centavos": number
+            }[]
+                           },
+"resumen_por_pagar":
+{ Args: { "p_familia": string,"p_hoy": string }; Returns: {
+              "estado": Database["public"]['Enums']["estado_cxp"],"fecha_limite": string,"id": string,"monto_centavos": number,"nombre": string
             }[]
                            },
 "saldos_cuentas":

@@ -3,6 +3,7 @@ import { agregarEvento } from "../secciones/calendario/agregar";
 import { agregarLista } from "../secciones/listas/agregar";
 import { agregarNota } from "../secciones/notas/agregar";
 import { agregarGasto } from "../secciones/finanzas/agregar";
+import { agregarPago } from "../secciones/por-pagar/agregar";
 
 /**
  * Punto único donde se juntan las acciones del +. No se edita para conectar una
@@ -13,6 +14,7 @@ const conexiones: Record<ClaveAccion, ConexionAccion> = {
   lista: agregarLista,
   nota: agregarNota,
   gasto: agregarGasto,
+  pago: agregarPago,
 };
 
 export type AccionConectada = AccionAgregar & ConexionAccion;

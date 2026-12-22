@@ -11,8 +11,9 @@ import { useSesion } from "../../../datos/sesion";
 import { useTema, familia as fuente } from "../../../tema";
 import { useCalendario } from "../../../secciones/calendario/datos";
 import { useResumenGastos } from "../../../secciones/finanzas/datos";
+import { useResumenPorPagar } from "../../../secciones/por-pagar/datos";
 import { useNotas } from "../../../secciones/notas/datos";
-import { BloqueCalendario, BloqueFinanzas, BloqueListas, BloqueNotas } from "../../../secciones/inicio/Bloques";
+import { BloqueCalendario, BloqueFinanzas, BloqueListas, BloqueNotas, BloquePorPagar } from "../../../secciones/inicio/Bloques";
 import { useAhora, useIntegrantes, useListas } from "../../../secciones/inicio/datos";
 
 /** Inicio, el resumen del día (RF-11): calendario de hoy y mañana, listas activas y últimas notas, en vivo, y lo gastado en el mes. */
@@ -39,6 +40,7 @@ function Contenido({ familiaId, familiaNombre, rol, yo }: { familiaId: string; f
   const hoy = claveDia(ahora);
   const { finanzasFamiliares } = permisos(rol);
   const gastos = useResumenGastos(familiaId, hoy, finanzasFamiliares);
+  const porPagar = useResumenPorPagar(familiaId, hoy, finanzasFamiliares);
   const integrantes = useIntegrantes(familiaId);
 
   const personas = useMemo(() => new Map<string, Persona>((integrantes ?? []).map((x) => [x.id, { nombre: x.nombre, color: x.color }])), [integrantes]);
@@ -64,6 +66,9 @@ function Contenido({ familiaId, familiaNombre, rol, yo }: { familiaId: string; f
         <View style={{ gap: espacio.xxl }}>
           <BloqueCalendario lectura={{ datos: calendario.eventos, error: calendario.error, recargar: () => void calendario.recargar() }}
             ahora={ahora} yo={yo} personas={personas} />
+          {finanzasFamiliares ? (
+            <BloquePorPagar lectura={{ datos: porPagar.cuentas, error: porPagar.error, recargar: () => void porPagar.recargar() }} hoy={hoy} />
+          ) : null}
           <BloqueListas lectura={{ datos: listas.listas, error: listas.error, recargar: () => void listas.recargar() }} />
           <BloqueNotas lectura={{ datos: notas.notas, error: notas.error, recargar: () => void notas.recargar() }} yo={yo} nombres={nombres} />
           {finanzasFamiliares ? (

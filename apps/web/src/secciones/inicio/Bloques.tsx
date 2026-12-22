@@ -4,6 +4,7 @@ import Link from "next/link";
 import type { Evento, Persona, ResumenGastos, ResumenLista } from "@kasa/compartido/datos";
 import { dinero, formatear } from "@kasa/compartido/dinero";
 import {
+  estadoEfectivo, montoPorPagar, resumenParaInicio, textoVencimiento, type CuentaPorPagar,
   eventosDeHoyYManiana, listasActivas, mesDe, nombreMes, nombreVisibilidadNota, sumarMeses, textoPendientes, ultimasNotas, yaPaso, type Nota,
 } from "@kasa/compartido/dominio";
 import { BannerError, Esqueleto } from "@/componentes/Estados";
@@ -148,6 +149,34 @@ export function BloqueFinanzas({ lectura, hoy }: { lectura: Lectura<ResumenGasto
           <span className={i.nada}>{nombreMes(sumarMeses(mes, -1))} completo: {formatear(dinero(r.anteriorCentavos))}</span>
         </Link>
       )}
+    </Bloque>
+  );
+}
+
+/**
+ * Por pagar (RF-11, SPEC 11), solo adultos: lo vencido y lo que vence en 7 días, hasta 5. Sin
+ * nada, no se muestra. Vencida se dice con la palabra, no solo en rojo.
+ */
+export function BloquePorPagar({ lectura, hoy }: { lectura: Lectura<CuentaPorPagar[]>; hoy: string }) {
+  const r = lectura.datos ? resumenParaInicio(lectura.datos, hoy) : null;
+  if (r && r.visibles.length === 0 && !lectura.error) return null;
+  return (
+    <Bloque titulo="Por pagar" ver={{ texto: "Ver todo", href: "/finanzas/por-pagar" }}>
+      {estado(lectura, "Cargando lo que hay por pagar")}
+      {r ? (
+        <ul className={i.filas}>
+          {r.visibles.map((c) => {
+            const vencida = estadoEfectivo(c, hoy) === "vencida";
+            return (
+              <li key={c.id}>
+                <Fila href={`/finanzas/por-pagar/${c.id}`} titulo={`${c.nombre}, ${montoPorPagar(c)}`}
+                  detalle={`${vencida ? "Vencida. " : ""}${textoVencimiento(c, hoy)}`} />
+              </li>
+            );
+          })}
+          {r.mas ? <li className={i.nada}>y {r.mas} más</li> : null}
+        </ul>
+      ) : null}
     </Bloque>
   );
 }

@@ -6,7 +6,8 @@ import { join } from 'node:path';
 import { WEB, SALIDA, ok, seccion, conFamilia, contexto, entrar, cuentaConfirmada, navegacion, irA, correr } from './comun.mjs';
 
 const SECCIONES = ['Inicio', 'Calendario', 'Listas', 'Notas', 'Finanzas', 'Perfil'];
-const ACCIONES = ['Evento', 'Lista', 'Nota', 'Gasto'];
+// Por pagar (SPEC 11) solo la ven los adultos; quien corre esta prueba administra su familia.
+const ACCIONES = ['Evento', 'Lista', 'Nota', 'Gasto', 'Por pagar'];
 // Secciones ya construidas: ni su página ni su acción de Agregar dicen "llega pronto".
 // Cada sección se prueba a fondo en su propio pruebas/<sección>.e2e.mjs.
 const CONSTRUIDAS = { Calendario: 'Evento', Listas: 'Lista', Notas: 'Nota', Finanzas: 'Gasto' };
@@ -63,8 +64,8 @@ await correr('Portal: navegación', async () => {
   const dialogo = p.getByRole('dialog', { name: 'Agregar' });
   await dialogo.waitFor();
   const acciones = (await dialogo.getByRole('link').allInnerTexts()).map((x) => x.split('\n')[0].trim());
-  ok(JSON.stringify(acciones) === JSON.stringify(ACCIONES), 'Agregar ofrece Evento, Lista, Nota y Gasto: ' + acciones.join(', '));
-  const disponibles = Object.values(CONSTRUIDAS);
+  ok(JSON.stringify(acciones) === JSON.stringify(ACCIONES), 'Agregar ofrece Evento, Lista, Nota, Gasto y Por pagar: ' + acciones.join(', '));
+  const disponibles = [...Object.values(CONSTRUIDAS), 'Por pagar'];
   for (const accion of ACCIONES) {
     const pronto = await dialogo.getByRole('link', { name: new RegExp(`^${accion}`) }).getByText('Llega pronto').count() === 1;
     ok(pronto === !disponibles.includes(accion), `${accion} ${disponibles.includes(accion) ? 'ya está disponible' : 'avisa que llega pronto'}`);

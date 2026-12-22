@@ -1,19 +1,24 @@
 import { Pressable, Text, View } from "react-native";
 import { router, type Href } from "expo-router";
-import { AVISO_PRONTO } from "@kasa/compartido/navegacion";
+import { AVISO_PRONTO, accionesParaRol } from "@kasa/compartido/navegacion";
+import { esAdulto } from "@kasa/compartido/dominio";
+import { useFamilia } from "../datos/familia";
 import { espacio, radio } from "@kasa/compartido/tokens";
 import { HojaInferior } from "../componentes/HojaInferior";
 import { Icono } from "../componentes/Icono";
 import { accionesAgregar } from "./acciones";
 import { useTema, familia } from "../tema";
 
-/** Hoja del botón +: Evento, Lista, Nota y Gasto. Las que aún no existen dicen "Llega pronto". */
+/** Hoja del botón +: Evento, Lista, Nota, Gasto y, para adultos, Por pagar. Las que aún no existen dicen "Llega pronto". */
 export function HojaAgregar({ abierta, alCerrar }: { abierta: boolean; alCerrar: () => void }) {
   const { colores } = useTema();
+  // Un Menor no ve las acciones que son solo de adultos (Por pagar).
+  const { familia: miFamilia } = useFamilia();
+  const acciones = accionesParaRol(accionesAgregar, esAdulto(miFamilia?.rol));
   return (
     <HojaInferior abierta={abierta} alCerrar={alCerrar} titulo="Agregar" descripcion="¿Qué quieres agregar?">
       <View style={{ gap: espacio.s }}>
-        {accionesAgregar.map((a) => (
+        {acciones.map((a) => (
           <Pressable key={a.clave} accessibilityRole="button"
             accessibilityLabel={`${a.nombre}, ${a.disponible ? a.descripcion : AVISO_PRONTO}`}
             onPress={() => {

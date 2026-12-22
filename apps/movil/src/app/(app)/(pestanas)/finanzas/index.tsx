@@ -18,6 +18,7 @@ import { tomarAviso, useGastosDelMes } from "../../../../secciones/finanzas/dato
 import { ControlFinanzas } from "../../../../secciones/finanzas/ControlFinanzas";
 import { FilaGasto, FiltrosGastos, ResumenMes } from "../../../../secciones/finanzas/Piezas";
 import { TarjetaCuentas } from "../../../../secciones/cuentas/Pantallas";
+import { TarjetaPorPagar } from "../../../../secciones/por-pagar/Pantallas";
 import { TarjetaSaldos } from "../../../../secciones/saldos/TarjetaSaldos";
 
 const ir = (ruta: string) => router.push(ruta as Href);
@@ -97,6 +98,7 @@ function Contenido({ familiaId, yo, rol }: { familiaId: string; yo: string; rol:
             <ResumenMes gastos={visibles} categorias={leido.categorias} conCategorias={adulto}
               etiqueta={adulto ? (filtrado ? "Suma con estos filtros" : "Total del mes") : "Tus gastos"} />
           ) : null}
+          {adulto ? <TarjetaPorPagar familiaId={familiaId} vuelta={vuelta} /> : null}
           {adulto ? <TarjetaSaldos yo={yo} familiaId={familiaId} vuelta={vuelta} /> : null}
           {adulto ? <TarjetaCuentas familiaId={familiaId} vuelta={vuelta} /> : null}
           {adulto && (leido.gastos.length || filtrado) ? (
