@@ -66,3 +66,35 @@ export function soloInvitar(o: {
 }): boolean {
   return permisos(o.rol).invitar && o.integrantes === 1 && o.eventos === 0 && o.listas === 0 && o.notas === 0 && o.gastos === 0;
 }
+
+/**
+ * Quién tiene qué hoy (SPEC 16, prototipo): para cada integrante, lo primero que le toca hoy.
+ * Un evento cuenta para quienes van (SPEC 15); si no tiene a nadie, para quien lo creó. Lo
+ * que ya pasó solo cuenta si no queda nada después. Sin nada: "Día libre".
+ */
+export function quienTieneQueHoy(o: {
+  integrantes: readonly { id: string; nombre: string }[];
+  eventosHoy: readonly Evento[];
+  participantes: ReadonlyMap<string, readonly string[]>;
+  ahora: Date;
+  yo: string;
+}): { id: string; nombre: string; texto: string }[] {
+  const hora = (iso: string) => new Date(iso).toLocaleTimeString("es-MX", { hour: "2-digit", minute: "2-digit", hourCycle: "h23" });
+  const describir = (e: Evento) => (e.todoElDia ? `${e.titulo}, todo el día` : `${e.titulo} a las ${hora(e.inicio)}`);
+  const ordenados = [...o.eventosHoy].sort((a, b) => Number(yaPaso(a, o.ahora)) - Number(yaPaso(b, o.ahora))
+    || Number(b.todoElDia) - Number(a.todoElDia) || a.inicio.localeCompare(b.inicio));
+  return o.integrantes.map((i) => {
+    const suyo = ordenados.find((e) => {
+      const van = o.participantes.get(e.id);
+      return van && van.length > 0 ? van.includes(i.id) : e.duenioId === i.id;
+    });
+    return { id: i.id, nombre: i.id === o.yo ? "Tú" : i.nombre, texto: suyo ? describir(suyo) : "Día libre" };
+  });
+}
+
+/** La lista del súper para Inicio: la primera de Compras de la familia. */
+export const listaDelSuper = <T extends ResumenLista>(listas: readonly T[]): T | null =>
+  listas.find((l) => l.tipo === "compras" && l.visibilidad === "familiar") ?? null;
+
+/** Cuántas etiquetas de "Falta del súper" caben. */
+export const MAXIMO_SUPER_INICIO = 8;

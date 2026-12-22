@@ -152,3 +152,31 @@ describe("soloInvitar", () => {
     expect(soloInvitar({ ...vacio, integrantes: null })).toBe(false);
   });
 });
+
+describe("Quién tiene qué hoy (SPEC 16)", async () => {
+  const { quienTieneQueHoy, listaDelSuper } = await import("../src/dominio");
+  const ev = (id: string, titulo: string, inicio: string, o: { todoElDia?: boolean; duenio?: string } = {}) => ({
+    id, duenioId: o.duenio ?? "ana", color: null, visibilidad: "familiar" as const, titulo, tipo: "evento" as const, inicio, fin: null,
+    todoElDia: o.todoElDia ?? false, reglaRepeticion: null,
+  });
+  it("lo primero que le toca a cada quien, o Día libre", () => {
+    const ahora = new Date(2026, 11, 22, 9);
+    const junta = new Date(2026, 11, 22, 19).toISOString();
+    const r = quienTieneQueHoy({
+      integrantes: [{ id: "ana", nombre: "Ana" }, { id: "luis", nombre: "Luis" }, { id: "sofi", nombre: "Sofía" }],
+      eventosHoy: [ev("e1", "Junta escolar", junta)], participantes: new Map([["e1", ["ana", "luis"]]]), ahora, yo: "ana",
+    });
+    expect(r.map((x) => [x.nombre, x.texto])).toEqual([["Tú", "Junta escolar a las 19:00"], ["Luis", "Junta escolar a las 19:00"], ["Sofía", "Día libre"]]);
+  });
+  it("sin participantes cuenta para quien lo creó; todo el día se dice así", () => {
+    const r = quienTieneQueHoy({
+      integrantes: [{ id: "luis", nombre: "Luis" }], eventosHoy: [ev("e2", "Posada", new Date(Date.UTC(2026, 11, 22, 12)).toISOString(), { todoElDia: true, duenio: "luis" })],
+      participantes: new Map(), ahora: new Date(2026, 11, 22, 9), yo: "ana",
+    });
+    expect(r[0]?.texto).toBe("Posada, todo el día");
+  });
+  it("la lista del súper es la primera de Compras de la familia", () => {
+    const l = (id: string, tipo: string, visibilidad: string) => ({ id, tipo, visibilidad }) as never;
+    expect(listaDelSuper([l("a", "tareas", "familiar"), l("b", "compras", "personal"), l("c", "compras", "familiar")])).toMatchObject({ id: "c" });
+  });
+});

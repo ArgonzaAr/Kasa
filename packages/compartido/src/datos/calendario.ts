@@ -386,3 +386,14 @@ export async function ponerParticipantes(db: ClienteKasa, eventoId: string, usua
   const { error } = await db.from("evento_participante").upsert(usuarios.map((u) => ({ evento_id: eventoId, usuario_id: u })), { onConflict: "evento_id,usuario_id", ignoreDuplicates: true });
   if (error) fallar(error, "No se pudo guardar quién va.");
 }
+
+/** Quién va a cada evento (SPEC 16): evento → personas. Los cumpleaños automáticos no tienen. */
+export async function listarParticipantes(db: ClienteKasa, eventoIds: readonly string[]): Promise<Map<string, string[]>> {
+  const ids = [...new Set(eventoIds.filter((id) => /^[0-9a-f-]{36}$/.test(id)))];
+  const mapa = new Map<string, string[]>();
+  if (ids.length === 0) return mapa;
+  const { data, error } = await db.from("evento_participante").select("evento_id, usuario_id").in("evento_id", ids);
+  if (error) fallar(error, "No pudimos cargar quién va.");
+  for (const f of data ?? []) mapa.set(f.evento_id, [...(mapa.get(f.evento_id) ?? []), f.usuario_id]);
+  return mapa;
+}
