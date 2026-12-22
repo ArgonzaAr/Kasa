@@ -1,6 +1,6 @@
 # SPEC 09 — Registrar la compra de una lista como gasto
 
-> **Estado:** Implementado (falta CI y la prueba en un teléfono)
+> **Estado:** Implementado (falta la prueba en un teléfono)
 > **Depende de:** SPEC 07 (gastos de la casa) y SPEC 08 (dividir), ya fusionadas en `main`
 > **Fecha:** 2026-12-21
 > **Objetivo:** Que al terminar el súper, quien pagó registre el total de lo tachado como gasto de la casa desde la misma lista, sin volver a escribir el monto, y que esos artículos no se cuenten dos veces.
@@ -112,20 +112,20 @@ Cada paso es un commit propio y deja la app funcionando.
 
 ## Criterios de aceptación
 
-- [ ] Con Leche $28 × 2 y Pan $45 tachados en Súper, Luis (Miembro) toca "Registrar como gasto" y el formulario viene con $101.00, Comida, pagado por él, hoy y la nota "Súper".
-- [ ] Al guardar, Finanzas tiene un gasto de $101.00, Leche y Pan dicen "En un gasto" y el total de la lista queda en $0.00.
-- [ ] Un artículo tachado sin precio también queda ligado y no cambia el monto.
-- [ ] Luis cambia el monto a $105.50 antes de guardar y el gasto queda en $105.50.
-- [ ] Un artículo ligado no se puede desmarcar ni cambiar de precio.
-- [ ] Si Ana registra la misma compra en otro teléfono antes que Luis, a Luis se le avisa y no se crea un segundo gasto.
-- [ ] Repetir el guardado después de perder la respuesta deja un solo gasto.
-- [ ] Al borrar el gasto, la confirmación dice que los artículos vuelven a contar, y el total de la lista vuelve a $101.00.
-- [ ] Sofía (Menor) tacha artículos pero no ve el botón, y la base rechaza la llamada directa.
-- [ ] Una lista de Compras personal y una lista de Tareas no muestran el botón.
-- [ ] El gasto muestra "De la lista Súper: 2 artículos" con enlace a la lista.
-- [ ] Con la lista abierta en otro navegador, Leche y Pan pasan a "En un gasto" sin recargar.
-- [ ] Todo lo tocable mide al menos 44 × 44, y "En un gasto" se dice con texto, no solo con color.
-- [ ] `pnpm typecheck`, `pnpm lint`, `pnpm test`, `pnpm db:test`, todos los `*.e2e.mjs` y el bundle de Android pasan en CI. Los tipos coinciden con el esquema.
+- [x] Con Leche $28 × 2 y Pan $45 tachados en Súper, Luis (Miembro) toca "Registrar como gasto" y el formulario viene con $101.00, Comida, pagado por él, hoy y la nota "Súper".
+- [x] Al guardar, Finanzas tiene un gasto de $101.00, Leche y Pan dicen "En un gasto" y el total de la lista queda en $0.00.
+- [x] Un artículo tachado sin precio también queda ligado y no cambia el monto.
+- [x] Luis cambia el monto a $105.50 antes de guardar y el gasto queda en $105.50.
+- [x] Un artículo ligado no se puede desmarcar ni cambiar de precio.
+- [x] Si Ana registra la misma compra en otro teléfono antes que Luis, a Luis se le avisa y no se crea un segundo gasto.
+- [x] Repetir el guardado después de perder la respuesta deja un solo gasto.
+- [x] Al borrar el gasto, la confirmación dice que los artículos vuelven a contar, y el total de la lista vuelve a $101.00.
+- [x] Sofía (Menor) tacha artículos pero no ve el botón, y la base rechaza la llamada directa.
+- [x] Una lista de Compras personal y una lista de Tareas no muestran el botón.
+- [x] El gasto muestra "De la lista Súper: 2 artículos" con enlace a la lista.
+- [x] Con la lista abierta en otro navegador, Leche y Pan pasan a "En un gasto" sin recargar.
+- [x] Todo lo tocable mide al menos 44 × 44, y "En un gasto" se dice con texto, no solo con color.
+- [x] `pnpm typecheck`, `pnpm lint`, `pnpm test`, `pnpm db:test`, todos los `*.e2e.mjs` y el bundle de Android pasan en CI. Los tipos coinciden con el esquema.
 
 ## Decisiones
 

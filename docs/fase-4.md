@@ -60,6 +60,7 @@ La fase va en siete specs: gastos de la casa (07), dividir y liquidar (08), comp
 - **Dónde está**:
   - dominio en `packages/compartido/src/dominio/compras.ts` y datos en `datos/compras.ts`;
   - la pantalla en `src/secciones/listas/RegistrarCompra.tsx` de cada app, con la ruta `/listas/[id]/gasto`. En móvil, la lista pasó a la carpeta `listas/[id]/`.
+- **De paso**: en la lista, el renglón Precio/Cantidad ya no se sale de la tarjeta en un teléfono angosto.
 - **Pruebas**: `supabase/tests/database/13_compra_como_gasto.test.sql`, `packages/compartido/test/compras.test.ts` y `apps/web/pruebas/compras.e2e.mjs`.
 - **Sin probar en el teléfono**: el botón debajo del total, el formulario lleno y su texto de artículos, guardar y regresar a la lista con Ver gasto, "En un gasto" y que no se desmarque, el aviso si alguien se adelantó, el detalle del gasto con su lista, borrar con la alerta del sistema, VoiceOver, TalkBack y letra grande.
 
