@@ -78,9 +78,18 @@
   flex-direction: column;
   gap: 4px;
 }
-/* En el escritorio, Agregar vive en el encabezado de cada página. */
+/* En el escritorio, Agregar vive en el encabezado de cada página; si la página no tiene, aquí. */
 .itemAgregar {
   display: none;
+}
+.itemAgregarSuelto {
+  display: block;
+  margin-bottom: 16px;
+}
+.itemAgregarSuelto .agregar {
+  width: 100%;
+  height: 46px;
+  border-radius: 14px;
 }
 
 .agregar {

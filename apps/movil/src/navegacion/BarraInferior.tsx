@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { Pressable, Text, View } from "react-native";
-import { obtenerPerfil } from "@kasa/compartido/datos";
+import { obtenerFicha } from "@kasa/compartido/datos";
 import type { ColorIntegrante } from "@kasa/compartido/tokens";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { TabTrigger, type TabTriggerSlotProps } from "expo-router/ui";
@@ -25,7 +25,7 @@ function useYo() {
   const id = sesion?.user.id;
   useEffect(() => {
     if (!id) return;
-    obtenerPerfil(supabase, id).then((p) => setYo({ nombre: p.nombre, color: p.color, fotoRuta: p.foto_ruta }), () => {});
+    obtenerFicha(supabase, id).then((p) => setYo({ nombre: p.nombre, color: p.color, fotoRuta: p.foto_ruta }), () => {});
   }, [id]);
   return yo;
 }

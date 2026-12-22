@@ -9,6 +9,7 @@ import { AvisoError, Boton, Campo, Pagina, estilos } from "@/componentes/Formula
 import { Avatar } from "@/componentes/Avatar";
 import { SelectorColor } from "@/componentes/Opciones";
 import { supabase } from "@/lib/supabase";
+import { EVENTO_PERFIL } from "@/navegacion/Agregar";
 import { useFamiliaRequerida } from "@/lib/cuenta";
 
 /** Cumpleaños "AAAA-MM-DD" a partir de día, mes y año escritos; null si está vacío. */
@@ -120,6 +121,7 @@ export default function Perfil() {
     try {
       if (fotoNueva) await subirAvatar(supabase(), yo!, fotoNueva);
       await actualizarPerfil(supabase(), yo!, { nombre: nombre.trim(), color, fecha_nacimiento: fecha as string | null });
+      window.dispatchEvent(new Event(EVENTO_PERFIL));
       router.push("/perfil");
     } catch (err) {
       setError((err as Error).message);

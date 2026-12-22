@@ -3,13 +3,13 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { SECCIONES, SECCIONES_ANTES_DEL_MAS, seccionDeRuta } from "@kasa/compartido/navegacion";
-import { obtenerPerfil } from "@kasa/compartido/datos";
+import { obtenerFicha } from "@kasa/compartido/datos";
 import type { ColorIntegrante } from "@kasa/compartido/tokens";
 import { Avatar } from "@/componentes/Avatar";
 import { Icono } from "@/componentes/Icono";
 import { useCuenta } from "@/lib/cuenta";
 import { supabase } from "@/lib/supabase";
-import { useAgregar } from "./Agregar";
+import { EVENTO_PERFIL, useAgregar } from "./Agregar";
 import s from "./navegacion.module.css";
 
 /** En el portal, Perfil se llama "Familia y ajustes", como en el prototipo (SPEC 14). */
@@ -25,14 +25,18 @@ const nombreEnPortal = (clave: string, nombre: string) => (clave === "perfil" ? 
 export function Navegacion() {
   const ruta = usePathname();
   const actual = seccionDeRuta(ruta);
-  const { abrir, abierto } = useAgregar();
+  const { abrir, abierto, conEncabezado } = useAgregar();
   const { sesion, familia } = useCuenta();
   const [yo, setYo] = useState<{ nombre: string; color: ColorIntegrante | null; fotoRuta: string | null } | null>(null);
   const yoId = sesion?.user.id;
   useEffect(() => {
     if (!yoId) return;
-    obtenerPerfil(supabase(), yoId).then((p) => setYo({ nombre: p.nombre, color: p.color, fotoRuta: p.foto_ruta }), () => {});
-  }, [yoId, ruta]);
+    const leer = () => obtenerFicha(supabase(), yoId).then((p) => setYo({ nombre: p.nombre, color: p.color, fotoRuta: p.foto_ruta }), () => {});
+    void leer();
+    // Al guardar Editar mi perfil se vuelve a leer; no en cada cambio de página.
+    window.addEventListener(EVENTO_PERFIL, leer);
+    return () => window.removeEventListener(EVENTO_PERFIL, leer);
+  }, [yoId]);
 
   return (
     <nav className={s.barra} aria-label="Principal">
@@ -46,9 +50,11 @@ export function Navegacion() {
         {familia ? <span className={s.familia}>{familia.nombre}</span> : null}
       </div>
       <ul className={s.lista}>
-        <li className={s.itemAgregar} style={{ "--orden": SECCIONES_ANTES_DEL_MAS + 1 } as React.CSSProperties}>
+        {/* En las pantallas de detalle y formularios no hay encabezado: Agregar va aquí. */}
+        <li className={`${s.itemAgregar} ${conEncabezado ? "" : s.itemAgregarSuelto}`} style={{ "--orden": SECCIONES_ANTES_DEL_MAS + 1 } as React.CSSProperties}>
           <button type="button" className={s.agregar} aria-label="Agregar" aria-haspopup="dialog" aria-expanded={abierto} onClick={abrir}>
             <Icono nombre="mas" />
+            <span className={s.textoAgregar}>Agregar</span>
           </button>
         </li>
         {SECCIONES.map((x, i) => (
