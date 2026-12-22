@@ -1,6 +1,7 @@
 "use client";
 import { useState, type FormEvent } from "react";
-import { cantidadATexto, leerPrecioYCantidad, precioATexto, textoPrecio, validarArticulo } from "@kasa/compartido/dominio";
+import Link from "next/link";
+import { cantidadATexto, leerPrecioYCantidad, precioATexto, TEXTO_EN_UN_GASTO, textoPrecio, validarArticulo } from "@kasa/compartido/dominio";
 import type { Articulo, DatosArticulo, Persona } from "@kasa/compartido/datos";
 import { coloresIntegrante } from "@kasa/compartido/tokens";
 import { Boton, Campo, estilos } from "@/componentes/Formulario";
@@ -29,6 +30,8 @@ export function FilaArticulo({ articulo: a, conPrecio, personas, alMarcar, alGua
   const persona = quien ? personas.get(quien) : undefined;
   const nombre = persona?.nombre ?? (quien ? "alguien que ya no está" : null);
   const precioTexto = conPrecio ? textoPrecio(a) : null;
+  // Ya se registró como gasto (SPEC 09): no se desmarca ni cambia de precio; lo impide la base.
+  const ligado = a.gastoId !== null;
   const detalle = [precioTexto, a.hecho ? (nombre ? `Lo marcó ${nombre}` : null) : (nombre ? `Lo agregó ${nombre}` : null)]
     .filter(Boolean).join(". ");
 
@@ -44,7 +47,7 @@ export function FilaArticulo({ articulo: a, conPrecio, personas, alMarcar, alGua
     ev.preventDefault();
     const errorTexto = validarArticulo(texto);
     let cambios: Partial<DatosArticulo> = { texto };
-    if (conPrecio) {
+    if (conPrecio && !ligado) {
       const r = leerPrecioYCantidad(precio, cantidad);
       if ("error" in r) return setErrores({ texto: errorTexto, ...r.error });
       cambios = { ...cambios, ...r.valores };
@@ -71,7 +74,8 @@ export function FilaArticulo({ articulo: a, conPrecio, personas, alMarcar, alGua
         <form className={s.edicion} onSubmit={guardar} noValidate aria-label={`Editar ${a.texto}`}>
           {errores.general ? <p className={estilos.aviso} role="alert">{errores.general}</p> : null}
           <Campo etiqueta="Artículo" value={texto} onChange={(e) => setTexto(e.target.value)} error={errores.texto} maxLength={200} autoFocus />
-          {conPrecio ? (
+          {ligado ? <p className={estilos.ayuda}>Ya está en un gasto: su precio no cambia.</p> : null}
+          {conPrecio && !ligado ? (
             <div className={s.renglon}>
               <Campo etiqueta="Precio" inputMode="decimal" value={precio} onChange={(e) => setPrecio(e.target.value)} error={errores.precio} placeholder="$0.00" />
               <Campo etiqueta="Cantidad" inputMode="decimal" value={cantidad} onChange={(e) => setCantidad(e.target.value)} error={errores.cantidad} placeholder="1" />
@@ -91,7 +95,7 @@ export function FilaArticulo({ articulo: a, conPrecio, personas, alMarcar, alGua
   return (
     <li className={`${s.articulo} ${a.hecho ? s.hecho : ""}`}>
       <label className={s.marca}>
-        <input type="checkbox" className={s.casilla} checked={a.hecho} onChange={(e) => alMarcar(e.target.checked)} />
+        <input type="checkbox" className={s.casilla} checked={a.hecho} disabled={ligado} onChange={(e) => alMarcar(e.target.checked)} />
         <span className={s.cuerpo}>
           <span className={s.texto}>{a.texto}</span>
           {detalle ? <span className={s.detalle}>{detalle}</span> : null}
@@ -102,6 +106,9 @@ export function FilaArticulo({ articulo: a, conPrecio, personas, alMarcar, alGua
           style={{ background: persona.color ? coloresIntegrante[persona.color].hex : "var(--kasa-secundario)" }}>
           {(persona.nombre.trim()[0] ?? "?").toUpperCase()}
         </span>
+      ) : null}
+      {ligado ? (
+        <Link className={s.enGasto} href={`/finanzas/${a.gastoId}`} aria-label={`${TEXTO_EN_UN_GASTO}: ver el gasto de ${a.texto}`}>{TEXTO_EN_UN_GASTO}</Link>
       ) : null}
       <button type="button" className={s.editar} aria-label={`Editar ${a.texto}`} onClick={abrir}>Editar</button>
     </li>

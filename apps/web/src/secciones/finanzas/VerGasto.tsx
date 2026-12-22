@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
 import { dinero, formatear } from "@kasa/compartido/dinero";
 import {
-  borradorDeDivision, borradorDeGasto, confirmacionBorrarGasto, detallePartes, nombreCategoria, nombrePersona, puedeEditarGasto, TODA_LA_CASA,
+  borradorDeDivision, borradorDeGasto, confirmacionBorrarGasto, textoAlBorrarCompra, textoDeLaLista, detallePartes, nombreCategoria, nombrePersona, puedeEditarGasto, TODA_LA_CASA,
   textoFechaGasto, type Gasto, type Rol,
 } from "@kasa/compartido/dominio";
 import { borrarGasto, editarGasto } from "@kasa/compartido/datos";
@@ -47,7 +47,7 @@ function Contenido({ id, yo, familiaId, rol }: { id: string; yo: string; familia
       </div>
     );
   }
-  const { gasto, partes, personas } = leido;
+  const { gasto, partes, compra, personas } = leido;
 
   if (editando) {
     return (
@@ -77,7 +77,8 @@ function Contenido({ id, yo, familiaId, rol }: { id: string; yo: string; familia
   }
 
   async function borrar() {
-    if (!window.confirm(confirmacionBorrarGasto(partes, yo, personas))) return;
+    const extra = compra ? textoAlBorrarCompra(compra.nombreLista, compra.cantidad) : null;
+    if (!window.confirm(confirmacionBorrarGasto(partes, yo, personas, extra))) return;
     setBorrando(true);
     setErrorAccion(null);
     try {
@@ -104,6 +105,9 @@ function Contenido({ id, yo, familiaId, rol }: { id: string; yo: string; familia
         <div><dt>Fecha</dt><dd>{textoFechaGasto(gasto.fecha, hoy)}</dd></div>
         {gasto.nota ? <div><dt>Nota</dt><dd>{gasto.nota}</dd></div> : null}
         {gasto.creadoPor ? <div><dt>Lo registró</dt><dd>{nombrePersona(gasto.creadoPor, yo, personas)}</dd></div> : null}
+        {compra ? (
+          <div><dt>Compra</dt><dd><Link className={f.enlaceDato} href={`/listas/${compra.listaId}`}>{textoDeLaLista(compra.nombreLista, compra.cantidad)}</Link></dd></div>
+        ) : null}
       </dl>
       {partes.length > 1 ? (
         <section className={f.seccion} aria-labelledby="titulo-division">
