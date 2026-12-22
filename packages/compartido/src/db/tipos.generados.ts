@@ -745,10 +745,13 @@ isOneToOne: false
 { Args: { "p_anticipacion": string,"p_familia": string,"p_fin": string,"p_id": string,"p_inicio": string,"p_regla": string,"p_tipo": Database["public"]['Enums']["tipo_evento"],"p_titulo": string,"p_todo_el_dia": boolean,"p_visibilidad": Database["public"]['Enums']["visibilidad"] }; Returns: Json
                            },
 "guardar_gasto":
-{ Args: { "p_beneficiario": string,"p_categoria": string,"p_division"?: Json,"p_familia": string,"p_fecha": string,"p_id": string,"p_monto": number,"p_nota": string,"p_nuevo": boolean,"p_pago": string }; Returns: Json
+{ Args: { "p_beneficiario": string,"p_categoria": string,"p_cuenta"?: Json,"p_division"?: Json,"p_familia": string,"p_fecha": string,"p_id": string,"p_monto": number,"p_nota": string,"p_nuevo": boolean,"p_pago": string }; Returns: Json
                            },
 "guardar_liquidacion":
 { Args: { "p_familia": string,"p_fecha": string,"p_id": string,"p_monto": number,"p_paga": string,"p_recibe": string }; Returns: Json
+                           },
+"guardar_movimiento":
+{ Args: { "p_cuenta": string,"p_fecha": string,"p_id": string,"p_monto": number,"p_nota": string,"p_tipo": Database["public"]['Enums']["tipo_movimiento"] }; Returns: Json
                            },
 "mi_familia":
 { Args: Record<PropertyKey, never>; Returns: string
@@ -770,10 +773,18 @@ isOneToOne: false
               "anterior_centavos": number,"total_centavos": number
             }[]
                            },
+"saldos_cuentas":
+{ Args: { "p_familia": string }; Returns: {
+              "cuenta_id": string,"saldo_centavos": number
+            }[]
+                           },
 "saldos_familia":
 { Args: { "p_familia": string }; Returns: {
               "acreedor_id": string,"debe_id": string,"monto_centavos": number
             }[]
+                           },
+"transferir":
+{ Args: { "p_destino": string,"p_fecha": string,"p_id": string,"p_monto": number,"p_nota": string,"p_origen": string }; Returns: Json
                            }
           }
           Enums: {
