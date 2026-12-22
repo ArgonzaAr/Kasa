@@ -1,6 +1,6 @@
 # SPEC 08 — Dividir gastos, quién debe a quién y liquidar
 
-> **Estado:** Implementado (falta CI y la prueba en un teléfono)
+> **Estado:** Implementado (falta la prueba en un teléfono)
 > **Depende de:** SPEC 07 (gastos de la casa) y SPEC 05 (avisos), ya fusionadas en `main`
 > **Fecha:** 2026-12-21
 > **Objetivo:** Que un gasto pagado por una persona se pueda dividir entre varios adultos, que la familia vea en neto quién le debe a quién y que se pueda registrar cuando alguien paga lo que debía, en web y móvil.
@@ -187,25 +187,25 @@ Cada paso es un commit propio y deja la app funcionando.
 
 ## Criterios de aceptación
 
-- [ ] Ana registra $1,000 pagados por ella, en partes iguales entre Ana, Luis y Beto. Las partes son $333.34, $333.33 y $333.33, y Ana tiene el centavo extra.
-- [ ] El siguiente gasto que registra Ana propone partes iguales entre los mismos tres, y el formulario lo dice sin abrir "Más opciones".
-- [ ] Un gasto de $99.99 dividido 50/30/20 suma exactamente $99.99. Con porcentajes que suman 90, no se guarda y dice "Faltan 10 %".
-- [ ] Al cambiar el monto de un gasto dividido a $600, las partes pasan a $200 cada una, también si lo edita un APK anterior.
-- [ ] Ni desde la app ni consultando la base se puede guardar una división cuyas partes no sumen el total.
-- [ ] Con los gastos del caso de RF-38, Quién debe a quién muestra "Ana le debe $200.00 a Luis", y a Ana le dice "Le debes $200.00 a Luis".
-- [ ] Ana registra que pagó $200 a Luis. El saldo entre ellos queda en cero, Luis recibe "Ana registró que te pagó $200.00" y Ana no recibe aviso.
-- [ ] Si Beto registra ese pago, les llega aviso a Ana y a Luis.
-- [ ] Con "Pagos entre la familia" apagado, Luis no recibe ese push y sí los de listas.
-- [ ] Repetir el guardado de un pago no crea otro ni manda otro aviso.
-- [ ] Pagar $250 de una deuda de $200 avisa "Con esto, Luis te deberá $50.00" y, al guardar, el saldo cambia de dirección.
-- [ ] Borrar un pago pide confirmación y el saldo vuelve a lo que era. Borrar un gasto dividido avisa que se recalculan los saldos.
-- [ ] Después de que Luis sale de la familia, su saldo se sigue viendo con su nombre y se puede registrar que le pagaron.
-- [ ] La tarjeta Quién debe a quién no aparece en una familia sin divisiones ni pagos, y dice "Están a mano" cuando todo está saldado.
-- [ ] Sofía (Menor) no aparece como participante, no ve la tarjeta ni `/finanzas/saldos`, y la base no le devuelve saldos ni le deja escribir divisiones.
-- [ ] Un gasto dividido sigue contando una sola vez en el total de la casa y en Inicio.
-- [ ] Cada cambio de una división y cada pago quedan en `bitacora` con quién y cuándo (RNF-11).
-- [ ] Todo lo tocable mide al menos 44 × 44. La forma de dividir elegida, los participantes marcados y la suma de porcentajes se anuncian en texto, no solo con color.
-- [ ] `pnpm typecheck`, `pnpm lint`, `pnpm test`, `pnpm db:test`, todos los `*.e2e.mjs` y el bundle de Android pasan en CI. Los tipos coinciden con el esquema.
+- [x] Ana registra $1,000 pagados por ella, en partes iguales entre Ana, Luis y Beto. Las partes son $333.34, $333.33 y $333.33, y Ana tiene el centavo extra.
+- [x] El siguiente gasto que registra Ana propone partes iguales entre los mismos tres, y el formulario lo dice sin abrir "Más opciones".
+- [x] Un gasto de $99.99 dividido 50/30/20 suma exactamente $99.99. Con porcentajes que suman 90, no se guarda y dice "Faltan 10 %".
+- [x] Al cambiar el monto de un gasto dividido a $600, las partes pasan a $200 cada una, también si lo edita un APK anterior.
+- [x] Ni desde la app ni consultando la base se puede guardar una división cuyas partes no sumen el total.
+- [x] Con los gastos del caso de RF-38, Quién debe a quién muestra "Ana le debe $200.00 a Luis", y a Ana le dice "Le debes $200.00 a Luis".
+- [x] Ana registra que pagó $200 a Luis. El saldo entre ellos queda en cero, Luis recibe "Ana registró que te pagó $200.00" y Ana no recibe aviso.
+- [x] Si Beto registra ese pago, les llega aviso a Ana y a Luis.
+- [x] Con "Pagos entre la familia" apagado, Luis no recibe ese push y sí los de listas.
+- [x] Repetir el guardado de un pago no crea otro ni manda otro aviso.
+- [x] Pagar $250 de una deuda de $200 avisa "Con esto, Luis te deberá $50.00" y, al guardar, el saldo cambia de dirección.
+- [x] Borrar un pago pide confirmación y el saldo vuelve a lo que era. Borrar un gasto dividido avisa que se recalculan los saldos.
+- [x] Después de que Luis sale de la familia, su saldo se sigue viendo con su nombre y se puede registrar que le pagaron.
+- [x] La tarjeta Quién debe a quién no aparece en una familia sin divisiones ni pagos, y dice "Están a mano" cuando todo está saldado.
+- [x] Sofía (Menor) no aparece como participante, no ve la tarjeta ni `/finanzas/saldos`, y la base no le devuelve saldos ni le deja escribir divisiones.
+- [x] Un gasto dividido sigue contando una sola vez en el total de la casa y en Inicio.
+- [x] Cada cambio de una división y cada pago quedan en `bitacora` con quién y cuándo (RNF-11).
+- [x] Todo lo tocable mide al menos 44 × 44. La forma de dividir elegida, los participantes marcados y la suma de porcentajes se anuncian en texto, no solo con color.
+- [x] `pnpm typecheck`, `pnpm lint`, `pnpm test`, `pnpm db:test`, todos los `*.e2e.mjs` y el bundle de Android pasan en CI. Los tipos coinciden con el esquema.
 
 ## Decisiones
 
