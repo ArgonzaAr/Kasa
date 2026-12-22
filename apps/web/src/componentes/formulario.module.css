@@ -34,24 +34,28 @@
 }
 .etiqueta {
   font-weight: 600;
-  font-size: 15px;
+  font-size: 14px;
 }
+/* Campo del prototipo (SPEC 14): 52 de alto, radio 16, fondo superficie. */
 .entrada {
   height: 52px;
-  border-radius: 14px;
+  border-radius: 16px;
   border: 1.5px solid var(--kasa-borde);
   background: var(--kasa-superficie);
   color: var(--kasa-tinta);
   padding: 0 16px;
   font: inherit;
-  font-size: 17px;
+  font-size: 16px;
 }
+/* Enfocado o con error: borde de 2 sin mover el texto. */
 .entrada:focus {
   outline: none;
   border-color: var(--kasa-marca-texto);
+  box-shadow: inset 0 0 0 0.5px var(--kasa-marca-texto);
 }
 .entrada[aria-invalid="true"] {
   border-color: var(--kasa-error);
+  box-shadow: inset 0 0 0 0.5px var(--kasa-error);
 }
 .ayuda {
   color: var(--kasa-secundario);
@@ -79,9 +83,11 @@
   gap: 8px;
   align-items: stretch;
 }
+/* Botón principal del prototipo (SPEC 14): 56 de alto, radio 18. */
 .boton {
   height: 56px;
-  border-radius: 14px;
+  padding: 0 24px;
+  border-radius: 18px;
   font: inherit;
   font-weight: 600;
   font-size: 17px;
@@ -93,15 +99,28 @@
 .boton:hover:not(:disabled) {
   background: var(--kasa-marca-presionada);
 }
+.boton:active:not(:disabled) {
+  background: var(--kasa-marca-presionada);
+}
 .boton:disabled {
-  opacity: 0.6;
+  background: var(--kasa-borde);
+  color: var(--kasa-secundario);
   cursor: default;
 }
+/* Secundario: 48 de alto, radio 16, con borde y texto de marca. */
 .secundario {
   composes: boton;
-  background: var(--kasa-fondo);
+  height: 48px;
+  padding: 0 18px;
+  border-radius: 16px;
+  font-size: 16px;
+  background: transparent;
   color: var(--kasa-marca-texto);
   border: 1.5px solid var(--kasa-borde);
+}
+.secundario:disabled {
+  background: transparent;
+  opacity: 0.6;
 }
 .secundario:hover:not(:disabled) {
   background: var(--kasa-azul-claro);
@@ -156,29 +175,33 @@ a.fila:hover {
   flex-direction: column;
   gap: 8px;
 }
+/* Segmentado del prototipo (SPEC 14): la opción activa en marca, con texto blanco. */
 .segmentado {
-  display: flex;
+  display: grid;
+  grid-auto-columns: minmax(0, 1fr);
+  grid-auto-flow: column;
   gap: 4px;
   padding: 4px;
-  border-radius: 14px;
+  border-radius: 16px;
+  border: 1.5px solid var(--kasa-borde);
   background: var(--kasa-superficie);
 }
 .segmento {
-  flex: 1;
   min-height: 44px;
-  border-radius: 10px;
+  border-radius: 12px;
   border: 0;
   background: transparent;
   font: inherit;
-  font-weight: 500;
-  color: var(--kasa-secundario);
+  font-weight: 600;
+  font-size: 16px;
+  color: var(--kasa-tinta);
   cursor: pointer;
 }
-.segmento[aria-checked="true"] {
-  background: var(--kasa-fondo);
-  border: 1px solid var(--kasa-borde);
-  color: var(--kasa-marca-texto);
-  font-weight: 600;
+.segmento[aria-checked="true"],
+.segmento[aria-pressed="true"],
+.segmento[aria-current="page"] {
+  background: var(--kasa-marca);
+  color: var(--kasa-sobre-marca);
 }
 .colores {
   display: flex;

@@ -4,7 +4,7 @@
 // Requisitos y variables: ver comun.mjs.
 // Uso: node apps/web/pruebas/notas.e2e.mjs
 import { join } from 'node:path';
-import { WEB, SALIDA, ok, seccion, conFamilia, contexto, entrar, cuentaConfirmada, correoDe, navegacion, irA, correr, sql, esperar, textoAlerta } from './comun.mjs';
+import { botonAgregar, WEB, SALIDA, ok, seccion, conFamilia, contexto, entrar, cuentaConfirmada, correoDe, navegacion, irA, correr, sql, esperar, textoAlerta } from './comun.mjs';
 
 const ANCHO = { viewport: { width: 1280, height: 900 } };
 // Solo lo visible: Inicio (oculto por cacheComponents) también muestra las tarjetas de las notas.
@@ -32,7 +32,7 @@ await correr('Portal: notas', async () => {
   await ana.getByText('Nota guardada').waitFor();
   ok(await esperar(async () => await tarjeta(ana, 'Clave del wifi').count() > 0), 'Al guardar regresa a Notas con el aviso "Nota guardada" y la nota en la lista');
 
-  await navegacion(ana).getByRole('button', { name: 'Agregar' }).click();
+  await botonAgregar(ana).click();
   await ana.getByRole('dialog', { name: 'Agregar' }).getByRole('link', { name: /^Nota/ }).click();
   await ana.waitForURL('**/notas/nueva');
   await ana.getByLabel('Título').fill('Regalo sorpresa para Luis');

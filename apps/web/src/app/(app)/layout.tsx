@@ -3,6 +3,7 @@ import type { ReactNode } from "react";
 import { useFamiliaRequerida } from "@/lib/cuenta";
 import { Pagina } from "@/componentes/Formulario";
 import { BannerError, Esqueleto } from "@/componentes/Estados";
+import { ProveedorAgregar } from "@/navegacion/Agregar";
 import { Navegacion } from "@/navegacion/Navegacion";
 import s from "@/navegacion/navegacion.module.css";
 
@@ -24,9 +25,11 @@ export default function AppLayout({ children }: { children: ReactNode }) {
     return <Pagina><Esqueleto /></Pagina>;
   }
   return (
-    <div className={s.app}>
-      <Navegacion />
-      <div className={s.contenido}>{children}</div>
-    </div>
+    <ProveedorAgregar>
+      <div className={s.app}>
+        <Navegacion />
+        <div className={s.contenido}>{children}</div>
+      </div>
+    </ProveedorAgregar>
   );
 }

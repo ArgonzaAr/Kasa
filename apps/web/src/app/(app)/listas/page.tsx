@@ -10,6 +10,7 @@ import { BannerError, EstadoVacio, Esqueleto } from "@/componentes/Estados";
 import { Icono } from "@/componentes/Icono";
 import { supabase } from "@/lib/supabase";
 import s from "@/secciones/listas/listas.module.css";
+import { EncabezadoPagina } from "@/componentes/EncabezadoPagina";
 
 const centrado = { display: "flex", alignItems: "center", justifyContent: "center", gap: 8, textDecoration: "none" } as const;
 
@@ -74,7 +75,8 @@ export default function Listas() {
   const personales = (listas ?? []).filter((l) => l.visibilidad === "personal");
 
   return (
-    <Pagina titulo="Listas" subtitulo="Compras, tareas y lo que haga falta, al día para todos.">
+    <Pagina>
+      <EncabezadoPagina titulo="Listas" />
       <Link className={estilos.boton} style={centrado} href="/listas/nueva"><Icono nombre="mas" />Nueva lista</Link>
       {error ? <BannerError mensaje={error} alReintentar={() => void cargar()} /> : null}
       {listas === null && !error ? <Esqueleto etiqueta="Cargando listas" /> : null}

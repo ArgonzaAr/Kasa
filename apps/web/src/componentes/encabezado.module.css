@@ -1,0 +1,55 @@
+/* Encabezado de sección del portal (SPEC 14, prototipo). */
+.encabezado {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+.textos {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+.antetitulo {
+  color: var(--kasa-secundario);
+  font-size: 14px;
+  font-weight: 600;
+}
+.titulo {
+  font-size: 32px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  overflow-wrap: anywhere;
+}
+.derecha {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.agregar {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 46px;
+  padding: 0 18px;
+  border: 0;
+  border-radius: 14px;
+  background: var(--kasa-marca);
+  color: var(--kasa-sobre-marca);
+  font: inherit;
+  font-weight: 700;
+  font-size: 15px;
+  cursor: pointer;
+}
+.agregar:hover {
+  background: var(--kasa-marca-presionada);
+}
+/* En pantallas angostas el + vive en la barra inferior. */
+@media (max-width: 719px) {
+  .agregar {
+    display: none;
+  }
+}

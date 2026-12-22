@@ -3,7 +3,7 @@
 // la siguiente), reintentos sin duplicar, deshacer y el Menor sin acceso. Contra Supabase local.
 // Requisitos y variables: ver comun.mjs. Uso: node apps/web/pruebas/por-pagar.e2e.mjs
 import { join } from 'node:path';
-import { SALIDA, WEB, ok, seccion, conFamilia, contexto, entrar, cuentaConfirmada, correoDe, irA, navegacion, textoAlerta, correr, sql, esperar } from './comun.mjs';
+import { botonAgregar, SALIDA, WEB, ok, seccion, conFamilia, contexto, entrar, cuentaConfirmada, correoDe, irA, navegacion, textoAlerta, correr, sql, esperar } from './comun.mjs';
 
 const ANCHO = { viewport: { width: 1280, height: 900 } };
 const ZONA = 'America/Mexico_City';
@@ -39,7 +39,7 @@ await correr('Portal: cuentas por pagar', async () => {
   const sofiId = idDe('Sofia');
   sql(`insert into public.membresia (usuario_id, familia_id, rol) values ('${luisId}', '${familiaId}', 'miembro'), ('${sofiId}', '${familiaId}', 'menor')`);
   const nomina = sql(`insert into public.cuenta_compartida (familia_id, nombre, ultimos4, saldo_inicial_centavos) values ('${familiaId}', 'Nómina', '1234', 1000000) returning id`).split('\n')[0];
-  await navegacion(ana).getByRole('button', { name: 'Agregar' }).click();
+  await botonAgregar(ana).click();
   await ana.getByRole('dialog', { name: 'Agregar' }).getByRole('link', { name: /^Por pagar/ }).click();
   await ana.waitForURL('**/finanzas/por-pagar/nueva');
   await nueva(ana, 'Luz', '620', masDias(2), { repetir: 'Cada mes', avisar: '3 días antes' });
@@ -120,7 +120,7 @@ await correr('Portal: cuentas por pagar', async () => {
   await sofi.waitForURL('**/inicio');
   await principal(sofi).getByRole('region', { name: 'Notas' }).waitFor();
   ok(await principal(sofi).getByRole('region', { name: 'Por pagar' }).count() === 0, 'Sofía no ve el bloque en Inicio');
-  await navegacion(sofi).getByRole('button', { name: 'Agregar' }).click();
+  await botonAgregar(sofi).click();
   const dialogo = sofi.getByRole('dialog', { name: 'Agregar' });
   await dialogo.waitFor();
   ok(await dialogo.getByRole('link', { name: /^Por pagar/ }).count() === 0, 'Ni la acción Por pagar en el +');

@@ -39,62 +39,53 @@
 }
 
 /* Estado vacío */
+/* Estado vacío del prototipo (SPEC 14): borde punteado, título, texto y una acción como enlace. */
 .vacio {
   display: flex;
   flex-direction: column;
-  align-items: center;
-  text-align: center;
-  gap: 12px;
-  padding: 40px 24px;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 20px;
   border-radius: 18px;
-  background: var(--kasa-superficie);
+  border: 1.5px dashed var(--kasa-borde);
 }
 .vacioIcono {
-  display: grid;
-  place-items: center;
-  width: 64px;
-  height: 64px;
-  border-radius: 50%;
-  background: var(--kasa-azul-claro);
-  color: var(--kasa-marca-texto);
+  display: none;
 }
 .aviso {
   padding: 4px 12px;
-  border-radius: 999px;
-  border: 1.5px solid var(--kasa-borde);
+  border-radius: 10px;
+  background: var(--kasa-azul-claro);
   color: var(--kasa-marca-texto);
-  font-weight: 600;
-  font-size: 14px;
+  font-weight: 500;
+  font-size: 13px;
 }
 .vacioTitulo {
-  font-size: 22px;
+  font-size: 17px;
   font-weight: 700;
-  letter-spacing: -0.01em;
 }
 .vacioTexto {
   color: var(--kasa-secundario);
-  font-size: 16px;
+  font-size: 15px;
   line-height: 1.45;
-  max-width: 34ch;
+  max-width: 48ch;
 }
 .vacioAccion {
   display: inline-flex;
   align-items: center;
-  justify-content: center;
-  min-height: 48px;
-  padding: 0 20px;
-  margin-top: 4px;
-  border-radius: 14px;
-  border: 1.5px solid var(--kasa-borde);
-  background: var(--kasa-fondo);
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  background: transparent;
   color: var(--kasa-marca-texto);
   font: inherit;
   font-weight: 600;
+  font-size: 16px;
   text-decoration: none;
   cursor: pointer;
 }
 .vacioAccion:hover {
-  background: var(--kasa-azul-claro);
+  text-decoration: underline;
 }
 
 /* Banner de error con Reintentar */

@@ -4,6 +4,7 @@ import { nombreRol, permisos } from "@kasa/compartido/dominio";
 import { Boton, Pagina, estilos } from "@/componentes/Formulario";
 import { Fila } from "@/componentes/Opciones";
 import { cerrarSesion, useCuenta } from "@/lib/cuenta";
+import { EncabezadoPagina } from "@/componentes/EncabezadoPagina";
 
 /** Perfil (especificación, sección 2): agrupa lo de la cuenta y la familia. Invitar solo para quien puede. */
 export default function Perfil() {
@@ -17,7 +18,9 @@ export default function Perfil() {
   }
 
   return (
-    <Pagina titulo="Perfil" subtitulo={`${familia.nombre}. Eres ${nombreRol[familia.rol]}.`}>
+    <Pagina>
+      <EncabezadoPagina titulo="Familia y ajustes" />
+      <p className={estilos.subtitulo}>Eres {nombreRol[familia.rol]}.</p>
       <div className={estilos.lista}>
         <Fila titulo="Editar mi perfil" detalle="Nombre, foto, color y cumpleaños" href="/perfil/editar" />
         <Fila titulo="Mi familia" detalle="Integrantes y roles" href="/familia" />
