@@ -1,6 +1,6 @@
 # SPEC 12 — Dinero del Menor: domingo y saldo
 
-> **Estado:** Implementado (falta CI y la prueba en un teléfono)
+> **Estado:** Implementado (falta la prueba en un teléfono)
 > **Depende de:** SPEC 07 (gastos), fusionada; se aplica después de la 11 para no cruzar cambios
 > **Fecha:** 2026-12-22
 > **Objetivo:** Que los adultos le den dinero a un Menor (domingo, gasto diario) y que el Menor vea cuánto le queda, bajando con lo que él registra, en web y móvil.
@@ -67,15 +67,15 @@ En `packages/compartido`: `dominio/menores.ts` (saldo y su texto, historial comb
 
 ## Criterios de aceptación
 
-- [ ] Ana le da a Sofía $200 de Domingo. Sofía ve "Te quedan $200.00" y recibe el aviso.
-- [ ] Sofía registra $50 de Papelería: su saldo baja a $150.00 y Ana lo ve en Dinero de Sofía (RF-41).
-- [ ] Luis compra $300 de uniforme para Sofía: aparece en el historial de ella como "Te compraron" y su saldo no cambia.
-- [ ] Si Sofía gasta más de lo que tiene, dice "Te pasaste por …" con texto.
-- [ ] Repetir el guardado de Dar dinero no lo duplica.
-- [ ] Sofía no ve los saldos de otros ni nada de la familia; no puede darse dinero.
-- [ ] La tarjeta Dinero de los menores solo aparece si hay algún Menor.
-- [ ] Todo lo tocable mide al menos 44 × 44, y los signos se dicen con texto.
-- [ ] `pnpm typecheck`, `pnpm lint`, `pnpm test`, `pnpm db:test`, todos los `*.e2e.mjs` y el bundle de Android pasan en CI. Los tipos coinciden con el esquema.
+- [x] Ana le da a Sofía $200 de Domingo. Sofía ve "Te quedan $200.00" y recibe el aviso.
+- [x] Sofía registra $50 de Papelería: su saldo baja a $150.00 y Ana lo ve en Dinero de Sofía (RF-41).
+- [x] Luis compra $300 de uniforme para Sofía: aparece en el historial de ella como "Te compraron" y su saldo no cambia.
+- [x] Si Sofía gasta más de lo que tiene, dice "Te pasaste por …" con texto.
+- [x] Repetir el guardado de Dar dinero no lo duplica.
+- [x] Sofía no ve los saldos de otros ni nada de la familia; no puede darse dinero.
+- [x] La tarjeta Dinero de los menores solo aparece si hay algún Menor.
+- [x] Todo lo tocable mide al menos 44 × 44, y los signos se dicen con texto.
+- [x] `pnpm typecheck`, `pnpm lint`, `pnpm test`, `pnpm db:test`, todos los `*.e2e.mjs` y el bundle de Android pasan en CI. Los tipos coinciden con el esquema.
 
 ## Decisiones
 
