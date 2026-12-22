@@ -136,6 +136,8 @@ await correr('Portal: compra como gasto', async () => {
   seccion('Tamaños');
   const chicos = [];
   for (const l of await principal(luis).locator('a, button').all()) {
+    // Lo que está dentro de "Cambiar o borrar la lista", cerrado, no se ve ni se toca.
+    if (!(await l.isVisible())) continue;
     const c = await l.boundingBox();
     if (c && (c.width < 44 || c.height < 44)) chicos.push(`${await l.evaluate((e) => e.outerHTML.slice(0, 160))} ${c.width}×${c.height}`);
   }
