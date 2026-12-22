@@ -14,6 +14,7 @@ import { useResumenGastos } from "../../../secciones/finanzas/datos";
 import { useResumenPorPagar } from "../../../secciones/por-pagar/datos";
 import { useNotas } from "../../../secciones/notas/datos";
 import { BloqueCalendario, BloqueFinanzas, BloqueListas, BloqueNotas, BloquePorPagar } from "../../../secciones/inicio/Bloques";
+import { conMayuscula } from "../../../secciones/calendario/Piezas";
 import { useAhora, useIntegrantes, useListas } from "../../../secciones/inicio/datos";
 
 /** Inicio, el resumen del día (RF-11): calendario de hoy y mañana, listas activas y últimas notas, en vivo, y lo gastado en el mes. */
@@ -45,6 +46,7 @@ function Contenido({ familiaId, familiaNombre, rol, yo }: { familiaId: string; f
 
   const personas = useMemo(() => new Map<string, Persona>((integrantes ?? []).map((x) => [x.id, { nombre: x.nombre, color: x.color }])), [integrantes]);
   const nombres = useMemo(() => new Map((integrantes ?? []).map((x) => [x.id, x.nombre])), [integrantes]);
+  const miNombre = integrantes?.find((x) => x.id === yo)?.nombre ?? "";
 
   const invitar = soloInvitar({
     rol,
@@ -56,8 +58,9 @@ function Contenido({ familiaId, familiaNombre, rol, yo }: { familiaId: string; f
   });
 
   return (
-    <Pantalla atras={false} enPestana titulo={familiaNombre} subtitulo={`Eres ${nombreRol[rol]}.`}>
-      <Text style={{ fontFamily: fuente.seminegrita, fontSize: 18, color: colores.tinta, marginTop: -espacio.m }}>{textoHoy(ahora)}</Text>
+    // Como en el prototipo: "Hola, Ana" arriba y la fecha como título (SPEC 14).
+    <Pantalla atras={false} enPestana antetitulo={miNombre ? `Hola, ${miNombre}` : familiaNombre} titulo={conMayuscula(textoHoy(ahora))}
+      subtitulo={`Eres ${nombreRol[rol]}.`}>
       {invitar ? (
         <EstadoVacio icono="inicio" titulo="Tu familia empieza aquí"
           texto="Invita a quienes viven contigo para compartir el calendario, las listas y las notas."

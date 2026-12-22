@@ -4,10 +4,14 @@ import { SafeAreaView } from "react-native-safe-area-context";
 import { router } from "expo-router";
 import { espacio, tamano } from "@kasa/compartido/tokens";
 import { useTema, familia } from "../tema";
+import { AvataresFamilia } from "./AvataresFamilia";
+import { useFamilia } from "../datos/familia";
 
 interface Props {
   titulo: string;
   subtitulo?: string;
+  /** Texto chico arriba del título (prototipo, SPEC 14). En las pestañas, el nombre de la familia. */
+  antetitulo?: string;
   atras?: boolean;
   /** Dentro de una pestaña: la barra inferior ya respeta el borde de abajo. */
   enPestana?: boolean;
@@ -17,8 +21,13 @@ interface Props {
 }
 
 /** Pantalla de formulario: título, contenido desplazable y teclado que no tapa campos. */
-export function Pantalla({ titulo, subtitulo, atras = true, enPestana = false, refrescar, children }: Props) {
+export function Pantalla({ titulo, subtitulo, antetitulo, atras = true, enPestana = false, refrescar, children }: Props) {
   const { colores } = useTema();
+  // La raíz de una pestaña lleva el encabezado del prototipo: antetítulo, título de 30 y los
+  // avatares de la familia a la derecha.
+  const raiz = enPestana && !atras;
+  const { familia: miFamilia } = useFamilia();
+  antetitulo ??= raiz ? miFamilia?.nombre : undefined;
   return (
     <SafeAreaView edges={enPestana ? ["top", "left", "right"] : undefined} style={{ flex: 1, backgroundColor: colores.fondo }}>
       <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === "ios" ? "padding" : undefined}>
@@ -39,9 +48,15 @@ export function Pantalla({ titulo, subtitulo, atras = true, enPestana = false, r
             </Pressable>
           ) : null}
           {titulo ? <View style={{ gap: espacio.s }}>
-            <Text accessibilityRole="header" style={{ fontFamily: familia.negrita, fontSize: 30, color: colores.tinta, letterSpacing: -0.6 }}>
-              {titulo}
-            </Text>
+            <View style={{ flexDirection: "row", alignItems: "center", gap: espacio.m }}>
+              <View style={{ flex: 1, gap: 2 }}>
+                {antetitulo ? <Text style={{ fontFamily: familia.normal, fontSize: 15, color: colores.secundario }}>{antetitulo}</Text> : null}
+                <Text accessibilityRole="header" style={{ fontFamily: familia.negrita, fontSize: 30, color: colores.tinta, letterSpacing: -0.9 }}>
+                  {titulo}
+                </Text>
+              </View>
+              {raiz ? <AvataresFamilia /> : null}
+            </View>
             {subtitulo ? (
               <Text style={{ fontFamily: familia.normal, fontSize: 17, lineHeight: 24, color: colores.secundario }}>{subtitulo}</Text>
             ) : null}

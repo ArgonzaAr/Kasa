@@ -77,8 +77,8 @@ function Contenido({ yo, familiaId }: { yo: string; familiaId: string }) {
   return (
     <Pantalla titulo="Quién debe a quién" enPestana refrescar={{ activo: actualizando, alRefrescar: () => void actualizar() }}>
       {aviso ? (
-        <View accessibilityLiveRegion="polite" style={{ backgroundColor: colores.azulClaro, borderRadius: radio.control, padding: espacio.m }}>
-          <Text style={{ fontFamily: fuente.seminegrita, fontSize: 16, color: colores.marcaTexto }}>{aviso}</Text>
+        <View accessibilityLiveRegion="polite" style={{ backgroundColor: colores.tinta, borderRadius: 16, minHeight: 52, justifyContent: "center", paddingHorizontal: 18 }}>
+          <Text style={{ fontFamily: fuente.seminegrita, fontSize: 16, color: colores.fondo }}>{aviso}</Text>
         </View>
       ) : null}
       {error ? <BannerError mensaje={error} alReintentar={() => void recargar()} /> : null}

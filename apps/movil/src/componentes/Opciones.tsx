@@ -8,14 +8,14 @@ export function Segmentado<T extends string>({ opciones, valor, alCambiar, etiqu
   const { colores } = useTema();
   return (
     <View accessibilityRole="radiogroup" accessibilityLabel={etiqueta}
-      style={{ flexDirection: "row", backgroundColor: colores.superficie, borderRadius: radio.control, padding: 4, gap: 4 }}>
+      style={{ flexDirection: "row", backgroundColor: colores.superficie, borderRadius: radio.campo, borderWidth: 1.5, borderColor: colores.borde, padding: 4, gap: 4 }}>
       {opciones.map((o) => {
         const activo = o.valor === valor;
         return (
           <Pressable key={o.valor} accessibilityRole="radio" accessibilityState={{ checked: activo }} onPress={() => alCambiar(o.valor)}
-            style={{ flex: 1, minHeight: tamano.toqueMinimo, borderRadius: radio.control - 4, alignItems: "center", justifyContent: "center",
-              backgroundColor: activo ? colores.fondo : "transparent", borderWidth: activo ? 1 : 0, borderColor: colores.borde }}>
-            <Text style={{ fontFamily: activo ? familia.seminegrita : familia.medio, fontSize: 15, color: activo ? colores.marcaTexto : colores.secundario }}>
+            style={{ flex: 1, minHeight: tamano.toqueMinimo, borderRadius: radio.segmento, alignItems: "center", justifyContent: "center",
+              backgroundColor: activo ? colores.marca : "transparent" }}>
+            <Text style={{ fontFamily: familia.seminegrita, fontSize: 16, color: activo ? colores.sobreMarca : colores.tinta }}>
               {o.texto}
             </Text>
           </Pressable>

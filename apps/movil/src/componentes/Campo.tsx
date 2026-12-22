@@ -16,7 +16,7 @@ export function Campo({ etiqueta, ayuda, error, ...resto }: Props) {
   const borde = error ? colores.error : enfocado ? colores.marcaTexto : colores.borde;
   return (
     <View style={{ gap: espacio.xs }}>
-      <Text style={{ fontFamily: familia.seminegrita, fontSize: 15, color: colores.tinta }}>{etiqueta}</Text>
+      <Text style={{ fontFamily: familia.seminegrita, fontSize: 14, color: colores.tinta }}>{etiqueta}</Text>
       <TextInput
         accessibilityLabel={etiqueta}
         accessibilityHint={error ?? ayuda}
@@ -24,14 +24,15 @@ export function Campo({ etiqueta, ayuda, error, ...resto }: Props) {
         onFocus={() => setEnfocado(true)}
         onBlur={() => setEnfocado(false)}
         style={{
-          minHeight: tamano.toqueMinimo + 8,
-          borderRadius: radio.control,
-          borderWidth: 1.5,
+          minHeight: tamano.campo,
+          borderRadius: radio.campo,
+          // Enfocado o con error, borde de 2 (prototipo, SPEC 14).
+          borderWidth: error || enfocado ? 2 : 1.5,
           borderColor: borde,
           backgroundColor: colores.superficie,
           paddingHorizontal: espacio.l,
           fontFamily: familia.normal,
-          fontSize: 17,
+          fontSize: 16,
           color: colores.tinta,
         }}
         {...resto}

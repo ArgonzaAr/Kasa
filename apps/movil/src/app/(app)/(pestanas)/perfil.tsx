@@ -25,7 +25,7 @@ export default function Perfil() {
   }
 
   return (
-    <Pantalla atras={false} enPestana titulo="Perfil" subtitulo={`${familia.nombre}. Eres ${nombreRol[familia.rol]}.`}>
+    <Pantalla atras={false} enPestana titulo="Perfil" subtitulo={`Eres ${nombreRol[familia.rol]}.`}>
       <View style={{ gap: espacio.s }}>
         <Fila titulo="Editar mi perfil" detalle="Nombre, foto, color y cumpleaños" alPresionar={() => router.push("/perfil/editar")} />
         <Fila titulo="Mi familia" detalle="Integrantes y roles" alPresionar={() => router.push("/familia")} />

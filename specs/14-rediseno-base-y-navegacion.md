@@ -1,6 +1,6 @@
 # SPEC 14 — Rediseño 1: base y navegación
 
-> **Estado:** Aprobado (pedido del dueño el 2026-12-22: adaptar el front al prototipo de Claude Design, una spec y un PR por sección)
+> **Estado:** Implementado (falta CI y la prueba en un teléfono)
 > **Depende de:** SPEC 10 a 12 (PR #31 a #33); se apila sobre ellas
 > **Fecha:** 2026-12-22
 > **Objetivo:** Que las dos apps usen las piezas y la navegación del prototipo "Kasa, prototipo de la app familiar" (páginas Componentes, Portal, Main y MainOscuro), para que las secciones que siguen solo cambien su contenido.
@@ -76,6 +76,13 @@ Fuera de todo el rediseño: entrar con Google o Apple (necesita configurar prove
 - [ ] En móvil, cada pestaña tiene su antetítulo y su título, los avatares de la familia arriba a la derecha, y la barra inferior con el + al centro y el avatar en Perfil.
 - [ ] La sección actual se marca con `aria-current` / estado seleccionado y no solo con color; todo lo tocable mide al menos 44 × 44; la prueba de contraste AA pasa.
 - [ ] `pnpm typecheck`, `pnpm lint`, `pnpm test`, todos los `*.e2e.mjs` y el bundle de Android pasan en CI.
+
+## Al implementar
+
+- `CampoMonto`, `Etiqueta` de estado y `BotonVolver` llegan con la primera sección que los usa (Finanzas, Por pagar y los formularios), para no dejar componentes sin uso.
+- Los enlaces propios de cada sección ("+ Nuevo gasto", "+ Nueva nota"...) siguen junto a Agregar hasta que su sección se rehaga.
+- Inicio conserva "Eres Administrador." debajo del encabezado: el prototipo no lo tiene, pero es la única pista del rol en esa pantalla. La SPEC 16 decide.
+- El documento del rediseño es `docs/fase-5.md`.
 
 ## Decisiones
 

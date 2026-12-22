@@ -45,8 +45,8 @@ function Contenido({ familiaId, yo }: { familiaId: string; yo: string }) {
   return (
     <>
       {aviso ? (
-        <View accessibilityLiveRegion="polite" style={{ backgroundColor: colores.azulClaro, borderRadius: radio.control, padding: espacio.m }}>
-          <Text style={{ fontFamily: fuente.seminegrita, fontSize: 16, color: colores.marcaTexto }}>{aviso}</Text>
+        <View accessibilityLiveRegion="polite" style={{ backgroundColor: colores.tinta, borderRadius: 16, minHeight: 52, justifyContent: "center", paddingHorizontal: 18 }}>
+          <Text style={{ fontFamily: fuente.seminegrita, fontSize: 16, color: colores.fondo }}>{aviso}</Text>
         </View>
       ) : null}
       <Boton texto="+ Nuevo evento" alPresionar={() => router.push("/calendario/nuevo" as Href)} />
