@@ -5,7 +5,17 @@ import { useCuenta } from "@/lib/cuenta";
 import { AgregarRapido, TITULOS, type Paso } from "./AgregarRapido";
 import s from "./navegacion.module.css";
 
-const Contexto = createContext<{ abrir: () => void; abierto: boolean }>({ abrir: () => {}, abierto: false });
+interface ValorAgregar {
+  abrir: () => void;
+  abierto: boolean;
+  /** Si la página tiene EncabezadoPagina (con su propio Agregar). */
+  conEncabezado: boolean;
+  avisarEncabezado: (presente: boolean) => void;
+}
+const Contexto = createContext<ValorAgregar>({ abrir: () => {}, abierto: false, conEncabezado: false, avisarEncabezado: () => {} });
+
+/** Se dispara al guardar Editar mi perfil, para que la ficha de la barra se ponga al día. */
+export const EVENTO_PERFIL = "kasa:perfil";
 
 /** Abre el diálogo Agregar desde la barra o desde el encabezado de cualquier página (SPEC 14). */
 export const useAgregar = () => useContext(Contexto);
@@ -21,7 +31,9 @@ export function ProveedorAgregar({ children }: { children: ReactNode }) {
     setVuelta((v) => v + 1);
     setAbierto(true);
   }, []);
-  const valor = useMemo(() => ({ abrir, abierto }), [abrir, abierto]);
+  const [encabezados, setEncabezados] = useState(0);
+  const avisarEncabezado = useCallback((presente: boolean) => setEncabezados((n) => n + (presente ? 1 : -1)), []);
+  const valor = useMemo(() => ({ abrir, abierto, conEncabezado: encabezados > 0, avisarEncabezado }), [abrir, abierto, encabezados, avisarEncabezado]);
   const { sesion, familia } = useCuenta();
   useEffect(() => {
     if (!aviso) return;

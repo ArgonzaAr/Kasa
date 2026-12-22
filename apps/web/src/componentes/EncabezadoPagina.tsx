@@ -1,5 +1,5 @@
 "use client";
-import type { ReactNode } from "react";
+import { useEffect, type ReactNode } from "react";
 import { useCuenta } from "@/lib/cuenta";
 import { useAgregar } from "@/navegacion/Agregar";
 import { Icono } from "./Icono";
@@ -10,7 +10,12 @@ import s from "./encabezado.module.css";
  * izquierda; a la derecha, lo propio de la sección y Agregar.
  */
 export function EncabezadoPagina({ antetitulo, titulo, children }: { antetitulo?: string; titulo: string; children?: ReactNode }) {
-  const { abrir, abierto } = useAgregar();
+  const { abrir, abierto, avisarEncabezado } = useAgregar();
+  // Mientras se ve este encabezado, la barra lateral no repite Agregar.
+  useEffect(() => {
+    avisarEncabezado(true);
+    return () => avisarEncabezado(false);
+  }, [avisarEncabezado]);
   // Sin antetítulo, el nombre de la familia, como en el prototipo.
   const { familia } = useCuenta();
   antetitulo ??= familia?.nombre ?? "";

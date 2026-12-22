@@ -141,6 +141,13 @@ export async function obtenerPerfil(db: ClienteKasa, usuarioId: string) {
   return data;
 }
 
+/** Lo que muestra la ficha de quien usa la app en la barra (SPEC 14): nombre, color y foto. */
+export async function obtenerFicha(db: ClienteKasa, usuarioId: string) {
+  const { data, error } = await db.from("usuario").select("nombre, color, foto_ruta").eq("id", usuarioId).single();
+  if (error) lanzar(error);
+  return data;
+}
+
 export async function actualizarPerfil(db: ClienteKasa, usuarioId: string, cambios: CambiosPerfil): Promise<void> {
   if (cambios.nombre !== undefined && !cambios.nombre.trim()) throw new ErrorKasa("Escribe tu nombre.");
   const { error } = await db.from("usuario").update(cambios).eq("id", usuarioId);

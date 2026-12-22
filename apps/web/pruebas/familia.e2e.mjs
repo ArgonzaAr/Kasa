@@ -24,7 +24,8 @@ const perfilListo = async (p) => {
   await p.waitForLoadState('networkidle');
 };
 const esLecturaDePerfil = (u) => u.pathname.endsWith('/rest/v1/usuario') && (u.searchParams.get('select') ?? '').startsWith('id,nombre');
-const avatar = (p, nombre) => p.getByRole('img', { name: `Foto de ${nombre}`, exact: true });
+// Dentro de la página: la barra lateral también muestra el avatar de quien usa la app (SPEC 14).
+const avatar = (p, nombre) => p.getByRole('main').getByRole('img', { name: `Foto de ${nombre}`, exact: true });
 const fondo = (l) => l.evaluate((e) => getComputedStyle(e).backgroundColor);
 const VERDE = 'rgb(46, 125, 50)'; // coloresIntegrante.verde #2E7D32
 
