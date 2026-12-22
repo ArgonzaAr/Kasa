@@ -1,6 +1,6 @@
 # Fase 4: finanzas
 
-La fase va en siete specs: gastos de la casa (07), dividir y liquidar (08), compra como gasto (09), cuentas compartidas (10), cuentas por pagar (11), dinero del Menor (12) y finanzas personales (13). Cada una agrega su apartado a Finanzas cuando llega; no hay apartados vacíos.
+La fase va en siete specs: gastos de la casa (07), dividir y liquidar (08), compra como gasto (09), cuentas compartidas (10), cuentas por pagar (11), dinero del Menor (12) y finanzas personales (13). Cada una agrega su apartado a Finanzas cuando llega; no hay apartados vacíos. Con la 12, las siete están implementadas.
 
 ## Gastos de la casa (SPEC 07)
 
@@ -89,6 +89,17 @@ La fase va en siete specs: gastos de la casa (07), dividir y liquidar (08), comp
 - **Dónde está**: dominio en `packages/compartido/src/dominio/porPagar.ts` y datos en `datos/porPagar.ts`; pantallas en `src/secciones/por-pagar/` de cada app, con rutas `/finanzas/por-pagar`, `/nueva`, `/[id]` (se edita ahí mismo) y `/[id]/pagar`. La acción del + tiene `soloAdultos` y `accionesParaRol` la filtra.
 - **Pruebas**: `supabase/tests/database/15_cuentas_por_pagar.test.sql`, `packages/compartido/test/porPagar.test.ts` y `apps/web/pruebas/por-pagar.e2e.mjs`.
 - **Sin probar en el teléfono**: crear desde el +, la fecha límite con el selector, Repetir y Avisar en hojas, que llegue el push a las 9:00 y al tocarlo abra la cuenta, pagar con la casilla y la hoja de cuentas, deshacer con la alerta del sistema, el bloque de Inicio, VoiceOver, TalkBack y letra grande.
+
+## Dinero del Menor (SPEC 12)
+
+- **Qué hace**: los adultos le dan dinero a un Menor (**Dar dinero**: monto, concepto con Domingo por defecto y sugerencias, fecha) desde **Dinero de Sofía** (`/finanzas/menores/[id]`), con su saldo, su historial y **Registrar compra para Sofía**, que abre el gasto con Para quién ya elegido. En De la casa, la tarjeta **Dinero de los menores** con cada uno y su saldo, si la familia tiene alguno.
+- **El Menor** ve arriba de Finanzas **Tu dinero** ("Te quedan $150.00"; si se pasó, "Te pasaste por $20.00") con lo último, y Ver todo abre su historial. Sigue sin ver nada de la familia (RF-40). Recibe un aviso cuando le dan dinero ("Te dieron $200.00: Domingo", tipo `familia`).
+- **El saldo** (RF-41): lo que se le dio menos los gastos que pagó él. Lo que un adulto le compra sale en su historial como "Te compraron", pero no baja su saldo. Lo calcula `dinero_menor`, que a un Menor solo le responde el suyo.
+- **No duplicar**: `dar_dinero` se repite con el id del formulario. Lo que se dio no se edita: se borra (con confirmación) y se da de nuevo.
+- **Base** (`supabase/migrations/20261225000001_dinero_del_menor.sql`): `asignacion.creado_por`, límites, bitácora, `dar_dinero`, `dinero_menor` y el aviso al Menor.
+- **Dónde está**: dominio en `packages/compartido/src/dominio/dineroMenor.ts` y datos en `datos/dineroMenor.ts`; pantallas en `src/secciones/menores/` de cada app, con rutas `/finanzas/menores/[id]` y `/[id]/dar`. `/finanzas/nuevo?para=` deja elegido Para quién.
+- **Pruebas**: `supabase/tests/database/16_dinero_del_menor.test.sql`, `packages/compartido/test/dineroMenor.test.ts` y `apps/web/pruebas/menores.e2e.mjs`.
+- **Sin probar en el teléfono**: Tu dinero como Menor, el aviso al recibir dinero, Dar dinero con los conceptos sugeridos, Registrar compra para un Menor, borrar con la alerta del sistema, VoiceOver, TalkBack y letra grande.
 
 ## Finanzas personales (SPEC 13)
 

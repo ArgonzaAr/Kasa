@@ -1,6 +1,6 @@
 # SPEC 12 — Dinero del Menor: domingo y saldo
 
-> **Estado:** Aprobado (pedido del dueño el 2026-12-22: redactar las SPEC 10 a 12 y aplicarlas en cola)
+> **Estado:** Implementado (falta CI y la prueba en un teléfono)
 > **Depende de:** SPEC 07 (gastos), fusionada; se aplica después de la 11 para no cruzar cambios
 > **Fecha:** 2026-12-22
 > **Objetivo:** Que los adultos le den dinero a un Menor (domingo, gasto diario) y que el Menor vea cuánto le queda, bajando con lo que él registra, en web y móvil.
@@ -51,7 +51,7 @@ No hay tablas nuevas. **Una migración nueva**, `20261225000001_dinero_del_menor
 - **`asignacion.creado_por uuid default auth.uid()`**, que nadie reescribe.
 - **Bitácora** en `asignacion`.
 - **`public.dar_dinero(p_id uuid, p_familia uuid, p_menor uuid, p_monto bigint, p_concepto text, p_fecha date) returns jsonb`**: `security invoker`, repetible con el id del formulario; rechaza fecha futura (`current_date + 1`). El disparador de aviso crea el aviso del Menor.
-- **`public.dinero_menor(p_familia uuid, p_menor uuid) returns table (asignado_centavos bigint, gastado_centavos bigint, saldo_centavos bigint)`**: `security invoker`, `stable`. Asignado = sus asignaciones; gastado = gastos de la familia con `pago_usuario_id = p_menor`. Un Menor solo puede pedir el suyo (si no, ceros); un adulto, el de cualquier Menor de su familia.
+- **`public.dinero_menor(p_familia uuid, p_menor uuid) returns table (asignado_centavos bigint, gastado_centavos bigint, saldo_centavos bigint)`**: `security invoker`, `stable`. Asignado = sus asignaciones; gastado = gastos de la familia con `pago_usuario_id = p_menor`. Un Menor solo puede pedir el suyo (si no, no responde nada); un adulto, el de cualquier Menor de su familia.
 - **`privado.avisar_asignacion()`**: disparador `after insert` en `asignacion`.
 
 En `packages/compartido`: `dominio/menores.ts` (saldo y su texto, historial combinado y agrupado, conceptos sugeridos, validar) y `datos/menores.ts`. `dar_dinero` va a `RPC_REPETIBLES`.
