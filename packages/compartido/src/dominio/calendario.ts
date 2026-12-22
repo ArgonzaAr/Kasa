@@ -1,6 +1,6 @@
 /**
  * Cómo se muestran y se escriben las fechas del Calendario, igual en móvil y web.
- * Los días se cuentan en la zona del dispositivo; la semana empieza en domingo.
+ * Los días se cuentan en la zona del dispositivo; la semana empieza en lunes, como el prototipo (SPEC 17).
  */
 import type { Anticipacion, BorradorEvento, Evento, TipoEvento } from "../datos/calendario";
 import type { Visibilidad } from "./listas";
@@ -20,8 +20,8 @@ export const ayudaVisibilidadEvento: Record<Visibilidad, string> = {
   personal: "Solo lo ves tú. Nadie más, ni quien administra la familia.",
 };
 
-/** Inicial de cada día, de domingo a sábado, para el encabezado del mes. */
-export const INICIALES_SEMANA = ["D", "L", "M", "M", "J", "V", "S"] as const;
+/** Inicial de cada día, de lunes a domingo, para el encabezado del mes. */
+export const INICIALES_SEMANA = ["L", "M", "M", "J", "V", "S", "D"] as const;
 
 /** Fecha para mostrar en el dispositivo: la de un evento de todo el día es siempre la misma, en cualquier zona. */
 export function fechaLocal(iso: string, todoElDia: boolean): Date {
@@ -37,12 +37,13 @@ export const claveDia = (d: Date): string => `${String(d.getFullYear()).padStart
 /** Las 0:00 del día que está a `n` días de `d`. */
 export const sumarDias = (d: Date, n: number): Date => new Date(d.getFullYear(), d.getMonth(), d.getDate() + n);
 
-/** Semanas completas que cubren el mes, de domingo a sábado. */
+/** Semanas completas que cubren el mes, de lunes a domingo. */
 export function diasDelMes(mes: Date): Date[] {
   const primero = new Date(mes.getFullYear(), mes.getMonth(), 1);
   const largo = new Date(mes.getFullYear(), mes.getMonth() + 1, 0).getDate();
-  const semanas = Math.ceil((primero.getDay() + largo) / 7);
-  return Array.from({ length: semanas * 7 }, (_, i) => sumarDias(primero, i - primero.getDay()));
+  const antes = (primero.getDay() + 6) % 7;
+  const semanas = Math.ceil((antes + largo) / 7);
+  return Array.from({ length: semanas * 7 }, (_, i) => sumarDias(primero, i - antes));
 }
 
 /** Primer y último día que toca un evento. Si termina justo a las 0:00, ese día ya no cuenta. */
@@ -159,3 +160,19 @@ export function borradorDeCampos(c: CamposEvento): BorradorEvento {
     anticipacion: c.anticipacion,
   };
 }
+
+/** Un punto del mes (SPEC 17): uno por integrante con algo ese día, en su color. */
+export interface PuntoDelDia {
+  duenioId: string;
+  color: Evento["color"];
+}
+
+/** Los integrantes con algo ese día, en el orden en que aparecen sus eventos; uno por persona. */
+export function puntosDelDia(eventos: readonly Evento[]): PuntoDelDia[] {
+  const vistos = new Map<string, PuntoDelDia>();
+  for (const e of eventos) if (!vistos.has(e.duenioId)) vistos.set(e.duenioId, { duenioId: e.duenioId, color: e.color });
+  return [...vistos.values()];
+}
+
+/** Hora de la fila del día: "19:00", o "Día" si es de todo el día. */
+export const horaDeFila = (e: Evento): string => (e.todoElDia ? "Día" : claveHora(fechaLocal(e.inicio, false)));

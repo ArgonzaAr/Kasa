@@ -28,3 +28,9 @@ Reglas del rediseño:
 - **Quién tiene qué hoy**: una tarjeta por integrante con lo primero que le toca (cuenta para quienes van; si no hay nadie, para quien lo creó). Lo de todo el día va antes que lo que tiene hora.
 - **Hoy y mañana** (no "Esta semana": la SPEC 04 aprobó solo hoy y mañana), **Por pagar** en tarjeta azul, **Falta del súper** con la primera lista de Compras de la familia, y Listas activas, Notas y Finanzas como secciones del prototipo.
 - **Probado en un teléfono Android** el 2026-12-22.
+
+## Calendario (SPEC 17)
+
+- **Mes en su tarjeta** con la semana de lunes a domingo, días de 52 × 52 (nunca menos de 44), hoy en `azulClaro` y el día elegido en azul de marca. **Un punto por integrante** con algo ese día (`puntosDelDia`) y, para adultos, un aro por los pagos sin pagar en su fecha límite (`pagosPorDia`).
+- **Detalle del día** al lado del mes en el portal y debajo en el teléfono, con la hora en su columna; los pagos abren la cuenta. Sin nada: "Día libre…".
+- Se quedan Agenda, Mes anterior, Mes siguiente, Hoy y "+ Nuevo evento" (SPEC 03), y el color de cada evento es el de quien lo creó.

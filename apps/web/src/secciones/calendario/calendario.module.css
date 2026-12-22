@@ -6,6 +6,66 @@
   flex-direction: column;
   gap: 24px;
 }
+/* La página del calendario: el mes y el detalle del día lado a lado (SPEC 17). */
+.pagina {
+  composes: columna;
+  max-width: 1120px;
+}
+.agenda {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  max-width: 720px;
+}
+.dosColumnas {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(380px, 100%), 1fr));
+  gap: 20px;
+  align-items: start;
+}
+.tarjetaMes {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 0;
+  padding: 20px;
+  border: 1.5px solid var(--kasa-borde);
+  border-radius: 22px;
+}
+.detalleDia {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  min-width: 0;
+  padding: 20px;
+  border-radius: 22px;
+  background: var(--kasa-superficie);
+}
+.detalleDia .fila,
+.detalleDia .filaEnlace {
+  background: var(--kasa-fondo);
+}
+.detalleDia .filaEnlace:hover {
+  background: var(--kasa-azul-claro);
+}
+.leyenda {
+  list-style: none;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 14px;
+  color: var(--kasa-secundario);
+  font-size: 14px;
+}
+.leyenda li {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.leyenda .punto,
+.leyenda .aro {
+  width: 10px;
+  height: 10px;
+}
 .angosta {
   composes: columna;
   max-width: 560px;
@@ -66,9 +126,9 @@
 }
 .nombreMes {
   flex: 1;
-  text-align: center;
-  font-size: 18px;
+  font-size: 19px;
   font-weight: 700;
+  letter-spacing: -0.01em;
 }
 .nombreMes::first-letter,
 .grupoTitulo::first-letter {
@@ -99,26 +159,34 @@
 .mes {
   display: grid;
   grid-template-columns: repeat(7, minmax(44px, 1fr));
+  gap: 4px;
+  justify-items: center;
 }
 .inicial {
   text-align: center;
   color: var(--kasa-secundario);
-  font-size: 14px;
+  font-size: 13px;
   font-weight: 600;
-  padding-bottom: 8px;
+  padding-bottom: 4px;
 }
+/* Días de 52 × 52 y radio 15, como el prototipo; nunca menos de 44. */
 .dia {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 4px;
-  min-height: 60px;
-  padding: 6px 0;
-  border: 2px solid transparent;
-  border-radius: 14px;
+  justify-content: center;
+  gap: 3px;
+  width: 100%;
+  max-width: 52px;
+  min-width: 44px;
+  height: 52px;
+  border: 0;
+  border-radius: 15px;
   background: transparent;
   color: var(--kasa-tinta);
   font: inherit;
+  font-size: 16px;
+  font-weight: 500;
   cursor: pointer;
 }
 .diaFuera {
@@ -128,43 +196,64 @@
 .dia:hover {
   background: var(--kasa-superficie);
 }
-.dia[aria-pressed="true"] {
-  border-color: var(--kasa-marca-texto);
+.dia[aria-current="date"] {
   background: var(--kasa-azul-claro);
+  color: var(--kasa-marca-texto);
   font-weight: 700;
 }
-.numero {
-  display: grid;
-  place-items: center;
-  min-width: 28px;
-  height: 28px;
-  border-radius: 999px;
-}
-.dia[aria-current="date"] .numero {
+.dia[aria-pressed="true"] {
   background: var(--kasa-marca);
   color: var(--kasa-sobre-marca);
   font-weight: 700;
+}
+.dia[aria-pressed="true"] .aro {
+  border-color: var(--kasa-sobre-marca);
+}
+.dia[aria-pressed="true"] .mas {
+  color: var(--kasa-sobre-marca);
+}
+.numero {
+  line-height: 1;
 }
 .puntos {
   display: flex;
   align-items: center;
   gap: 3px;
-  height: 12px;
+  height: 8px;
 }
 .punto {
-  width: 8px;
-  height: 8px;
+  flex: none;
+  width: 6px;
+  height: 6px;
   border-radius: 50%;
+}
+/* Pagos: un aro, no un punto, para que no se confunda con el color de nadie. */
+.aro {
+  flex: none;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  border: 1.5px solid var(--kasa-azul-medio);
+  box-sizing: border-box;
 }
 .mas {
   color: var(--kasa-secundario);
-  font-size: 12px;
+  font-size: 11px;
   font-weight: 600;
+  line-height: 1;
 }
-/* En pantallas angostas la cuadrícula usa el margen de la página: cada día conserva 44 px. */
-@media (max-width: 420px) {
+/* En pantallas angostas la tarjeta del mes cede su margen: cada día conserva 44 px. */
+@media (max-width: 480px) {
+  .tarjetaMes {
+    padding: 14px 6px 12px;
+  }
+  .barraMes,
+  .tarjetaMes > .ayuda,
+  .leyenda {
+    padding-inline: 8px;
+  }
   .mes {
-    margin-inline: -20px;
+    gap: 2px;
   }
 }
 
@@ -205,6 +294,19 @@
   flex: none;
   width: 6px;
   border-radius: 999px;
+}
+.franjaPago {
+  border: 1.5px solid var(--kasa-azul-medio);
+  box-sizing: border-box;
+  background: transparent;
+}
+.filaHora {
+  flex: none;
+  width: 52px;
+  align-self: center;
+  color: var(--kasa-marca-texto);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
 }
 .filaTexto {
   display: flex;

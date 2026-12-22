@@ -35,7 +35,7 @@ export function VistaAgenda({ familiaId, yo, personas, hoy }: { familiaId: strin
             <Grupo key={clave} titulo={nombreDia(clave)}>
               <View style={{ gap: espacio.s }}>
                 {suyos.map((e) => (
-                  <FilaEvento key={`${e.id}-${e.inicio}`} evento={e} yo={yo} personas={personas} alPresionar={() => router.push(`/calendario/${e.id}` as Href)} />
+                  <FilaEvento key={`${e.id}-${e.inicio}`} evento={e} yo={yo} personas={personas} conHora alPresionar={() => router.push(`/calendario/${e.id}` as Href)} />
                 ))}
               </View>
             </Grupo>

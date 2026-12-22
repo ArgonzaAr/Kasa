@@ -165,3 +165,10 @@ export const confirmacionDeshacerPago = (c: Pick<CuentaPorPagar, "nombre" | "gas
     c.regla ? "La siguiente se borra si nadie la ha cambiado." : null, "No se puede deshacer."].filter(Boolean).join(" ");
 
 export const confirmacionBorrarPorPagar = (nombre: string): string => `¿Borrar ${nombre}? No se puede deshacer.`;
+
+/** Las cuentas sin pagar por su fecha límite ("AAAA-MM-DD"), para marcarlas en el Calendario (SPEC 17). */
+export function pagosPorDia<T extends Pick<CuentaPorPagar, "estado" | "fechaLimite">>(cuentas: readonly T[]): Map<string, T[]> {
+  const dias = new Map<string, T[]>();
+  for (const c of cuentas) if (c.estado !== "pagada") dias.set(c.fechaLimite, [...(dias.get(c.fechaLimite) ?? []), c]);
+  return dias;
+}

@@ -23,7 +23,7 @@ export function VistaAgenda({ familiaId, yo, personas, hoy }: { familiaId: strin
   };
 
   return (
-    <>
+    <div className={c.agenda}>
       {error ? <BannerError mensaje={error} alReintentar={recargar} /> : null}
       {eventos === null ? (error ? null : <Esqueleto etiqueta="Cargando el calendario" />) : (
         <>
@@ -34,12 +34,12 @@ export function VistaAgenda({ familiaId, yo, personas, hoy }: { familiaId: strin
           ) : [...porDia].map(([clave, suyos]) => (
             <section key={clave} className={c.grupo} aria-label={nombreDia(clave)}>
               <h2 className={c.grupoTitulo}>{nombreDia(clave)}</h2>
-              <ul className={c.lista}>{suyos.map((e) => <FilaEvento key={`${e.id}-${e.inicio}`} evento={e} yo={yo} personas={personas} />)}</ul>
+              <ul className={c.lista}>{suyos.map((e) => <FilaEvento key={`${e.id}-${e.inicio}`} evento={e} yo={yo} personas={personas} conHora />)}</ul>
             </section>
           ))}
           <Boton type="button" secundario onClick={() => setLargo((l) => l + TRAMO)}>Ver {TRAMO} días más</Boton>
         </>
       )}
-    </>
+    </div>
   );
 }
