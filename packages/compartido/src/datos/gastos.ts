@@ -33,6 +33,9 @@ type FilaGasto = {
 const COLUMNAS = "id, monto_centavos, moneda, categoria_id, pago_usuario_id, beneficiario_id, creado_por, fecha, nota, creado_en, cuenta_compartida_id";
 
 const aMoneda = (m: string): Moneda => MONEDAS_V1.find((x) => x === m) ?? "MXN";
+/** Columnas y conversión de un gasto, para leerlos desde otras secciones (SPEC 12). */
+export const COLUMNAS_GASTO = COLUMNAS;
+export const gastoDeFila = (g: unknown): Gasto => aGasto(g as FilaGasto);
 const aGasto = (g: FilaGasto): Gasto => ({
   id: g.id, montoCentavos: Number(g.monto_centavos), moneda: aMoneda(g.moneda), categoriaId: g.categoria_id, pagoUsuarioId: g.pago_usuario_id,
   beneficiarioId: g.beneficiario_id, creadoPor: g.creado_por, fecha: g.fecha, nota: g.nota, creadoEn: new Date(g.creado_en),

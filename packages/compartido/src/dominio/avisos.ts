@@ -39,7 +39,7 @@ export interface Aviso {
 }
 
 /** Las rutas que un aviso puede abrir. Cualquier otra cosa no se sigue. */
-const RUTAS = /^\/(calendario|listas|finanzas\/por-pagar)\/[0-9a-f-]{36}$|^\/familia$|^\/finanzas\/saldos$/;
+const RUTAS = /^\/(calendario|listas|finanzas\/por-pagar)\/[0-9a-f-]{36}$|^\/familia$|^\/finanzas(\/saldos)?$/;
 
 /** La pantalla que abre un aviso, solo si es una de las conocidas. */
 export function rutaDeAviso(datos: unknown): string | null {
