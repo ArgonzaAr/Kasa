@@ -76,7 +76,9 @@ await correr('Portal: avisos', async () => {
   await abrirAvisos(ana);
   await visible(ana.getByRole('button', { name: 'Marcar todo como leído' })).click();
   await visible(ana.getByText('Todo leído')).waitFor();
-  ok(sql(`select count(*) from public.aviso where usuario_id = '${anaId}' and not leido`) === '0', '"Marcar todo como leído" deja todo leído');
+  // La pantalla dice "Todo leído" antes de que la base termine de guardarlo.
+  ok(Boolean(await esperar(() => sql(`select count(*) from public.aviso where usuario_id = '${anaId}' and not leido`) === '0', 5000)),
+    '"Marcar todo como leído" deja todo leído');
   await ana.screenshot({ path: join(SALIDA, 'avisos-ana.png'), fullPage: true });
 
   seccion('Miembro');
