@@ -38,7 +38,7 @@ export function seccionDeRuta(ruta: string): ClaveSeccion | null {
   return null;
 }
 
-export type ClaveAccion = "evento" | "lista" | "nota" | "gasto";
+export type ClaveAccion = "evento" | "lista" | "nota" | "gasto" | "pago";
 
 export interface AccionAgregar {
   clave: ClaveAccion;
@@ -47,15 +47,22 @@ export interface AccionAgregar {
   icono: NombreIcono;
   /** Sección a la que lleva al guardar (y donde se avisa que llega pronto). */
   seccion: ClaveSeccion;
+  /** Solo la ven los adultos (un Menor no tiene acceso a esa parte). */
+  soloAdultos?: boolean;
 }
 
-/** Las cuatro acciones del + (móvil) y de Agregar (web), en este orden. */
+/** Las acciones del + (móvil) y de Agregar (web), en este orden. */
 export const ACCIONES_AGREGAR: readonly AccionAgregar[] = [
   { clave: "evento", nombre: "Evento", descripcion: "Una cita, un pendiente o un cumpleaños", icono: "calendario", seccion: "calendario" },
   { clave: "lista", nombre: "Lista", descripcion: "Compras, tareas o lo que haga falta", icono: "listas", seccion: "listas" },
   { clave: "nota", nombre: "Nota", descripcion: "Algo que la familia debe saber", icono: "notas", seccion: "notas" },
   { clave: "gasto", nombre: "Gasto", descripcion: "Lo que se pagó y quién lo pagó", icono: "finanzas", seccion: "finanzas" },
+  { clave: "pago", nombre: "Por pagar", descripcion: "Un pago con fecha límite, como la luz", icono: "finanzas", seccion: "finanzas", soloAdultos: true },
 ];
+
+/** Las acciones que ve cada rol: un Menor no ve las que son solo de adultos. */
+export const accionesParaRol = <T extends Pick<AccionAgregar, "soloAdultos">>(acciones: readonly T[], esAdulto: boolean): T[] =>
+  acciones.filter((a) => esAdulto || !a.soloAdultos);
 
 /**
  * Cómo conecta cada plataforma una acción del +. Lo define la carpeta de la sección

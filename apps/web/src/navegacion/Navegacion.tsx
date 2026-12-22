@@ -2,7 +2,9 @@
 import { useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { AVISO_PRONTO, SECCIONES, SECCIONES_ANTES_DEL_MAS, seccionDeRuta } from "@kasa/compartido/navegacion";
+import { AVISO_PRONTO, SECCIONES, SECCIONES_ANTES_DEL_MAS, accionesParaRol, seccionDeRuta } from "@kasa/compartido/navegacion";
+import { esAdulto } from "@kasa/compartido/dominio";
+import { useCuenta } from "@/lib/cuenta";
 import { Icono } from "@/componentes/Icono";
 import { Dialogo } from "@/componentes/Dialogo";
 import { accionesAgregar } from "./acciones";
@@ -18,6 +20,9 @@ export function Navegacion() {
   const ruta = usePathname();
   const actual = seccionDeRuta(ruta);
   const [agregando, setAgregando] = useState(false);
+  // Un Menor no ve las acciones que son solo de adultos (Por pagar).
+  const { familia } = useCuenta();
+  const acciones = accionesParaRol(accionesAgregar, esAdulto(familia?.rol));
 
   return (
     <>
@@ -48,7 +53,7 @@ export function Navegacion() {
 
       <Dialogo abierto={agregando} alCerrar={() => setAgregando(false)} titulo="Agregar" descripcion="¿Qué quieres agregar?">
         <ul className={s.acciones}>
-          {accionesAgregar.map((a) => (
+          {acciones.map((a) => (
             <li key={a.clave}>
               <Link href={a.ruta} className={s.accion} onClick={() => setAgregando(false)}>
                 <span className={s.accionIcono}><Icono nombre={a.icono} /></span>
