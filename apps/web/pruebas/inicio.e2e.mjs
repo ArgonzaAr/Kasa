@@ -144,9 +144,10 @@ await correr('Portal: inicio', async () => {
   sql(`insert into public.evento_participante (evento_id, usuario_id) values ('${junta}', '${anaId}'), ('${junta}', '${luisId}')`);
   await ana.reload();
   const tarjeta = (p, nombre) => bloque(p, 'Quién tiene qué hoy').getByRole('listitem').filter({ hasText: nombre });
-  ok(Boolean(await esperar(async () => (await tarjeta(ana, 'Tú').innerText()).includes('Junta escolar a las 19:00'), 10000))
-    && (await tarjeta(ana, 'Luis').innerText()).includes('Junta escolar a las 19:00'),
-  'Con la junta a las 19:00 para Ana y Luis, las dos tarjetas lo dicen');
+  // La de Ana sale enseguida (ella la creó); la de Luis espera a saber quién va.
+  const dice = async (nombre) => (await tarjeta(ana, nombre).innerText()).includes('Junta escolar a las 19:00');
+  ok(Boolean(await esperar(async () => await dice('Tú') && await dice('Luis'), 10000)),
+    'Con la junta a las 19:00 para Ana y Luis, las dos tarjetas lo dicen');
   ok((await tarjeta(ana, 'Sofia').innerText()).includes('Día libre'), 'Y la de Sofía dice "Día libre"');
   await ana.screenshot({ path: join(SALIDA, 'inicio-quien.png'), fullPage: true });
 });
