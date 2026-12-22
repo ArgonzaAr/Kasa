@@ -88,7 +88,8 @@ await correr('Portal: cuentas por pagar', async () => {
   ok(sql(`select count(*) from public.movimiento where gasto_id = '${gasto}'`) === '1', 'Con su retiro en Nómina (RN-13)');
   ok(sql(`select count(*) from public.cuenta_por_pagar where familia_id = '${familiaId}' and nombre = 'Luz' and estado <> 'pagada' and monto_centavos = 62000`) === '1',
     'Y aparece la del mes siguiente, con el monto original (RN-11)');
-  ok(await principal(luis).getByRole('link', { name: 'Ver gasto' }).isVisible(), 'La pagada tiene Ver gasto');
+  // El enlace puede llegar un momento después del texto "Pagada".
+  ok(Boolean(await esperar(() => principal(luis).getByRole('link', { name: 'Ver gasto' }).isVisible(), 5000)), 'La pagada tiene Ver gasto');
 
   seccion('Reintentar no duplica');
   const gas = sql(`select id from public.cuenta_por_pagar where familia_id = '${familiaId}' and nombre = 'Gas'`);
