@@ -8,7 +8,8 @@ import { useCuenta } from "@/lib/cuenta";
 import { useCalendario } from "@/secciones/calendario/datos";
 import { useResumenGastos } from "@/secciones/finanzas/datos";
 import { useNotas } from "@/secciones/notas/datos";
-import { BloqueCalendario, BloqueFinanzas, BloqueListas, BloqueNotas } from "./Bloques";
+import { useResumenPorPagar } from "@/secciones/por-pagar/datos";
+import { BloqueCalendario, BloqueFinanzas, BloqueListas, BloqueNotas, BloquePorPagar } from "./Bloques";
 import { useAhora, useIntegrantes, useListas } from "./datos";
 import i from "./inicio.module.css";
 
@@ -36,6 +37,7 @@ function Contenido({ familiaId, familiaNombre, rol, yo }:
   const hoy = claveDia(ahora);
   const { finanzasFamiliares } = permisos(rol);
   const gastos = useResumenGastos(familiaId, hoy, finanzasFamiliares);
+  const porPagar = useResumenPorPagar(familiaId, hoy, finanzasFamiliares);
   const integrantes = useIntegrantes(familiaId);
 
   const personas = useMemo(() => new Map<string, Persona>((integrantes ?? []).map((x) => [x.id, { nombre: x.nombre, color: x.color }])), [integrantes]);
@@ -66,6 +68,9 @@ function Contenido({ familiaId, familiaNombre, rol, yo }:
           <div className={i.bloques}>
             <BloqueCalendario lectura={{ datos: calendario.eventos, error: calendario.error, recargar: () => void calendario.recargar() }}
               ahora={ahora} yo={yo} personas={personas} />
+            {finanzasFamiliares ? (
+              <BloquePorPagar lectura={{ datos: porPagar.cuentas, error: porPagar.error, recargar: () => void porPagar.recargar() }} hoy={hoy} />
+            ) : null}
             <BloqueListas lectura={{ datos: listas.listas, error: listas.error, recargar: () => void listas.recargar() }} />
             <BloqueNotas lectura={{ datos: notas.notas, error: notas.error, recargar: () => void notas.recargar() }} yo={yo} nombres={nombres} />
             {finanzasFamiliares ? (
