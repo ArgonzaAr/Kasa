@@ -1,5 +1,6 @@
 "use client";
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
+import { usePathname } from "next/navigation";
 import { Dialogo } from "@/componentes/Dialogo";
 import { useCuenta } from "@/lib/cuenta";
 import { AgregarRapido, TITULOS, type Paso } from "./AgregarRapido";
@@ -13,6 +14,14 @@ interface ValorAgregar {
   avisarEncabezado: (presente: boolean) => void;
 }
 const Contexto = createContext<ValorAgregar>({ abrir: () => {}, abierto: false, conEncabezado: false, avisarEncabezado: () => {} });
+
+/**
+ * Páginas que muestran EncabezadoPagina (con su propio Agregar) en cuanto cargan. Con la
+ * ruta se sabe antes de que el encabezado se monte, y la barra no enseña un Agregar que
+ * salta al encabezado un instante después. Las demás avisan al montarlo.
+ */
+const RUTAS_CON_ENCABEZADO = new Set(["/inicio", "/calendario", "/listas", "/notas", "/finanzas", "/finanzas/personal", "/perfil"]);
+export const rutaConEncabezado = (ruta: string) => RUTAS_CON_ENCABEZADO.has(ruta.replace(/\/+$/, "") || "/");
 
 /** Se dispara al guardar Editar mi perfil, para que la ficha de la barra se ponga al día. */
 export const EVENTO_PERFIL = "kasa:perfil";
@@ -33,7 +42,9 @@ export function ProveedorAgregar({ children }: { children: ReactNode }) {
   }, []);
   const [encabezados, setEncabezados] = useState(0);
   const avisarEncabezado = useCallback((presente: boolean) => setEncabezados((n) => n + (presente ? 1 : -1)), []);
-  const valor = useMemo(() => ({ abrir, abierto, conEncabezado: encabezados > 0, avisarEncabezado }), [abrir, abierto, encabezados, avisarEncabezado]);
+  const ruta = usePathname();
+  const conEncabezado = encabezados > 0 || rutaConEncabezado(ruta);
+  const valor = useMemo(() => ({ abrir, abierto, conEncabezado, avisarEncabezado }), [abrir, abierto, conEncabezado, avisarEncabezado]);
   const { sesion, familia } = useCuenta();
   useEffect(() => {
     if (!aviso) return;

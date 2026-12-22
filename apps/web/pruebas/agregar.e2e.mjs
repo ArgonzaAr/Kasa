@@ -13,10 +13,7 @@ const elegir = async (p, accion) => {
   await botonAgregar(p).click();
   await dialogo(p).getByRole('button', { name: new RegExp(`^${accion}`) }).click();
 };
-/**
- * Al cargar, la barra lateral muestra Agregar hasta que la página monta su encabezado y
- * luego lo oculta: tocarlo antes deja a Playwright esperando un botón que ya no se ve.
- */
+/** Espera a que la página termine de cargar (su encabezado) antes de tocar Agregar. */
 const encabezadoListo = (p) => p.getByRole('heading', { level: 1 }).filter({ visible: true }).first().waitFor();
 const aviso = (p, texto) => p.getByRole('status').getByText(texto);
 
