@@ -17,6 +17,7 @@ import { conMayuscula, Grupo } from "../../../../secciones/calendario/Piezas";
 import { tomarAviso, useGastosDelMes } from "../../../../secciones/finanzas/datos";
 import { ControlFinanzas } from "../../../../secciones/finanzas/ControlFinanzas";
 import { FilaGasto, FiltrosGastos, ResumenMes } from "../../../../secciones/finanzas/Piezas";
+import { TarjetaSaldos } from "../../../../secciones/saldos/TarjetaSaldos";
 
 const ir = (ruta: string) => router.push(ruta as Href);
 
@@ -38,6 +39,8 @@ function Contenido({ familiaId, yo, rol }: { familiaId: string; yo: string; rol:
   const [filtro, setFiltro] = useState<FiltroGastos>(SIN_FILTROS);
   const [aviso, setAviso] = useState<string | null>(null);
   const [actualizando, setActualizando] = useState(false);
+  // Cambia con cada refresco, para que la tarjeta de saldos también lea de nuevo.
+  const [vuelta, setVuelta] = useState(0);
   const { leido, error, recargar } = useGastosDelMes(familiaId, mes);
   const adulto = esAdulto(rol);
 
@@ -56,6 +59,7 @@ function Contenido({ familiaId, yo, rol }: { familiaId: string; yo: string; rol:
   }
   async function actualizar() {
     setActualizando(true);
+    setVuelta((v) => v + 1);
     if (await recargar()) AccessibilityInfo.announceForAccessibility("Gastos actualizados");
     setActualizando(false);
   }
@@ -92,6 +96,7 @@ function Contenido({ familiaId, yo, rol }: { familiaId: string; yo: string; rol:
             <ResumenMes gastos={visibles} categorias={leido.categorias} conCategorias={adulto}
               etiqueta={adulto ? (filtrado ? "Suma con estos filtros" : "Total del mes") : "Tus gastos"} />
           ) : null}
+          {adulto ? <TarjetaSaldos yo={yo} familiaId={familiaId} vuelta={vuelta} /> : null}
           {adulto && (leido.gastos.length || filtrado) ? (
             <FiltrosGastos gastos={leido.gastos} categorias={leido.categorias} filtro={filtro} alCambiar={setFiltro}
               nombrar={(id) => nombrePersona(id, yo, leido.personas)} />

@@ -149,7 +149,7 @@ describe("datos", () => {
   });
   it("registra en una sola llamada, con el monto en centavos", async () => {
     const { db, pedidas } = clienteFalso(() => ({ cuerpo: fila }));
-    expect(await crearGasto(db, datos)).toMatchObject({ id: "g1", montoCentavos: 85000 });
+    expect((await crearGasto(db, datos)).gasto).toMatchObject({ id: "g1", montoCentavos: 85000 });
     expect(pedidas).toHaveLength(1);
     expect(pedidas[0]!.cuerpo).toEqual({
       p_id: "g1", p_nuevo: true, p_familia: "f1", p_monto: 85000, p_categoria: "comida", p_pago: "ana", p_beneficiario: null, p_fecha: HOY, p_nota: "Súper",
@@ -157,8 +157,28 @@ describe("datos", () => {
   });
   it("si ya se había guardado con otros datos, quedan los últimos", async () => {
     const { db, pedidas } = clienteFalso((n) => ({ cuerpo: n === 1 ? { ...fila, monto_centavos: 100 } : fila }));
-    expect((await crearGasto(db, datos)).montoCentavos).toBe(85000);
+    expect((await crearGasto(db, datos)).gasto.montoCentavos).toBe(85000);
     expect(pedidas.map((p) => p.cuerpo!.p_nuevo)).toEqual([true, false]);
+  });
+  it("manda la división y lee las partes que calculó la base (SPEC 08)", async () => {
+    const partes = [{ usuario_id: "ana", parte_centavos: 42500, porcentaje: null }, { usuario_id: "luis", parte_centavos: 42500, porcentaje: null }];
+    const { db, pedidas } = clienteFalso(() => ({ cuerpo: { ...fila, division: partes } }));
+    const division = { forma: "iguales" as const, usuarios: ["ana", "luis"], porcentajes: {} };
+    const r = await crearGasto(db, { ...datos, division });
+    expect(pedidas[0]!.cuerpo!.p_division).toEqual({ forma: "iguales", usuarios: ["ana", "luis"] });
+    expect(r.partes).toEqual([{ usuarioId: "ana", parteCentavos: 42500, porcentaje: null }, { usuarioId: "luis", parteCentavos: 42500, porcentaje: null }]);
+    expect(r.gasto.participantes).toBe(2);
+    expect(pedidas).toHaveLength(1);
+  });
+  it("si el reintento encuentra otra división, guarda la última", async () => {
+    const { db, pedidas } = clienteFalso(() => ({ cuerpo: { ...fila, division: [] } }));
+    await crearGasto(db, { ...datos, division: { forma: "iguales", usuarios: ["ana", "luis"], porcentajes: {} } });
+    expect(pedidas.map((p) => p.cuerpo!.p_nuevo)).toEqual([true, false]);
+  });
+  it("una división inválida no sale a la red", async () => {
+    const { db, pedidas } = clienteFalso(() => ({ cuerpo: fila }));
+    await expect(crearGasto(db, { ...datos, division: { forma: "iguales", usuarios: ["ana"], porcentajes: {} } })).rejects.toThrow(/dos personas/);
+    expect(pedidas).toHaveLength(0);
   });
   it("y a un Menor, que no edita, se le explica", async () => {
     const { db } = clienteFalso((n) => (n === 1 ? { cuerpo: { ...fila, monto_centavos: 100 } } : { estado: 403, cuerpo: { message: "No puedes editar este gasto", code: "42501" } }));

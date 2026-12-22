@@ -1,7 +1,7 @@
 "use client";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { borradorNuevo, claveDia, type Rol } from "@kasa/compartido/dominio";
+import { borradorNuevo, claveDia, divisionPropuesta, esAdulto, type Rol } from "@kasa/compartido/dominio";
 import { crearGasto, nuevoId } from "@kasa/compartido/datos";
 import { BannerError, Esqueleto } from "@/componentes/Estados";
 import { useCuenta } from "@/lib/cuenta";
@@ -24,7 +24,7 @@ function Formulario({ yo, familiaId, rol, alTerminar }: { yo: string; familiaId:
   const router = useRouter();
   // Un id por formulario: volver a tocar Guardar después de un error no duplica el gasto.
   const [id] = useState(nuevoId);
-  const { opciones, error, recargar } = useOpcionesGasto(familiaId);
+  const { opciones, error, recargar } = useOpcionesGasto(familiaId, yo);
   function salir() {
     alTerminar();
     router.push("/finanzas");
@@ -35,8 +35,11 @@ function Formulario({ yo, familiaId, rol, alTerminar }: { yo: string; familiaId:
       {opciones ? (
         <EditorGasto inicial={borradorNuevo({ yo, rol, categorias: opciones.categorias, hoy: claveDia(new Date()) })} rol={rol} yo={yo}
           categorias={opciones.categorias} integrantes={opciones.integrantes} nombrar={() => "Yo"} textoGuardar="Guardar gasto" alCancelar={salir}
-          alGuardar={async (borrador, hoy) => {
-            await crearGasto(supabase(), { id, familiaId, borrador, hoy });
+          division={esAdulto(rol)
+            ? divisionPropuesta(opciones.predeterminada, opciones.integrantes.filter((i) => esAdulto(i.rol)).map((i) => i.id))
+            : undefined}
+          alGuardar={async (borrador, hoy, division) => {
+            await crearGasto(supabase(), { id, familiaId, borrador, hoy, division });
             dejarAviso("Gasto guardado");
             salir();
           }} />

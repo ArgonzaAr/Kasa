@@ -1,0 +1,92 @@
+/* Quién debe a quién y pagos entre la familia (SPEC 08). Tokens de @kasa/compartido. */
+.lista {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.fila {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  min-height: 64px;
+  padding: 10px 12px;
+  border-radius: 18px;
+  background: var(--kasa-superficie);
+}
+.filaTexto {
+  flex: 1 1 220px;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.filaTitulo {
+  font-size: 17px;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+.filaDetalle {
+  color: var(--kasa-secundario);
+  font-size: 14px;
+  overflow-wrap: anywhere;
+}
+.pagar,
+.borrar {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  min-width: 44px;
+  padding: 0 16px;
+  border-radius: 12px;
+  font: inherit;
+  font-weight: 600;
+  text-decoration: none;
+  cursor: pointer;
+}
+.pagar {
+  border: 0;
+  background: var(--kasa-marca);
+  color: var(--kasa-sobre-marca);
+}
+.pagar:hover {
+  background: var(--kasa-marca-presionada);
+}
+.borrar {
+  border: 1px solid var(--kasa-borde);
+  background: var(--kasa-fondo);
+  color: var(--kasa-error);
+}
+.borrar:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+.aMano {
+  padding: 12px 16px;
+  border-radius: 14px;
+  background: var(--kasa-superficie);
+  font-weight: 600;
+}
+.tarjeta {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 16px;
+  border-radius: 20px;
+  border: 1px solid var(--kasa-borde);
+}
+.verTodo {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  font-weight: 600;
+  text-decoration: none;
+}
+.listaCorta {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  font-size: 17px;
+}

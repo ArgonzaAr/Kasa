@@ -26,6 +26,7 @@ describe("rutaDeAviso", () => {
     expect(rutaDeAviso({ ruta: `/calendario/${ID}` })).toBe(`/calendario/${ID}`);
     expect(rutaDeAviso({ ruta: `/listas/${ID}` })).toBe(`/listas/${ID}`);
     expect(rutaDeAviso({ ruta: "/familia" })).toBe("/familia");
+    expect(rutaDeAviso({ ruta: "/finanzas/saldos" })).toBe("/finanzas/saldos");
   });
   it("no sigue rutas desconocidas ni de otros sitios", () => {
     expect(rutaDeAviso({ ruta: "https://otro.sitio" })).toBeNull();
@@ -38,11 +39,11 @@ describe("rutaDeAviso", () => {
 
 describe("preferencias", () => {
   it("lo que no está guardado está activo", () => {
-    expect(preferenciasCompletas({ lista: false })).toEqual({ recordatorio: true, lista: false, familia: true });
+    expect(preferenciasCompletas({ lista: false })).toEqual({ recordatorio: true, lista: false, liquidacion: true, familia: true });
   });
   it("Familia solo la ve quien administra", () => {
-    expect(tiposVisibles("administrador")).toEqual(["recordatorio", "lista", "familia"]);
-    expect(tiposVisibles("miembro")).toEqual(["recordatorio", "lista"]);
+    expect(tiposVisibles("administrador")).toEqual(["recordatorio", "lista", "liquidacion", "familia"]);
+    expect(tiposVisibles("miembro")).toEqual(["recordatorio", "lista", "liquidacion"]);
     expect(tiposVisibles("menor")).toEqual(["recordatorio", "lista"]);
   });
 });

@@ -1,10 +1,10 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { AppState } from "react-native";
 import { router, useFocusEffect, type Href } from "expo-router";
-import type { Categoria, Gasto } from "@kasa/compartido/dominio";
+import type { Categoria, Gasto, Parte } from "@kasa/compartido/dominio";
 import {
-  leerGastosDelMes, leerResumenGastos, listarCategorias, listarIntegrantes, obtenerGasto, personasDeLaFamilia,
-  type Integrante, type Persona, type ResumenGastos,
+  leerDivision, leerDivisionPredeterminada, leerGastosDelMes, leerResumenGastos, listarCategorias, listarIntegrantes, obtenerGasto,
+  personasDeLaFamilia, type Integrante, type Persona, type ResumenGastos,
 } from "@kasa/compartido/datos";
 import { supabase } from "../../datos/supabase";
 
@@ -58,31 +58,38 @@ export function useGastosDelMes(familiaId: string, mes: string) {
   return { leido: leido?.mes === mes ? leido : null, error, recargar };
 }
 
-/** Lo que necesita el formulario: categorías e integrantes. null mientras carga. */
-export function useOpcionesGasto(familiaId: string) {
-  const [opciones, setOpciones] = useState<{ categorias: Categoria[]; integrantes: Integrante[] } | null>(null);
+/**
+ * Lo que necesita el formulario: categorías, integrantes y, con `yo`, la última forma de
+ * dividir que usé (RF-37). null mientras carga.
+ */
+export function useOpcionesGasto(familiaId: string, yo?: string) {
+  const [opciones, setOpciones] = useState<{ categorias: Categoria[]; integrantes: Integrante[]; predeterminada: unknown } | null>(null);
   const [error, setError] = useState<string | null>(null);
   const recargar = useCallback(async () => {
     try {
-      const [categorias, integrantes] = await Promise.all([listarCategorias(supabase, familiaId), listarIntegrantes(supabase, familiaId)]);
-      setOpciones({ categorias, integrantes });
+      const [categorias, integrantes, predeterminada] = await Promise.all([
+        listarCategorias(supabase, familiaId), listarIntegrantes(supabase, familiaId), yo ? leerDivisionPredeterminada(supabase, yo) : null,
+      ]);
+      setOpciones({ categorias, integrantes, predeterminada });
       setError(null);
     } catch (e) {
       setError((e as Error).message);
     }
-  }, [familiaId]);
+  }, [familiaId, yo]);
   useAlDia(recargar);
   return { opciones, error, recargar };
 }
 
-/** Un gasto. `undefined` mientras carga; null si no existe o no lo puedo ver. */
+/** Un gasto con sus partes. `undefined` mientras carga; `gasto` null si no existe o no lo puedo ver. */
 export function useGasto(id: string, familiaId: string) {
-  const [leido, setLeido] = useState<{ gasto: Gasto | null; personas: Map<string, Persona> } | undefined>(undefined);
+  const [leido, setLeido] = useState<{ gasto: Gasto | null; partes: Parte[]; personas: Map<string, Persona> } | undefined>(undefined);
   const [error, setError] = useState<string | null>(null);
   const recargar = useCallback(async () => {
     try {
-      const [gasto, personas] = await Promise.all([obtenerGasto(supabase, id), personasDeLaFamilia(supabase, familiaId)]);
-      setLeido({ gasto, personas });
+      const [gasto, partes, personas] = await Promise.all([
+        obtenerGasto(supabase, id), leerDivision(supabase, id), personasDeLaFamilia(supabase, familiaId),
+      ]);
+      setLeido({ gasto, partes, personas });
       setError(null);
     } catch (e) {
       setError((e as Error).message);

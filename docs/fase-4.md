@@ -27,6 +27,28 @@ La fase va en siete specs: gastos de la casa (07), dividir y liquidar (08), comp
 - **Pruebas**: `supabase/tests/database/10_gastos.test.sql`, `packages/compartido/test/gastos.test.ts` y `apps/web/pruebas/finanzas.e2e.mjs`.
 - **Para la SPEC 08**: las divisiones entran a `guardar_gasto` como parámetro con valor por defecto, para que un APK anterior pueda seguir guardando.
 
+## Dividir y liquidar (SPEC 08)
+
+- **Qué hace**:
+  - En "Más opciones" de un gasto, **Dividir**: No dividir, Partes iguales o Por porcentaje, entre adultos de la familia. Cada quien ve su parte mientras se llena.
+  - El siguiente gasto propone la última forma que usó quien registra, y lo dice sin abrir "Más opciones" ("Se divide entre tú y Luis, partes iguales"). "No dividir" también se recuerda.
+  - **Quién debe a quién** (`/finanzas/saldos`): neto por par, los míos primero, con Registrar pago, que abre el formulario lleno con ese saldo. Debajo, el historial de pagos, que se borran pero no se editan.
+  - En De la casa, una tarjeta con hasta tres saldos y Ver todo. Solo aparece si la familia ya dividió algo o registró algún pago.
+  - Al registrar un pago, avisa a quien pagó y a quien recibió, menos a quien lo registró. Su preferencia es **Pagos entre la familia** en Perfil → Avisos.
+- **Menor**: no participa en divisiones, no ve saldos ni el interruptor, y `/finanzas/saldos` lo regresa a Finanzas. En la base, `guardar_gasto` no lo acepta como participante y `saldos_familia` no le devuelve nada.
+- **Las partes las calcula la base** (`privado.calcular_division`): cada parte hacia abajo y lo que sobra a quien pagó o, si no participa, al de id menor (RN-09). `calcularPartes` en `dominio/division.ts` repite la regla solo para la vista previa, con los mismos casos que la prueba pgTAP.
+- **Las partes siempre suman el total**: un disparador diferido lo revisa al terminar cada transacción, también si alguien escribe directo en `division` o cambia el monto de un gasto dividido. En pgTAP se fuerza con `set constraints all immediate`.
+- **APK anterior**: `guardar_gasto` ganó `p_division` con valor por defecto. Sin ella, un alta queda sin dividir y una edición recalcula las partes con la forma guardada (`division.porcentaje`).
+- **No duplicar dinero ni avisos**: `guardar_liquidacion` se repite con el id que pone el formulario, como `guardar_gasto`, y está en `RPC_REPETIBLES`. Si el reintento de un alta encuentra otra división, se guarda la última.
+- **Quien ya salió**: sus partes se conservan y se recalculan; no se le agrega a una división nueva. Su saldo se sigue viendo, con "ya no está en la familia", y se le puede liquidar.
+- **Bitácora**: `division` entra con el id del gasto como registro. Un pago queda con `creado_por`, que nadie reescribe.
+- **Base** (`supabase/migrations/20261221000001_dividir_y_liquidar.sql`): `division.porcentaje`, `liquidacion.creado_por`, la revisión de la suma, `guardar_gasto` con división, `saldos_familia`, `guardar_liquidacion`, el aviso `liquidacion` y las ramas nuevas de `validar_misma_familia` y `registrar_bitacora`.
+- **Dónde está**:
+  - dominio en `packages/compartido/src/dominio/{division,saldos}.ts` y datos en `datos/saldos.ts`; `crearGasto` y `editarGasto` reciben la división y devuelven `{ gasto, partes }`;
+  - el campo en `src/secciones/finanzas/CampoDivision.tsx` de cada app; saldos y pagos en `src/secciones/saldos/`, con rutas `/finanzas/saldos` y `/finanzas/saldos/nuevo`.
+- **Pruebas**: `supabase/tests/database/12_dividir_y_liquidar.test.sql`, `packages/compartido/test/{division,saldos}.test.ts` y `apps/web/pruebas/saldos.e2e.mjs`.
+- **Sin probar en el teléfono**: dividir con las casillas y el teclado numérico de los porcentajes, la propuesta de la última forma, el detalle con las partes, la tarjeta en Finanzas y deslizar para refrescarla, Registrar pago lleno desde un saldo, el aviso de pago de más, borrar un pago con la alerta del sistema, tocar el push de un pago, VoiceOver, TalkBack y letra grande.
+
 ## Finanzas personales (SPEC 13)
 
 - **Qué hace**: cada adulto registra sus ingresos y gastos y ve, por mes, Ingresos, Gastos y la diferencia con palabras ("Te quedan $2,300.00"). Está en Finanzas, en el control **De la casa / Mío**; Finanzas abre en De la casa.

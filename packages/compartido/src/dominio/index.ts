@@ -10,3 +10,5 @@ export * from "./inicio";
 export * from "./avisos";
 export * from "./finanzasPersonales";
 export * from "./gastos";
+export * from "./division";
+export * from "./saldos";
