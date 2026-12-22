@@ -1,6 +1,6 @@
 # SPEC 14 — Rediseño 1: base y navegación
 
-> **Estado:** Implementado (falta CI y la prueba en un teléfono)
+> **Estado:** Implementado (falta la prueba en un teléfono)
 > **Depende de:** SPEC 10 a 12 (PR #31 a #33); se apila sobre ellas
 > **Fecha:** 2026-12-22
 > **Objetivo:** Que las dos apps usen las piezas y la navegación del prototipo "Kasa, prototipo de la app familiar" (páginas Componentes, Portal, Main y MainOscuro), para que las secciones que siguen solo cambien su contenido.
@@ -71,11 +71,11 @@ Fuera de todo el rediseño: entrar con Google o Apple (necesita configurar prove
 
 ## Criterios de aceptación
 
-- [ ] Botones, campos, segmentados, etiquetas, avatares, avisos y estados vacíos se ven como en la página Componentes, en claro y en oscuro, en las dos apps.
-- [ ] El portal muestra la barra lateral con el nombre de la familia, "Familia y ajustes" y la ficha de quien usa la app; cada página tiene su antetítulo, su título y Agregar.
-- [ ] En móvil, cada pestaña tiene su antetítulo y su título, los avatares de la familia arriba a la derecha, y la barra inferior con el + al centro y el avatar en Perfil.
-- [ ] La sección actual se marca con `aria-current` / estado seleccionado y no solo con color; todo lo tocable mide al menos 44 × 44; la prueba de contraste AA pasa.
-- [ ] `pnpm typecheck`, `pnpm lint`, `pnpm test`, todos los `*.e2e.mjs` y el bundle de Android pasan en CI.
+- [x] Botones, campos, segmentados, etiquetas, avatares, avisos y estados vacíos se ven como en la página Componentes, en claro y en oscuro, en las dos apps.
+- [x] El portal muestra la barra lateral con el nombre de la familia, "Familia y ajustes" y la ficha de quien usa la app; cada página tiene su antetítulo, su título y Agregar.
+- [x] En móvil, cada pestaña tiene su antetítulo y su título, los avatares de la familia arriba a la derecha, y la barra inferior con el + al centro y el avatar en Perfil.
+- [x] La sección actual se marca con `aria-current` / estado seleccionado y no solo con color; todo lo tocable mide al menos 44 × 44; la prueba de contraste AA pasa.
+- [x] `pnpm typecheck`, `pnpm lint`, `pnpm test`, todos los `*.e2e.mjs` y el bundle de Android pasan en CI.
 
 ## Al implementar
 
