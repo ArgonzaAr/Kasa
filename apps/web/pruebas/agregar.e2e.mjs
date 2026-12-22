@@ -13,6 +13,8 @@ const elegir = async (p, accion) => {
   await botonAgregar(p).click();
   await dialogo(p).getByRole('button', { name: new RegExp(`^${accion}`) }).click();
 };
+/** Espera a que la página termine de cargar (su encabezado) antes de tocar Agregar. */
+const encabezadoListo = (p) => p.getByRole('heading', { level: 1 }).filter({ visible: true }).first().waitFor();
 const aviso = (p, texto) => p.getByRole('status').getByText(texto);
 
 await correr('Portal: Agregar rápido', async () => {
@@ -25,6 +27,7 @@ await correr('Portal: Agregar rápido', async () => {
   const correoSofi = await cuentaConfirmada('Sofia');
   sql(`insert into public.membresia (usuario_id, familia_id, rol) values ('${luisId}', '${familiaId}', 'miembro'), ('${idDe('Sofia')}', '${familiaId}', 'menor')`);
   await ana.reload();
+  await encabezadoListo(ana);
   await botonAgregar(ana).click();
   const mosaico = (await dialogo(ana).locator('button:not([aria-label="Cerrar"])').allInnerTexts()).map((x) => x.trim());
   ok(JSON.stringify(mosaico) === JSON.stringify(['Evento', 'Artículo de lista', 'Nota', 'Gasto']), `El mosaico tiene Evento, Artículo de lista, Nota y Gasto: ${mosaico.join(', ')}`);
@@ -82,6 +85,7 @@ await correr('Portal: Agregar rápido', async () => {
   seccion('Menor');
   const sofi = await entrar(correoSofi, 'casa1234', await contexto(ANCHO));
   await sofi.waitForURL('**/inicio');
+  await encabezadoListo(sofi);
   await elegir(sofi, 'Gasto');
   ok(await dialogo(sofi).getByRole('button', { name: 'Mío' }).count() === 0 && await dialogo(sofi).getByRole('group', { name: 'Quién pagó' }).count() === 0,
     'Sofía no ve De la casa / Mío ni Quién pagó');
