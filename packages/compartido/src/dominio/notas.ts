@@ -189,3 +189,22 @@ export function haceCuanto(fecha: string | Date, ahora: Date = new Date()): stri
   if (mismoDia(f, ayer)) return "ayer";
   return f.toLocaleDateString("es-MX", { day: "numeric", month: "long", ...(f.getFullYear() !== ahora.getFullYear() ? { year: "numeric" } : {}) });
 }
+
+/** Para comparar sin acentos ni mayúsculas: "Clave" y "clavé" son lo mismo al buscar. */
+const normalizar = (t: string) => t.normalize("NFD").replace(/\p{M}/gu, "").toLocaleLowerCase("es");
+
+/**
+ * Notas que tienen el texto buscado en el título, el texto o alguna casilla, sin importar
+ * acentos ni mayúsculas (SPEC 19). Sin texto, todas.
+ */
+export function buscarNotas<T extends Pick<Nota, "titulo" | "contenido">>(notas: readonly T[], texto: string): T[] {
+  const buscado = normalizar(texto.trim());
+  if (!buscado) return [...notas];
+  return notas.filter((n) => {
+    const partes = [n.titulo, ...(n.contenido.tipo === "texto" ? [n.contenido.texto] : n.contenido.casillas.map((c) => c.texto))];
+    return partes.some((p) => normalizar(p).includes(buscado));
+  });
+}
+
+/** Quién ve la nota, dicho en una frase (SPEC 19). */
+export const quienLaVe = (n: Pick<Nota, "visibilidad">): string => (n.visibilidad === "familiar" ? "La ve toda la familia." : "Solo tú la ves.");

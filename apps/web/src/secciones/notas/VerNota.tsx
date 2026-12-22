@@ -1,11 +1,11 @@
 "use client";
 import { useState } from "react";
-import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
 import {
   borradorDe,
   puedeCambiarVisibilidad,
   puedeEditarNota,
+  quienLaVe,
   tituloVisible,
   type BorradorNota,
   type Nota,
@@ -17,12 +17,20 @@ import { useCuenta } from "@/lib/cuenta";
 import { supabase } from "@/lib/supabase";
 import { dejarAviso, useNombres, useNotas } from "./datos";
 import { EditorNota } from "./EditorNota";
-import { Etiquetas, autoria } from "./TarjetaNota";
+import { autoria } from "./TarjetaNota";
 import n from "./notas.module.css";
 
-/** Una nota: se ve y se marcan casillas en vivo; Editar, Fijar y Borrar si se puede. */
-export function VerNota() {
+/** La nota de `/notas/<id>`; la key reinicia el editor al cambiar de nota. */
+export function NotaDeLaRuta() {
   const { id } = useParams<{ id: string }>();
+  return <VerNota key={id} id={id} />;
+}
+
+/**
+ * Una nota, al lado de Tus notas (SPEC 19): quién la ve y la última edición, Fijar / Fijada,
+ * el título grande y el texto o las casillas (que se marcan en vivo); Editar y Borrar si se puede.
+ */
+export function VerNota({ id }: { id: string }) {
   const router = useRouter();
   const { sesion, familia } = useCuenta();
   const yo = sesion?.user.id;
@@ -61,8 +69,8 @@ export function VerNota() {
     }
 
     return (
-      <div className={n.angosta}>
-        <h1 className={n.titulo}>Editar nota</h1>
+      <div className={n.tarjetaAbierta}>
+        <h2 className={n.tituloNota}>Editar nota</h2>
         <EditorNota key={editando.actualizadoEn} inicial={borradorDe(editando)} textoGuardar="Guardar cambios"
           puedeCambiarVisibilidad={borrada || puedeCambiarVisibilidad(editando, yo)}
           alGuardar={guardar} alCancelar={() => setEditando(null)} aviso={aviso} />
@@ -72,7 +80,7 @@ export function VerNota() {
 
   if (!notas) {
     return (
-      <div className={n.angosta}>
+      <div className={n.tarjetaAbierta}>
         {error ? <BannerError mensaje={error} alReintentar={recargar} /> : <Esqueleto filas={2} etiqueta="Cargando la nota" />}
       </div>
     );
@@ -80,8 +88,7 @@ export function VerNota() {
 
   if (!nota) {
     return (
-      <div className={n.angosta}>
-        <Link className={n.regresar} href="/notas">‹ Notas</Link>
+      <div className={n.tarjetaAbierta}>
         <EstadoVacio icono="notas" titulo="Esta nota ya no está"
           texto="Se borró o no la puedes ver. Las notas personales solo las ve quien las escribió."
           accion={{ texto: "Ir a Notas", href: "/notas" }} />
@@ -124,12 +131,19 @@ export function VerNota() {
   }
 
   return (
-    <article className={n.angosta}>
-      <Link className={n.regresar} href="/notas">‹ Notas</Link>
-      <header className={estilos.campos}>
-        <h1 className={n.titulo}>{tituloVisible(nota)}</h1>
-        <p className={n.meta}><Etiquetas nota={nota} /><span>{autoria(nota, yo, nombres)}</span></p>
+    <article className={n.tarjetaAbierta} aria-labelledby="nota-abierta">
+      <header className={n.notaArriba}>
+        <p className={n.notaMeta}>
+          {quienLaVe(nota)} Última edición: {autoria(nota, yo, nombres)}.
+        </p>
+        {editable ? (
+          <button type="button" className={n.fijar} aria-pressed={nota.fijada} disabled={ocupado}
+            onClick={() => void hacer(async () => aplicar({ tipo: "guardada", nota: await fijarNota(supabase(), nota.id, !nota.fijada) }))}>
+            {nota.fijada ? "Fijada" : "Fijar"}
+          </button>
+        ) : nota.fijada ? <span className={n.chip}>Fijada</span> : null}
       </header>
+      <h2 id="nota-abierta" className={n.tituloNota}>{tituloVisible(nota)}</h2>
 
       {nota.contenido.tipo === "texto" ? (
         nota.contenido.texto.trim() ? <p className={n.cuerpo}>{nota.contenido.texto}</p> : <p className={n.ayuda}>Esta nota solo tiene título.</p>
@@ -155,10 +169,6 @@ export function VerNota() {
       {editable ? (
         <div className={n.acciones}>
           <Boton type="button" onClick={() => setEditando(nota)}>Editar</Boton>
-          <Boton type="button" secundario disabled={ocupado}
-            onClick={() => void hacer(async () => aplicar({ tipo: "guardada", nota: await fijarNota(supabase(), nota.id, !nota.fijada) }))}>
-            {nota.fijada ? "Dejar de fijar" : "Fijar arriba"}
-          </Boton>
           <Boton type="button" secundario className={estilos.peligro} disabled={ocupado} onClick={() => void borrar()}>Borrar</Boton>
         </div>
       ) : null}

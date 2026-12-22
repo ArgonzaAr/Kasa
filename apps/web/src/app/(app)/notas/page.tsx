@@ -1,7 +1,6 @@
-import { estilos } from "@/componentes/Formulario";
-import { ListaNotas } from "@/secciones/notas/ListaNotas";
+import { PrimeraNota } from "@/secciones/notas/PrimeraNota";
 
-/** Notas. Las pantallas y componentes de la sección viven en `src/secciones/notas`. */
+/** Notas (SPEC 19): Tus notas al lado y, abierta, la primera. Las piezas viven en `src/secciones/notas`. */
 export default function Notas() {
-  return <main className={estilos.pagina}><ListaNotas /></main>;
+  return <PrimeraNota />;
 }

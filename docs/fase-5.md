@@ -35,3 +35,10 @@ Reglas del rediseño:
 - **Detalle del día** al lado del mes en el portal y debajo en el teléfono, con la hora en su columna; los pagos abren la cuenta. Sin nada: "Día libre…".
 - Se quedan Agenda, Mes anterior, Mes siguiente, Hoy y "+ Nuevo evento" (SPEC 03), y el color de cada evento es el de quien lo creó.
 - **Probado en un teléfono Android** el 2026-12-22.
+
+## Notas (SPEC 19)
+
+- **Buscador** "Buscar en notas" (`buscarNotas`): título, texto y casillas, sin acentos ni mayúsculas.
+- **Portal**: Tus notas (buscador, Todas / Familiares / Personales, Fijadas arriba; la abierta con `aria-current="page"` y una barra) a la izquierda y la nota abierta a la derecha, con un layout que solo envuelve `/notas` y `/notas/<id>`. `/notas` abre la primera.
+- **Teléfono**: el buscador y las notas en dos columnas; las fijadas con fondo `azulClaro`.
+- **Nota abierta**: quién la ve y la última edición (`quienLaVe`), **Fijar** / **Fijada** con `aria-pressed`, el título grande y Editar y Borrar. Se queda ver antes de editar (SPEC 02).

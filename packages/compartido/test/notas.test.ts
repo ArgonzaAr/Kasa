@@ -145,3 +145,31 @@ describe("Cómo se muestra", () => {
     expect(haceCuanto(new Date(2026, 11, 3, 9, 0), ahora)).toBe("3 de diciembre");
   });
 });
+
+describe("Buscar en notas (SPEC 19)", async () => {
+  const { buscarNotas, quienLaVe } = await import("../src/dominio");
+  const nota = (titulo: string, contenido: { tipo: "texto"; texto: string } | { tipo: "casillas"; casillas: { id: string; texto: string; hecha: boolean }[] }) => ({ titulo, contenido });
+  const notas = [
+    nota("Clave del wifi", { tipo: "texto", texto: "Red: Casa" }),
+    nota("Súper del sábado", { tipo: "casillas", casillas: [{ id: "1", texto: "Leche", hecha: false }, { id: "2", texto: "Plátano", hecha: true }] }),
+    nota("", { tipo: "texto", texto: "Llevar el coche al servicio" }),
+  ];
+  const titulos = (q: string) => buscarNotas(notas, q).map((n) => n.titulo || n.contenido.tipo);
+  it("por título, sin acentos ni mayúsculas", () => {
+    expect(titulos("wifi")).toEqual(["Clave del wifi"]);
+    expect(titulos("CLAVE")).toEqual(["Clave del wifi"]);
+    expect(titulos("super")).toEqual(["Súper del sábado"]);
+  });
+  it("por texto y por casillas", () => {
+    expect(titulos("platano")).toEqual(["Súper del sábado"]);
+    expect(titulos("coche")).toEqual(["texto"]);
+  });
+  it("sin texto, todas; sin coincidencias, ninguna", () => {
+    expect(buscarNotas(notas, "  ")).toHaveLength(3);
+    expect(buscarNotas(notas, "pasaporte")).toHaveLength(0);
+  });
+  it("quién la ve, en una frase", () => {
+    expect(quienLaVe({ visibilidad: "familiar" })).toBe("La ve toda la familia.");
+    expect(quienLaVe({ visibilidad: "personal" })).toBe("Solo tú la ves.");
+  });
+});
