@@ -14,9 +14,37 @@
   display: flex;
   flex-direction: column;
   gap: 12px;
-  padding: 16px;
-  border-radius: 18px;
-  background: var(--kasa-superficie);
+}
+/* Campo y botón de 52 en un renglón, como el prototipo (SPEC 18). */
+.agregarRenglon {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+}
+.agregarRenglon > :first-child {
+  flex: 1;
+  min-width: 0;
+}
+.agregarRenglon input {
+  width: 100%;
+}
+.agregarBoton {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 52px;
+  height: 52px;
+  border: 0;
+  border-radius: 16px;
+  background: var(--kasa-marca);
+  color: var(--kasa-sobre-marca);
+  cursor: pointer;
+}
+.agregarBoton:hover {
+  background: var(--kasa-marca-presionada);
+}
+.agregarBoton:disabled {
+  opacity: 0.6;
 }
 .renglon {
   display: grid;
@@ -49,16 +77,15 @@
   list-style: none;
   display: flex;
   flex-direction: column;
-  gap: 8px;
 }
+/* Renglones separados por una línea (SPEC 18). */
 .articulo {
   display: flex;
   align-items: center;
   gap: 8px;
-  min-height: 56px;
-  padding: 4px 4px 4px 12px;
-  border-radius: 18px;
-  background: var(--kasa-superficie);
+  min-height: 58px;
+  padding: 4px 0;
+  border-bottom: 1px solid var(--kasa-borde);
 }
 .marca {
   flex: 1;
@@ -68,13 +95,44 @@
   min-height: 48px;
   cursor: pointer;
 }
-/* Casilla de 24 dentro de una zona tocable de 48. */
+/* Casilla de 26 con radio 9 dentro de una zona tocable de 48; al tacharla, azul con palomita. */
 .casilla {
-  width: 24px;
-  height: 24px;
+  appearance: none;
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
   flex: none;
-  accent-color: var(--kasa-marca);
+  margin: 0;
+  border: 2px solid var(--kasa-secundario);
+  border-radius: 9px;
+  background: var(--kasa-fondo);
   cursor: pointer;
+}
+.casilla::after {
+  content: "";
+  width: 7px;
+  height: 12px;
+  margin-top: -3px;
+  border: solid var(--kasa-sobre-marca);
+  border-width: 0 3px 3px 0;
+  transform: rotate(45deg);
+  opacity: 0;
+}
+.casilla:checked {
+  border-color: var(--kasa-marca);
+  background: var(--kasa-marca);
+}
+.casilla:checked::after {
+  opacity: 1;
+}
+.casilla:disabled {
+  cursor: default;
+  opacity: 0.6;
+}
+.casilla:focus-visible {
+  outline: 3px solid var(--kasa-marca-texto);
+  outline-offset: 2px;
 }
 .cuerpo {
   display: flex;
@@ -83,7 +141,7 @@
 }
 .texto {
   font-size: 17px;
-  font-weight: 500;
+  font-weight: 600;
   overflow-wrap: anywhere;
 }
 /* Hecho: tachado y en gris, no solo color. */
@@ -154,6 +212,163 @@
   flex-direction: column;
   gap: 16px;
   padding-top: 12px;
+}
+
+/* Marco de Listas (SPEC 18): Tus listas a la izquierda y la lista abierta a la derecha. */
+.marco {
+  width: 100%;
+  max-width: 1120px;
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+.columnas {
+  display: grid;
+  grid-template-columns: minmax(220px, 300px) minmax(0, 1fr);
+  gap: 20px;
+  align-items: start;
+}
+@media (max-width: 760px) {
+  .columnas {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+.tarjetaListas {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  min-width: 0;
+  padding: 20px;
+  border: 1.5px solid var(--kasa-borde);
+  border-radius: 22px;
+}
+.tarjetaTitulo {
+  font-size: 19px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  overflow-wrap: anywhere;
+}
+.tusListas {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.pestana {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 48px;
+  padding: 0 10px 0 14px;
+  border-radius: 14px;
+  background: var(--kasa-superficie);
+  color: var(--kasa-tinta);
+  font-size: 16px;
+  font-weight: 600;
+  text-decoration: none;
+}
+.pestana:hover {
+  background: var(--kasa-azul-claro);
+}
+.pestana[aria-current="page"] {
+  background: var(--kasa-marca);
+  color: var(--kasa-sobre-marca);
+}
+.pestanaNombre {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.pestanaCuenta {
+  display: grid;
+  place-items: center;
+  min-width: 28px;
+  height: 28px;
+  padding: 0 6px;
+  border-radius: 999px;
+  background: var(--kasa-azul-claro);
+  color: var(--kasa-marca-texto);
+  font-size: 14px;
+  font-weight: 700;
+}
+.pestana[aria-current="page"] .pestanaCuenta {
+  background: var(--kasa-fondo);
+}
+.nuevaLista {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 46px;
+  padding: 0 18px;
+  border: 1.5px solid var(--kasa-borde);
+  border-radius: 14px;
+  background: var(--kasa-fondo);
+  color: var(--kasa-tinta);
+  font-weight: 600;
+  font-size: 15px;
+  text-decoration: none;
+}
+.nuevaLista:hover {
+  background: var(--kasa-superficie);
+}
+.abierta {
+  min-width: 0;
+}
+.tarjetaAbierta {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 20px;
+  border-radius: 22px;
+  background: var(--kasa-superficie);
+}
+.tarjetaAbierta .articulo .editar:hover {
+  background: var(--kasa-fondo);
+}
+.abiertaEncabezado {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.abiertaTipo {
+  color: var(--kasa-secundario);
+  font-size: 14px;
+}
+.vacia {
+  padding: 20px 0;
+  color: var(--kasa-secundario);
+  line-height: 1.45;
+}
+/* Carrito (Compras): lo tachado sin gasto y Terminar compra (SPEC 09). */
+.carrito {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  padding: 14px 16px;
+  border-radius: 18px;
+  background: var(--kasa-azul-claro);
+}
+.carritoTexto {
+  display: flex;
+  flex-direction: column;
+  color: var(--kasa-secundario);
+  font-size: 14px;
+}
+.carritoTexto .totalCifra {
+  color: var(--kasa-tinta);
+  font-size: 28px;
+  line-height: 1.1;
+  font-variant-numeric: tabular-nums;
+}
+.ayudaLista {
+  color: var(--kasa-secundario);
+  font-size: 14px;
+  line-height: 1.45;
 }
 
 /* Compra como gasto (SPEC 09) */

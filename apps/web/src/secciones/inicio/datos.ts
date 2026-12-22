@@ -1,7 +1,7 @@
 "use client";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import {
-  escucharListas, listarArticulos, listarIntegrantes, listarListas, listarParticipantes, type Articulo, type Integrante, type ResumenLista,
+  listarArticulos, listarIntegrantes, listarParticipantes, type Articulo, type Integrante,
 } from "@kasa/compartido/datos";
 import { supabase } from "@/lib/supabase";
 
@@ -21,38 +21,8 @@ function useAlVolver(fn: () => void) {
   }, [fn]);
 }
 
-/** Resumen de las listas que puedo ver, al día en vivo. null mientras carga. */
-export function useListas() {
-  const [listas, setListas] = useState<ResumenLista[] | null>(null);
-  const [error, setError] = useState<string | null>(null);
-  const espera = useRef<ReturnType<typeof setTimeout> | null>(null);
-
-  const recargar = useCallback(async () => {
-    try {
-      setListas(await listarListas(supabase()));
-      setError(null);
-    } catch (e) {
-      setError((e as Error).message);
-    }
-  }, []);
-
-  useEffect(() => {
-    const t = setTimeout(() => void recargar(), 0);
-    // Varios cambios seguidos (por ejemplo, marcar tres artículos) se juntan en una sola lectura.
-    const dejar = escucharListas(supabase(), () => {
-      if (espera.current) clearTimeout(espera.current);
-      espera.current = setTimeout(() => void recargar(), 300);
-    });
-    return () => {
-      clearTimeout(t);
-      if (espera.current) clearTimeout(espera.current);
-      dejar();
-    };
-  }, [recargar]);
-  useAlVolver(useCallback(() => void recargar(), [recargar]));
-
-  return { listas, error, recargar };
-}
+/** Resumen de las listas que puedo ver, al día en vivo (vive con Listas, SPEC 18). */
+export { useListas } from "@/secciones/listas/datos";
 
 /** Integrantes de la familia, para nombres y colores y para saber si alguien más ya se unió. null mientras carga. */
 export function useIntegrantes(familiaId: string) {

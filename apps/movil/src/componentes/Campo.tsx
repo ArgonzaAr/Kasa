@@ -7,16 +7,19 @@ interface Props extends Omit<TextInputProps, "style"> {
   etiqueta: string;
   ayuda?: string;
   error?: string | null;
+  /** La etiqueta solo para lectores de pantalla, cuando el campo ya se explica a la vista. */
+  ocultarEtiqueta?: boolean;
 }
 
 /** Campo de texto con etiqueta visible, ayuda y error (componentes base). */
-export function Campo({ etiqueta, ayuda, error, ...resto }: Props) {
+export function Campo({ etiqueta, ayuda, error, ocultarEtiqueta, ...resto }: Props) {
   const { colores } = useTema();
   const [enfocado, setEnfocado] = useState(false);
   const borde = error ? colores.error : enfocado ? colores.marcaTexto : colores.borde;
   return (
     <View style={{ gap: espacio.xs }}>
-      <Text style={{ fontFamily: familia.seminegrita, fontSize: 14, color: colores.tinta }}>{etiqueta}</Text>
+      {/* La etiqueta sigue en accessibilityLabel aunque no se vea (SPEC 18). */}
+      {ocultarEtiqueta ? null : <Text style={{ fontFamily: familia.seminegrita, fontSize: 14, color: colores.tinta }}>{etiqueta}</Text>}
       <TextInput
         accessibilityLabel={etiqueta}
         accessibilityHint={error ?? ayuda}
