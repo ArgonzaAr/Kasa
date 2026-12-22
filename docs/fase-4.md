@@ -43,7 +43,6 @@ La fase va en siete specs: gastos de la casa (07), dividir y liquidar (08), comp
   - el control, en `src/secciones/finanzas/ControlFinanzas.tsx`.
 - **Pruebas**: `supabase/tests/database/11_finanzas_personales.test.sql`, `packages/compartido/test/finanzasPersonales.test.ts` y `apps/web/pruebas/finanzas-personales.e2e.mjs`.
 
-## Sin probar
+## Probado en el teléfono
 
-- Finanzas en el teléfono: teclado decimal del monto, elegir categoría y personas en la hoja, la fecha con tope en hoy, deslizar para refrescar (también con el mes vacío), editar, borrar con la alerta del sistema, regresar a Finanzas desde el +, VoiceOver, TalkBack y letra grande.
-- Finanzas personales en el teléfono: cambiar entre De la casa y Mío (también con el botón atrás de Android y al tocar la pestaña), teclado decimal, categoría, fecha, deslizar para refrescar, borrar con la alerta del sistema, entrar con otra cuenta en el mismo teléfono, VoiceOver, TalkBack y letra grande.
+- 2026-12-21: Gastos de la casa (SPEC 07) y Finanzas personales (SPEC 13) pasaron la prueba en el teléfono: teclado decimal, hojas para elegir categoría y personas, fecha con tope en hoy, deslizar para refrescar, editar, borrar con la alerta del sistema, cambiar entre De la casa y Mío, entrar con otra cuenta, lectores de pantalla y letra grande.

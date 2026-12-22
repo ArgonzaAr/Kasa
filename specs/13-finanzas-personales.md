@@ -1,6 +1,6 @@
 # SPEC 13 — Finanzas personales
 
-> **Estado:** Implementado (falta la prueba en un teléfono)
+> **Estado:** Implementado (probado en el teléfono el 2026-12-21)
 > **Depende de:** ninguna para los pasos 1 a 5. Los pasos 6 a 9 (integración) esperan a que la SPEC 07 esté en `main`
 > **Fecha:** 2026-12-18
 > **Objetivo:** Que cada adulto lleve sus propios ingresos y gastos, en privado, y vea cuánto entró, cuánto salió y la diferencia de cada mes, en web y móvil.
@@ -142,21 +142,21 @@ Cada paso es un commit propio y deja la app funcionando.
 
 ## Criterios de aceptación
 
-- [ ] Escribir solo el monto y guardar crea un gasto personal con categoría Otros y la fecha de hoy.
-- [ ] Con un ingreso de $10,000 y gastos por $7,700, el mes muestra Ingresos $10,000.00, Gastos $7,700.00 y "Te quedan $2,300.00".
-- [ ] Si los gastos superan a los ingresos, la pantalla lo dice con texto, no solo con color o signo.
-- [ ] Luis registra un gasto personal. Ana, que es Administradora, no lo ve en ninguna pantalla, ni consultando la base directo, ni abriendo su dirección `/finanzas/personal/[id]`.
-- [ ] Un movimiento personal no cambia el total de la casa, ni en Finanzas ni en Inicio.
-- [ ] Se pueden ver meses anteriores y regresar. En el mes actual no hay forma de avanzar.
-- [ ] Editar y borrar cambian el resumen. Borrar pide confirmación.
-- [ ] Monto vacío, en cero, con letras o mayor a $9,999,999.99 no se guarda y muestra un mensaje en español. Tampoco se guarda una fecha futura.
-- [ ] Un movimiento registrado el último día del mes a las 11 de la noche en México queda en ese día y en ese mes.
-- [ ] Repetir un guardado no crea un movimiento de más.
-- [ ] Al cerrar sesión y entrar con otra persona en el mismo navegador o teléfono, no se ve nada de la anterior, ni por un instante.
-- [ ] Un Menor no ve el control "De la casa / Mío". Si abre `/finanzas/personal`, regresa a Finanzas.
-- [ ] Si Actualizar falla, lo ya cargado sigue en pantalla junto al error con Reintentar.
-- [ ] El control dice cuál opción está activa al lector de pantalla, y todo lo tocable mide al menos 44 × 44.
-- [ ] `pnpm typecheck`, `pnpm lint`, `pnpm test`, `pnpm db:test`, todos los `*.e2e.mjs` y el bundle de Android pasan en CI. Los tipos coinciden con el esquema.
+- [x] Escribir solo el monto y guardar crea un gasto personal con categoría Otros y la fecha de hoy.
+- [x] Con un ingreso de $10,000 y gastos por $7,700, el mes muestra Ingresos $10,000.00, Gastos $7,700.00 y "Te quedan $2,300.00".
+- [x] Si los gastos superan a los ingresos, la pantalla lo dice con texto, no solo con color o signo.
+- [x] Luis registra un gasto personal. Ana, que es Administradora, no lo ve en ninguna pantalla, ni consultando la base directo, ni abriendo su dirección `/finanzas/personal/[id]`.
+- [x] Un movimiento personal no cambia el total de la casa, ni en Finanzas ni en Inicio.
+- [x] Se pueden ver meses anteriores y regresar. En el mes actual no hay forma de avanzar.
+- [x] Editar y borrar cambian el resumen. Borrar pide confirmación.
+- [x] Monto vacío, en cero, con letras o mayor a $9,999,999.99 no se guarda y muestra un mensaje en español. Tampoco se guarda una fecha futura.
+- [x] Un movimiento registrado el último día del mes a las 11 de la noche en México queda en ese día y en ese mes.
+- [x] Repetir un guardado no crea un movimiento de más.
+- [x] Al cerrar sesión y entrar con otra persona en el mismo navegador o teléfono, no se ve nada de la anterior, ni por un instante.
+- [x] Un Menor no ve el control "De la casa / Mío". Si abre `/finanzas/personal`, regresa a Finanzas.
+- [x] Si Actualizar falla, lo ya cargado sigue en pantalla junto al error con Reintentar.
+- [x] El control dice cuál opción está activa al lector de pantalla, y todo lo tocable mide al menos 44 × 44.
+- [x] `pnpm typecheck`, `pnpm lint`, `pnpm test`, `pnpm db:test`, todos los `*.e2e.mjs` y el bundle de Android pasan en CI. Los tipos coinciden con el esquema.
 
 ## Decisiones
 
