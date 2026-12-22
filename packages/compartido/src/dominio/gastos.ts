@@ -22,6 +22,8 @@ export interface Gasto {
   creadoEn: Date;
   /** Cuántos participan si está dividido (SPEC 08); 0 o ausente si no. */
   participantes?: number;
+  /** La cuenta compartida de la que se pagó (SPEC 10). */
+  cuentaId?: string | null;
 }
 
 export interface Categoria {
@@ -38,6 +40,11 @@ export interface BorradorGasto {
   beneficiarioId: string | null;
   fecha: string;
   nota: string;
+  /**
+   * Desde qué cuenta se pagó (SPEC 10). `undefined`: el formulario no la ofrece (un Menor, una
+   * compra de lista) y no se manda; null: ninguna.
+   */
+  cuentaId?: string | null;
 }
 
 /** null = sin ese filtro. */
@@ -69,6 +76,7 @@ export function borradorNuevo(o: { yo: string; rol: Rol; categorias: readonly Ca
     beneficiarioId: esAdulto(o.rol) ? null : o.yo,
     fecha: o.hoy,
     nota: "",
+    ...(esAdulto(o.rol) ? { cuentaId: null } : {}),
   };
 }
 
@@ -82,6 +90,7 @@ export const borradorDeGasto = (g: Gasto): BorradorGasto => ({
   beneficiarioId: g.beneficiarioId,
   fecha: g.fecha,
   nota: g.nota ?? "",
+  cuentaId: g.cuentaId ?? null,
 });
 
 /** El problema del formulario en español, o null si se puede guardar. `hoy` es el día local del dispositivo. */

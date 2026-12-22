@@ -13,3 +13,4 @@ export * from "./gastos";
 export * from "./division";
 export * from "./saldos";
 export * from "./compras";
+export * from "./cuentas";

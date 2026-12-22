@@ -21,7 +21,7 @@ const HOY = "2026-12-18";
 describe("formulario", () => {
   it("solo el monto queda por llenar: Otros, pagué yo, hoy y para toda la casa", () => {
     expect(borradorNuevo({ yo: "ana", rol: "miembro", categorias, hoy: HOY })).toEqual({
-      monto: "", categoriaId: "otros", pagoUsuarioId: "ana", beneficiarioId: null, fecha: HOY, nota: "",
+      monto: "", categoriaId: "otros", pagoUsuarioId: "ana", beneficiarioId: null, fecha: HOY, nota: "", cuentaId: null,
     });
   });
   it("el de un Menor es para él; sin Otros, queda sin categoría", () => {

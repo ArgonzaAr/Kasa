@@ -27,15 +27,17 @@ function fallar(error: ErrorPg, porDefecto: string): never {
 type FilaGasto = {
   id: string; monto_centavos: number; moneda: string; categoria_id: string | null; pago_usuario_id: string | null;
   beneficiario_id: string | null; creado_por: string | null; fecha: string; nota: string | null; creado_en: string;
+  cuenta_compartida_id?: string | null;
   division?: { count: number }[];
 };
-const COLUMNAS = "id, monto_centavos, moneda, categoria_id, pago_usuario_id, beneficiario_id, creado_por, fecha, nota, creado_en";
+const COLUMNAS = "id, monto_centavos, moneda, categoria_id, pago_usuario_id, beneficiario_id, creado_por, fecha, nota, creado_en, cuenta_compartida_id";
 
 const aMoneda = (m: string): Moneda => MONEDAS_V1.find((x) => x === m) ?? "MXN";
 const aGasto = (g: FilaGasto): Gasto => ({
   id: g.id, montoCentavos: Number(g.monto_centavos), moneda: aMoneda(g.moneda), categoriaId: g.categoria_id, pagoUsuarioId: g.pago_usuario_id,
   beneficiarioId: g.beneficiario_id, creadoPor: g.creado_por, fecha: g.fecha, nota: g.nota, creadoEn: new Date(g.creado_en),
   participantes: Number(g.division?.[0]?.count ?? 0),
+  cuentaId: g.cuenta_compartida_id ?? null,
 });
 
 /** Las categorías de la familia, por nombre y con Otros al final. */
@@ -106,6 +108,8 @@ async function guardar(db: ClienteKasa, { id, familiaId, borrador, division }: D
     p_fecha: borrador.fecha,
     p_nota: borrador.nota.trim(),
     ...(division ? { p_division: divisionParaGuardar(division) } : {}),
+    // Sin la cuenta en el formulario, no se manda: una edición conserva la que tenía (SPEC 10).
+    ...(borrador.cuentaId !== undefined ? { p_cuenta: { id: borrador.cuentaId } } : {}),
   });
   if (error) fallar(error, "No se pudo guardar el gasto. Vuelve a intentarlo.");
   return leerGastoGuardado(data);
@@ -137,7 +141,8 @@ function coincideDivision(partes: readonly Parte[], d: BorradorDivision | undefi
 /** ¿El gasto guardado tiene lo que dice el formulario? Para saber si un reintento encontró otra versión. */
 export const gastoCoincide = (g: Gasto, b: BorradorGasto): boolean =>
   g.montoCentavos === centavosDesdeTexto(b.monto) && g.categoriaId === b.categoriaId && (g.pagoUsuarioId ?? "") === b.pagoUsuarioId
-  && g.beneficiarioId === b.beneficiarioId && g.fecha === b.fecha && (g.nota ?? "") === b.nota.trim();
+  && g.beneficiarioId === b.beneficiarioId && g.fecha === b.fecha && (g.nota ?? "") === b.nota.trim()
+  && (b.cuentaId === undefined || (g.cuentaId ?? null) === b.cuentaId);
 
 /**
  * Registra un gasto. `id` sale de `nuevoId()` una vez por formulario: si no hubo respuesta
