@@ -4,7 +4,7 @@
 // Contra Supabase local (base y la función avisos servida). Requisitos y variables: ver comun.mjs.
 // Uso: node apps/web/pruebas/avisos.e2e.mjs
 import { join } from 'node:path';
-import { URL_BASE, SALIDA, ok, seccion, conFamilia, contexto, entrar, cuentaConfirmada, correoDe, irA, correr, sql, esperar } from './comun.mjs';
+import { URL_BASE, SALIDA, ok, seccion, conFamilia, contexto, entrar, cuentaConfirmada, correoDe, irA, correr, sql, esperar, pronto } from './comun.mjs';
 
 const ANCHO = { viewport: { width: 1280, height: 900 } };
 const idDe = (nombre) => sql(`select id from auth.users where email = '${correoDe(nombre)}'`);
@@ -33,8 +33,8 @@ await correr('Portal: avisos', async () => {
 
   seccion('Bandeja vacía');
   await abrirAvisos(ana);
-  ok(await visible(ana.getByRole('heading', { name: 'Sin avisos por ahora' })).isVisible(), 'Sin avisos, la bandeja lo dice con una frase');
-  ok(await visible(ana.getByRole('switch', { name: /^Familia/ })).count() === 1, 'Quien administra ve la preferencia Familia');
+  ok(await pronto(async () => await visible(ana.getByRole('heading', { name: 'Sin avisos por ahora' })).isVisible()), 'Sin avisos, la bandeja lo dice con una frase');
+  ok(await pronto(async () => await visible(ana.getByRole('switch', { name: /^Familia/ })).count() === 1), 'Quien administra ve la preferencia Familia');
 
   seccion('Avisos de familia y de listas');
   const correoLuis = await cuentaConfirmada('Luis');
@@ -45,8 +45,8 @@ await correr('Portal: avisos', async () => {
   await ana.reload();
   await visible(ana.getByText('Luis agregó Leche a Súper')).waitFor();
   ok(true, 'Luis agrega Leche a Súper y Ana lo ve en Avisos');
-  ok(await visible(ana.getByText('Luis se unió a la familia')).isVisible(), 'Y ve que Luis se unió a la familia');
-  ok(await visible(ana.getByText('2 sin leer')).isVisible() && await visible(ana.getByText('Nuevo', { exact: true })).count() === 2,
+  ok(await pronto(async () => await visible(ana.getByText('Luis se unió a la familia')).isVisible()), 'Y ve que Luis se unió a la familia');
+  ok(await pronto(async () => await visible(ana.getByText('2 sin leer')).isVisible() && await visible(ana.getByText('Nuevo', { exact: true })).count() === 2),
     'Lo no leído dice "Nuevo" y cuántos faltan, no solo con color');
 
   seccion('Recordatorio');
@@ -60,13 +60,13 @@ await correr('Portal: avisos', async () => {
 
   seccion('Preferencias');
   const listas = visible(ana.getByRole('switch', { name: /^Listas/ }));
-  ok(await listas.isChecked(), 'Listas está activo de entrada');
+  ok(await pronto(async () => await listas.isChecked()), 'Listas está activo de entrada');
   await listas.click();
   ok(Boolean(await esperar(() => sql(`select activo from public.preferencia_aviso where usuario_id = '${anaId}' and tipo = 'lista'`) === 'f', 5000)),
     'Ana apaga Listas y queda guardado');
   await ana.reload();
   await visible(ana.getByRole('heading', { level: 2, name: 'Recientes' })).waitFor();
-  ok(!(await visible(ana.getByRole('switch', { name: /^Listas/ })).isChecked()), 'Y sigue apagado al volver');
+  ok(await pronto(async () => !(await visible(ana.getByRole('switch', { name: /^Listas/ })).isChecked())), 'Y sigue apagado al volver');
 
   seccion('Abrir y marcar como leído');
   await visible(ana.getByRole('link', { name: /Luis agregó Leche a Súper/ })).click();
@@ -85,14 +85,14 @@ await correr('Portal: avisos', async () => {
   const luis = await entrar(correoLuis, 'casa1234', await contexto(ANCHO));
   await luis.waitForURL('**/inicio');
   await abrirAvisos(luis);
-  ok(await visible(luis.getByRole('switch', { name: /^Familia/ })).count() === 0 && await visible(luis.getByRole('switch', { name: /^Listas/ })).count() === 1,
+  ok(await pronto(async () => await visible(luis.getByRole('switch', { name: /^Familia/ })).count() === 0 && await visible(luis.getByRole('switch', { name: /^Listas/ })).count() === 1),
     'Un Miembro no ve la preferencia Familia');
-  ok(!(await visible(luis.getByText('Junta de la escuela')).count()), 'Ni los avisos de Ana');
+  ok(await pronto(async () => !(await visible(luis.getByText('Junta de la escuela')).count())), 'Ni los avisos de Ana');
 
   seccion('Formulario de evento');
   await irA(ana, 'Calendario');
   await visible(ana.getByRole('link', { name: '+ Nuevo evento' })).click();
   await ana.waitForURL('**/calendario/nuevo');
-  ok(await visible(ana.getByText(/Puedes apagar los avisos en Perfil, Avisos/)).isVisible()
-    && await visible(ana.getByText(/llegan pronto/)).count() === 0, 'El formulario de evento ya no dice que los avisos llegan pronto');
+  ok(await pronto(async () => await visible(ana.getByText(/Puedes apagar los avisos en Perfil, Avisos/)).isVisible()
+    && await visible(ana.getByText(/llegan pronto/)).count() === 0), 'El formulario de evento ya no dice que los avisos llegan pronto');
 });

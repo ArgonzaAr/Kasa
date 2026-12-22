@@ -3,7 +3,7 @@
 // Contra Supabase local. Requisitos y variables: ver comun.mjs.
 // Uso: node apps/web/pruebas/finanzas-personales.e2e.mjs
 import { join } from 'node:path';
-import { WEB, SALIDA, ok, seccion, conFamilia, contexto, entrar, cuentaConfirmada, correoDe, irA, correr, sql, esperar, textoAlerta } from './comun.mjs';
+import { WEB, SALIDA, ok, seccion, conFamilia, contexto, entrar, cuentaConfirmada, correoDe, irA, correr, sql, esperar, textoAlerta, pronto } from './comun.mjs';
 
 const ANCHO = { viewport: { width: 1280, height: 900 } };
 // Los campos se buscan por rol: con cacheComponents las páginas ya visitadas siguen ocultas en el DOM y getByLabel las encuentra.
@@ -51,11 +51,11 @@ await correr('Portal: finanzas personales', async () => {
   await control(luis).getByRole('link', { name: 'Mío' }).click();
   await luis.waitForURL(RUTA);
   await luis.getByRole('heading', { name: /^Aún no tienes movimientos en/ }).waitFor();
-  ok(await control(luis).getByRole('link', { name: 'Mío' }).getAttribute('aria-current') === 'page', 'Mío queda como la opción actual');
-  ok(await luis.getByText(/^Solo tú ves esto/).isVisible(), 'Sin movimientos hay un estado vacío, y dice que solo tú lo ves');
+  ok(await pronto(async () => await control(luis).getByRole('link', { name: 'Mío' }).getAttribute('aria-current') === 'page'), 'Mío queda como la opción actual');
+  ok(await pronto(async () => await luis.getByText(/^Solo tú ves esto/).isVisible()), 'Sin movimientos hay un estado vacío, y dice que solo tú lo ves');
   await luis.getByRole('link', { name: '+ Registrar' }).click();
   await luis.waitForURL('**/finanzas/personal/nuevo');
-  ok(await luis.getByLabel('Fecha').count() === 0 && await luis.getByLabel('Nota (opcional)').count() === 0, 'Fecha y Nota están en "Más opciones"');
+  ok(await pronto(async () => await luis.getByLabel('Fecha').count() === 0 && await luis.getByLabel('Nota (opcional)').count() === 0), 'Fecha y Nota están en "Más opciones"');
   for (const [monto, mensaje] of [['', 'Escribe el monto'], ['0', 'mayor a cero'], ['abc', 'con números'], ['10000000', '$9,999,999.99']]) {
     await luis.getByRole('textbox', { name: 'Monto' }).fill(monto);
     await luis.getByRole('button', { name: 'Guardar', exact: true }).click();
@@ -73,7 +73,7 @@ await correr('Portal: finanzas personales', async () => {
   await registrar(luis, { tipo: 'Ingreso', monto: '10,000', categoria: 'Sueldo' });
   await registrar(luis, { monto: '7000', categoria: 'Comida', nota: 'Cena con Beto' });
   ok(await ve(luis, 'Te quedan $2,300.00') && await ve(luis, '$10,000.00') && await ve(luis, '$7,700.00'), 'Ingresos $10,000, gastos $7,700 y "Te quedan $2,300.00"');
-  ok(/Gasto\. Cena con Beto/.test(await fila(luis, /Cena con Beto/).innerText()), 'Cada fila dice si es gasto o ingreso, y su nota');
+  ok(await pronto(async () => /Gasto\. Cena con Beto/.test(await fila(luis, /Cena con Beto/).innerText())), 'Cada fila dice si es gasto o ingreso, y su nota');
   await luis.screenshot({ path: join(SALIDA, 'finanzas-personales.png') });
 
   seccion('Editar, borrar y refrescar');
@@ -101,7 +101,7 @@ await correr('Portal: finanzas personales', async () => {
   await luis.unroute('**/rest/v1/movimiento_personal*');
 
   seccion('Meses');
-  ok(await luis.getByRole('button', { name: 'Mes siguiente' }).count() === 0, 'En el mes actual no se puede avanzar');
+  ok(await pronto(async () => await luis.getByRole('button', { name: 'Mes siguiente' }).count() === 0), 'En el mes actual no se puede avanzar');
   await luis.getByRole('button', { name: 'Mes anterior' }).click();
   await luis.getByRole('heading', { name: /^Aún no tienes movimientos en/ }).waitFor();
   await luis.getByRole('button', { name: 'Mes siguiente' }).click();
@@ -139,7 +139,7 @@ await correr('Portal: finanzas personales', async () => {
   await sofia.goto(RUTA);
   await sofia.waitForURL(`${WEB}/finanzas`);
   await sofia.getByRole('heading', { name: /^Aún no hay gastos en/ }).waitFor();
-  ok(await control(sofia).count() === 0 && await sofia.getByText(/^Solo tú ves esto/).filter({ visible: true }).count() === 0,
+  ok(await pronto(async () => await control(sofia).count() === 0 && await sofia.getByText(/^Solo tú ves esto/).filter({ visible: true }).count() === 0),
     'A un Menor lo regresa a Finanzas, y no ve el control De la casa / Mío');
 
   seccion('Cambio de cuenta en el mismo navegador');

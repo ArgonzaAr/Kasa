@@ -3,7 +3,7 @@
 // la siguiente), reintentos sin duplicar, deshacer y el Menor sin acceso. Contra Supabase local.
 // Requisitos y variables: ver comun.mjs. Uso: node apps/web/pruebas/por-pagar.e2e.mjs
 import { join } from 'node:path';
-import { botonAgregar, SALIDA, WEB, ok, seccion, conFamilia, contexto, entrar, cuentaConfirmada, correoDe, irA, textoAlerta, correr, sql, esperar } from './comun.mjs';
+import { botonAgregar, SALIDA, WEB, ok, seccion, conFamilia, contexto, entrar, cuentaConfirmada, correoDe, irA, textoAlerta, correr, sql, esperar, pronto } from './comun.mjs';
 
 const ANCHO = { viewport: { width: 1280, height: 900 } };
 const ZONA = 'America/Mexico_City';
@@ -49,7 +49,7 @@ await correr('Portal: cuentas por pagar', async () => {
   await nueva(ana, 'Gas', '50', masDias(-1));
   const vencidas = principal(ana).getByRole('region', { name: 'Vencidas' });
   await vencidas.waitFor();
-  ok(/Gas[\s\S]*Vencida\. Venció ayer/.test(await vencidas.innerText()), 'Una con fecha pasada va en Vencidas, con la palabra y no solo en rojo (RF-33)');
+  ok(await pronto(async () => /Gas[\s\S]*Vencida\. Venció ayer/.test(await vencidas.innerText())), 'Una con fecha pasada va en Vencidas, con la palabra y no solo en rojo (RF-33)');
   const filas = (await principal(ana).getByRole('region', { name: 'Pendientes' }).getByRole('link').allInnerTexts()).map((x) => x.split('\n')[0]);
   ok(filas[0] === 'Luz', `Las pendientes van por fecha: ${filas.join(', ')}`);
 
@@ -57,8 +57,8 @@ await correr('Portal: cuentas por pagar', async () => {
   await irA(ana, 'Inicio');
   const bloque = principal(ana).getByRole('region', { name: 'Por pagar' });
   await bloque.waitFor();
-  ok(/Gas[\s\S]*Vencida[\s\S]*\$50\.00[\s\S]*Luz[\s\S]*\$620\.00/.test(await bloque.innerText()), 'Inicio muestra lo vencido y lo que vence en 7 días');
-  ok(await bloque.getByRole('link', { name: 'Ver las finanzas de la casa' }).isVisible(), 'La tarjeta azul tiene Ver las finanzas de la casa (SPEC 16)');
+  ok(await pronto(async () => /Gas[\s\S]*Vencida[\s\S]*\$50\.00[\s\S]*Luz[\s\S]*\$620\.00/.test(await bloque.innerText())), 'Inicio muestra lo vencido y lo que vence en 7 días');
+  ok(await pronto(async () => await bloque.getByRole('link', { name: 'Ver las finanzas de la casa' }).isVisible()), 'La tarjeta azul tiene Ver las finanzas de la casa (SPEC 16)');
 
   seccion('Avisos (RF-44)');
   sql('select privado.avisar_pagos()');
@@ -76,7 +76,7 @@ await correr('Portal: cuentas por pagar', async () => {
   await luis.goto(`${WEB}/finanzas/por-pagar/${luz}`);
   await principal(luis).getByRole('link', { name: 'Marcar como pagada' }).click();
   await campo(luis, 'Monto').waitFor();
-  ok(await campo(luis, 'Monto').inputValue() === '620.00' && await campo(luis, 'Registrar el gasto').isChecked(), 'Viene con el monto de la cuenta y Registrar el gasto activado (RN-12)');
+  ok(await pronto(async () => await campo(luis, 'Monto').inputValue() === '620.00' && await campo(luis, 'Registrar el gasto').isChecked()), 'Viene con el monto de la cuenta y Registrar el gasto activado (RN-12)');
   await campo(luis, 'Monto').fill('640');
   await campo(luis, 'Desde qué cuenta').selectOption({ label: 'Nómina •••• 1234' });
   await boton(luis, 'Marcar como pagada').click();
@@ -121,11 +121,11 @@ await correr('Portal: cuentas por pagar', async () => {
   const sofi = await entrar(correoSofi, 'casa1234', await contexto(ANCHO));
   await sofi.waitForURL('**/inicio');
   await principal(sofi).getByRole('region', { name: 'Notas' }).waitFor();
-  ok(await principal(sofi).getByRole('region', { name: 'Por pagar' }).count() === 0, 'Sofía no ve el bloque en Inicio');
+  ok(await pronto(async () => await principal(sofi).getByRole('region', { name: 'Por pagar' }).count() === 0), 'Sofía no ve el bloque en Inicio');
   await botonAgregar(sofi).click();
   const dialogo = sofi.getByRole('dialog', { name: 'Agregar' });
   await dialogo.waitFor();
-  ok(await dialogo.getByRole('link', { name: /^Por pagar/ }).count() === 0, 'Ni la acción Por pagar en el +');
+  ok(await pronto(async () => await dialogo.getByRole('link', { name: /^Por pagar/ }).count() === 0), 'Ni la acción Por pagar en el +');
   await sofi.keyboard.press('Escape');
   await sofi.goto(WEB + '/finanzas/por-pagar');
   await sofi.waitForURL('**/finanzas');

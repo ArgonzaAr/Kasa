@@ -3,7 +3,7 @@
 // duplicar, aviso, borrar y lo que el Menor no puede ver. Contra Supabase local.
 // Requisitos y variables: ver comun.mjs. Uso: node apps/web/pruebas/menores.e2e.mjs
 import { join } from 'node:path';
-import { SALIDA, WEB, ok, seccion, conFamilia, contexto, entrar, cuentaConfirmada, correoDe, irA, textoAlerta, correr, sql, esperar } from './comun.mjs';
+import { SALIDA, WEB, ok, seccion, conFamilia, contexto, entrar, cuentaConfirmada, correoDe, irA, textoAlerta, correr, sql, esperar, pronto } from './comun.mjs';
 
 const ANCHO = { viewport: { width: 1280, height: 900 } };
 const idDe = (nombre) => sql(`select id from auth.users where email = '${correoDe(nombre)}'`);
@@ -32,17 +32,17 @@ await correr('Portal: dinero del Menor', async () => {
   const sofiId = idDe('Sofia');
   await irA(ana, 'Finanzas');
   await ana.getByRole('heading', { name: /Aún no hay gastos en/ }).waitFor();
-  ok(await principal(ana).getByRole('region', { name: 'Dinero de los menores' }).count() === 0, 'Sin Menores no hay tarjeta');
+  ok(await pronto(async () => await principal(ana).getByRole('region', { name: 'Dinero de los menores' }).count() === 0), 'Sin Menores no hay tarjeta');
   sql(`insert into public.membresia (usuario_id, familia_id, rol) values ('${luisId}', '${familiaId}', 'miembro'), ('${sofiId}', '${familiaId}', 'menor')`);
   await ana.reload();
   const tarjeta = principal(ana).getByRole('region', { name: 'Dinero de los menores' });
   await tarjeta.waitFor();
-  ok(/Sofia[\s\S]*Le quedan \$0\.00/.test(await tarjeta.innerText()), 'Con Sofía en la familia aparece la tarjeta con su saldo');
+  ok(await pronto(async () => /Sofia[\s\S]*Le quedan \$0\.00/.test(await tarjeta.innerText())), 'Con Sofía en la familia aparece la tarjeta con su saldo');
   await tarjeta.getByRole('link', { name: /Sofia/ }).click();
   await ana.waitForURL(`**/finanzas/menores/${sofiId}`);
   await principal(ana).getByRole('link', { name: 'Dar dinero' }).click();
   await campo(ana, 'Monto').waitFor();
-  ok(await campo(ana, 'Concepto').inputValue() === 'Domingo', 'Domingo por defecto');
+  ok(await pronto(async () => await campo(ana, 'Concepto').inputValue() === 'Domingo'), 'Domingo por defecto');
   await campo(ana, 'Monto').fill('200');
   await boton(ana, 'Dar dinero').click();
   await ana.waitForURL(`**/finanzas/menores/${sofiId}`);
@@ -73,7 +73,7 @@ await correr('Portal: dinero del Menor', async () => {
   await irA(sofi, 'Finanzas');
   const tuDinero = principal(sofi).getByRole('region', { name: 'Tu dinero' });
   await tuDinero.waitFor();
-  ok(/Te quedan \$250\.00/.test(await tuDinero.innerText()), 'Sofía ve "Te quedan $250.00" arriba de Finanzas');
+  ok(await pronto(async () => /Te quedan \$250\.00/.test(await tuDinero.innerText())), 'Sofía ve "Te quedan $250.00" arriba de Finanzas');
   await gastoDeSofia(sofi, '50', 'Papelería');
   ok(Boolean(await esperar(async () => /Te quedan \$200\.00/.test(await principal(sofi).getByRole('region', { name: 'Tu dinero' }).innerText().catch(() => '')), 10000)),
     'Registra $50 de papelería y su saldo baja a $200.00');
@@ -86,7 +86,7 @@ await correr('Portal: dinero del Menor', async () => {
   await luis.goto(`${WEB}/finanzas/menores/${sofiId}`);
   await principal(luis).getByRole('link', { name: 'Registrar compra para Sofia' }).click();
   await campo(luis, 'Monto').waitFor();
-  ok(await campo(luis, 'Para quién').inputValue() === sofiId, 'Registrar compra para Sofía deja elegido Para quién');
+  ok(await pronto(async () => await campo(luis, 'Para quién').inputValue() === sofiId), 'Registrar compra para Sofía deja elegido Para quién');
   await campo(luis, 'Monto').fill('300');
   await campo(luis, 'Nota (opcional)').fill('Uniforme');
   await boton(luis, 'Guardar gasto').click();
@@ -106,7 +106,7 @@ await correr('Portal: dinero del Menor', async () => {
   ok(await ve(ana, 'Se pasó por $100.00'), 'Borrar lo que se le dio baja su saldo');
 
   seccion('Lo que el Menor no puede');
-  ok(await principal(sofi).getByRole('link', { name: 'Dar dinero' }).count() === 0 && await boton(sofi, 'Borrar. Recibió +$200.00: Domingo').count() === 0,
+  ok(await pronto(async () => await principal(sofi).getByRole('link', { name: 'Dar dinero' }).count() === 0 && await boton(sofi, 'Borrar. Recibió +$200.00: Domingo').count() === 0),
     'Sofía no ve Dar dinero ni Borrar');
   await sofi.goto(`${WEB}/finanzas/menores/${anaId}`);
   await sofi.waitForURL('**/finanzas');
