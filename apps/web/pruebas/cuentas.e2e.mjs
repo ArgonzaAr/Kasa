@@ -1,6 +1,6 @@
 // Cuentas compartidas en el portal (SPEC 10): registrar cuentas con solo 4 dígitos, depósitos,
 // retiros y transferencias, el saldo (RN-13), pagar un gasto desde una cuenta, reintentos sin
-// duplicar y el Menor sin acceso. Contra Supabase local.
+// duplicar, las metas (SPEC 23) y el Menor sin acceso. Contra Supabase local.
 // Requisitos y variables: ver comun.mjs. Uso: node apps/web/pruebas/cuentas.e2e.mjs
 import { join } from 'node:path';
 import { SALIDA, WEB, ok, seccion, conFamilia, contexto, entrar, cuentaConfirmada, correoDe, irA, textoAlerta, correr, sql, esperar, pronto } from './comun.mjs';
@@ -117,6 +117,45 @@ await correr('Portal: cuentas compartidas', async () => {
   await ana.waitForURL('**/finanzas');
   await ana.goto(`${WEB}/finanzas/cuentas/${nomina}`);
   ok(await saldo(ana, '$11,200.00'), 'Al borrar el gasto, su retiro se va y el saldo vuelve');
+
+  seccion('Metas de las cuentas (SPEC 23)');
+  await ana.goto(WEB + '/finanzas/cuentas/nueva');
+  await campo(ana, 'Nombre').fill('Vacaciones');
+  await campo(ana, 'Saldo inicial').fill('12400');
+  await campo(ana, 'Meta (opcional)').fill('0');
+  await boton(ana, 'Guardar cuenta').click();
+  ok(/mayor a cero/.test(await textoAlerta(ana)), 'Una meta de 0 se rechaza con su mensaje');
+  await campo(ana, 'Meta (opcional)').fill('20000');
+  await boton(ana, 'Guardar cuenta').click();
+  await ana.waitForURL('**/finanzas/cuentas');
+  ok(await pronto(async () => await principal(ana).getByText('meta $20,000.00, 62 %').isVisible()), 'La lista dice "meta $20,000.00, 62 %"');
+  ok(await pronto(async () => (await principal(ana).getByRole('link', { name: /^Nómina/ }).innerText()).includes('meta') === false),
+    'Una cuenta sin meta se ve como antes');
+  const vacaciones = sql(`select id from public.cuenta_compartida where familia_id = '${familiaId}' and nombre = 'Vacaciones'`);
+  ok(sql(`select meta_centavos from public.cuenta_compartida where id = '${vacaciones}'`) === '2000000', 'En la base la meta es de $20,000 en centavos');
+  await ana.goto(`${WEB}/finanzas/cuentas/${vacaciones}`);
+  const barra = (texto) => principal(ana).getByRole('img', { name: texto });
+  ok(await pronto(async () => await barra('62 % de la meta de $20,000.00').isVisible() && await principal(ana).getByText('Faltan $7,600.00').isVisible()),
+    'La cuenta muestra la barra con "62 % de la meta de $20,000.00" y lo que falta');
+  await movimiento(ana, 'Depósito', '7590');
+  ok(await pronto(async () => await barra('99 % de la meta de $20,000.00').isVisible()), 'A $10 de la meta dice 99 %, no 100 %');
+  await movimiento(ana, 'Depósito', '10');
+  ok(await pronto(async () => await barra('Llegaron a la meta de $20,000.00').isVisible() && await principal(ana).getByText(/^Faltan/).count() === 0),
+    'Con el depósito que falta, "Llegaron a la meta" y sin lo que falta');
+  await ana.goto(WEB + '/finanzas');
+  const tarjetaMetas = principal(ana).getByRole('region', { name: 'Cuentas' });
+  ok(await pronto(async () => /Vacaciones: \$20,000\.00, meta cumplida/.test(await tarjetaMetas.innerText())), 'La tarjeta de Finanzas dice "meta cumplida"');
+  await ana.goto(`${WEB}/finanzas/cuentas/${vacaciones}`);
+  await movimiento(ana, 'Retiro', '1000');
+  ok(await pronto(async () => await barra('95 % de la meta de $20,000.00').isVisible()), 'Un retiro la regresa por debajo de la meta');
+  await boton(ana, 'Editar cuenta').click();
+  ok(await pronto(async () => await campo(ana, 'Meta (opcional)').inputValue() === '20000.00'), 'Al editar, el campo trae la meta');
+  await campo(ana, 'Meta (opcional)').fill('');
+  await boton(ana, 'Guardar cambios').click();
+  await principal(ana).getByText('Cuenta guardada').waitFor();
+  ok(await pronto(async () => await principal(ana).getByRole('img', { name: /meta/ }).count() === 0 && await principal(ana).getByText(/de la meta/).count() === 0),
+    'Sin meta, no hay barra ni texto');
+  ok(sql(`select coalesce(meta_centavos::text, 'nula') from public.cuenta_compartida where id = '${vacaciones}'`) === 'nula', 'Y en la base queda nula');
 
   seccion('Menor');
   const sofi = await entrar(correoSofi, 'casa1234', await contexto(ANCHO));

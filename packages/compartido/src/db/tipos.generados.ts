@@ -161,14 +161,14 @@ isOneToOne: false
                   ]
                 },"cuenta_compartida": {
                   Row: {
-                    "banco": string | null,"creado_en": string,"familia_id": string,"id": string,"moneda": string,"nombre": string,"saldo_inicial_centavos": number,"ultimos4": string | null
+                    "banco": string | null,"creado_en": string,"familia_id": string,"id": string,"meta_centavos": number | null,"moneda": string,"nombre": string,"saldo_inicial_centavos": number,"ultimos4": string | null
                   }
                   ComputedFields: never
                   Insert: {
-                    "banco"?: string | null,"creado_en"?: string,"familia_id": string,"id"?: string,"moneda"?: string,"nombre": string,"saldo_inicial_centavos"?: number,"ultimos4"?: string | null
+                    "banco"?: string | null,"creado_en"?: string,"familia_id": string,"id"?: string,"meta_centavos"?: number | null,"moneda"?: string,"nombre": string,"saldo_inicial_centavos"?: number,"ultimos4"?: string | null
                   }
                   Update: {
-                    "banco"?: string | null,"creado_en"?: string,"familia_id"?: string,"id"?: string,"moneda"?: string,"nombre"?: string,"saldo_inicial_centavos"?: number,"ultimos4"?: string | null
+                    "banco"?: string | null,"creado_en"?: string,"familia_id"?: string,"id"?: string,"meta_centavos"?: number | null,"moneda"?: string,"nombre"?: string,"saldo_inicial_centavos"?: number,"ultimos4"?: string | null
                   }
                   Relationships: [
                     {

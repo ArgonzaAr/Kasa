@@ -19,7 +19,7 @@ Lo que muestra el prototipo (página Main, Finanzas → De la casa):
 
 **Dentro:**
 
-- **Meta opcional en la cuenta**: el formulario de cuenta (nueva y editar, SPEC 10) gana el campo **Meta (opcional)** después de Saldo inicial, con `CampoMonto` y la ayuda "Cuánto quieren juntar en esta cuenta, por ejemplo para las vacaciones". Vacío es sin meta; borrar la cifra al editar quita la meta.
+- **Meta opcional en la cuenta**: el formulario de cuenta (nueva y editar, SPEC 10) gana el campo **Meta (opcional)** después de Saldo inicial, como ese campo (numérico con decimales) y con la ayuda "Cuánto quieren juntar en esta cuenta, por ejemplo para las vacaciones". Vacío es sin meta; borrar la cifra al editar quita la meta.
 - **El avance es el saldo actual** (RN-13) contra la meta: no hay aportaciones aparte. Un depósito, una transferencia recibida o un gasto pagado desde la cuenta lo mueven solos.
 - **En la cuenta** (`/finanzas/cuentas/[id]`), debajo del saldo, la barra y el texto del prototipo:
   - "62 % de la meta de $20,000.00" (el porcentaje redondeado hacia abajo, para no decir 100 % antes de llegar);
@@ -27,7 +27,7 @@ Lo que muestra el prototipo (página Main, Finanzas → De la casa):
   - con saldo en cero o negativo: barra vacía y "0 % de la meta de $20,000.00".
   - Debajo, en secundario, lo que falta: "Faltan $7,600.00". Sin esta línea si ya llegaron.
 - **En Cuentas** (`/finanzas/cuentas`) y en la tarjeta **Cuentas** de Finanzas: cada cuenta con meta agrega "meta $20,000.00, 62 %" a su renglón (o "meta cumplida"). Las demás se quedan igual.
-- **Accesibilidad**: la barra es `role="img"` con el texto del avance como nombre (como la de Mío, SPEC 20); el avance siempre se dice con texto, no solo con la barra.
+- **Accesibilidad**: en el portal la barra es `role="img"` con el texto del avance como nombre (como la de Mío, SPEC 20); en el teléfono es `progressbar` con ese nombre y su valor. El avance siempre se dice con texto, no solo con la barra.
 - **Menor**: no ve cuentas (SPEC 10); nada cambia para él.
 - **Paridad** web y móvil. **Pruebas**: pgTAP, vitest y `apps/web/pruebas/cuentas.e2e.mjs` ampliada.
 

@@ -27,11 +27,12 @@ function fallar(error: ErrorPg, porDefecto: string): never {
 
 const aMoneda = (m: string): Moneda => MONEDAS_V1.find((x) => x === m) ?? "MXN";
 
-type FilaCuenta = { id: string; nombre: string; banco: string | null; ultimos4: string | null; saldo_inicial_centavos: number; moneda: string };
+type FilaCuenta = { id: string; nombre: string; banco: string | null; ultimos4: string | null; saldo_inicial_centavos: number; meta_centavos: number | null; moneda: string };
 const aCuenta = (c: FilaCuenta): CuentaCompartida => ({
-  id: c.id, nombre: c.nombre, banco: c.banco, ultimos4: c.ultimos4, saldoInicialCentavos: Number(c.saldo_inicial_centavos), moneda: aMoneda(c.moneda),
+  id: c.id, nombre: c.nombre, banco: c.banco, ultimos4: c.ultimos4, saldoInicialCentavos: Number(c.saldo_inicial_centavos),
+  metaCentavos: c.meta_centavos === null ? null : Number(c.meta_centavos), moneda: aMoneda(c.moneda),
 });
-const COLUMNAS_CUENTA = "id, nombre, banco, ultimos4, saldo_inicial_centavos, moneda";
+const COLUMNAS_CUENTA = "id, nombre, banco, ultimos4, saldo_inicial_centavos, meta_centavos, moneda";
 
 type FilaMovimiento = {
   id: string; cuenta_id: string; tipo: TipoMovimientoCuenta; monto_centavos: number; fecha: string; nota: string | null;
@@ -73,6 +74,7 @@ function filaDeCuenta(b: BorradorCuenta) {
   return {
     nombre: b.nombre.trim(), banco: b.banco.trim() || null, ultimos4: b.ultimos4.trim() || null,
     saldo_inicial_centavos: b.saldoInicial.trim() ? centavosDesdeTexto(b.saldoInicial)! : 0,
+    meta_centavos: b.meta.trim() ? centavosDesdeTexto(b.meta)! : null,
   };
 }
 

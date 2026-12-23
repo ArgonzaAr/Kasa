@@ -1,6 +1,6 @@
 # Fase 5: rediseño según el prototipo
 
-El dueño pidió adaptar el portal y la app móvil al prototipo de Claude Design ("Kasa, prototipo de la app familiar": páginas Componentes, Portal, Main y MainOscuro). Va en nueve specs, una por sección (14 a 22); el plan completo está en `specs/14-rediseno-base-y-navegacion.md`.
+El dueño pidió adaptar el portal y la app móvil al prototipo de Claude Design ("Kasa, prototipo de la app familiar": páginas Componentes, Portal, Main y MainOscuro). Va en nueve specs, una por sección (14 a 22), más las metas de las cuentas (23); el plan completo está en `specs/14-rediseno-base-y-navegacion.md`.
 
 Reglas del rediseño:
 
@@ -57,7 +57,7 @@ Reglas del rediseño:
 - **Tarjetas** de Por pagar, Saldos, Cuentas y Menores lado a lado (`.tarjetas`); en el teléfono, una debajo de otra.
 - **Mío**: "Solo tú ves esta parte", lo que te queda en grande, la frase de siempre y "$X gastado de $Y que entró" con su barra (`avanceDelMes`).
 - **Probado en un teléfono Android** el 2026-12-22.
-- **Pendiente**: las metas de las cuentas compartidas, en su propia spec (necesitan migración y tipos generados con Docker).
+- Las metas de las cuentas compartidas llegaron en la SPEC 23.
 
 ## Perfil, familia y acceso (SPEC 21)
 
@@ -75,3 +75,11 @@ Reglas del rediseño:
 - **Compartido**: `datos/buscador.ts` (`buscar`, `resultadosDeRespuesta`) y `dominio/buscador.ts` (`textoDeGasto`, `ordenarEventos`, `textoFechaResultado`, `BUSQUEDA`). Ícono `buscar`.
 - **Combobox**: flechas, Enter y Escape; el elegido con `aria-selected` y una barra. Al abrir un resultado se cierra el panel y se borra el texto.
 - Fuera: el teléfono (Notas ya tiene su buscador), listas, cuentas, por pagar, Mío y dinero del Menor.
+
+## Metas de las cuentas compartidas (SPEC 23)
+
+- **Meta opcional** en la cuenta (`cuenta_compartida.meta_centavos`, de 1 a 999,999,999; nula es sin meta), con el campo **Meta (opcional)** en el formulario. Un APK anterior que edita la cuenta no la toca.
+- **El avance es el saldo** (RN-13): `avanceDeMeta` redondea hacia abajo (100 % solo al llegar) y no baja de 0 con saldo negativo.
+- **En la cuenta**, la barra de 14 en `azulClaro` con "62 % de la meta de $20,000.00" o "Llegaron a la meta de…", y "Faltan $X". **En Cuentas y en la tarjeta de Finanzas**, "meta $20,000.00, 62 %" o "meta cumplida" (`textoMetaCorta`).
+- Fuera: fecha límite, aportaciones programadas, metas en Mío o del Menor y avisos al llegar.
+- **Pendiente**: probarla en un teléfono Android (el campo Meta y la barra en el detalle).
