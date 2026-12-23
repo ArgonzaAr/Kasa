@@ -142,7 +142,7 @@ create table public.envio_push (
 - [x] Un token que Expo reporta como `DeviceNotRegistered` se borra de `dispositivo_push`.
 - [x] La función rechaza llamadas sin la llave secreta.
 - [x] En el teléfono (Android, APK de prueba), el permiso se pide después de guardar un evento con "Avísame" (cambió en la SPEC 06) y no al abrir la app. Un aviso llega con la app cerrada y aparece en Perfil → Avisos. (Probado el 2026-12-18: llegó "Cita" por push, con Expo en `entregado`.)
-- [x] Perfil → Avisos muestra las preferencias y los avisos recientes en web y móvil. Lo no leído se distingue también por texto, y todo lo tocable mide al menos 44 × 44. (Web, en la e2e. Móvil, revisado en el código; falta probarlo en el teléfono.)
+- [x] Perfil → Avisos muestra las preferencias y los avisos recientes en web y móvil. Lo no leído se distingue también por texto, y todo lo tocable mide al menos 44 × 44. (Web, en la e2e. Móvil, probado en un teléfono Android el 2026-12-23.)
 - [x] El formulario de evento ya no dice "los avisos en el teléfono llegan pronto".
 - [x] `pnpm typecheck`, `pnpm lint`, `pnpm test`, `pnpm db:test`, la prueba de la función y todos los `*.e2e.mjs` pasan en CI, y el bundle de Android se genera.
 - [x] `tipos.generados.ts` coincide con el esquema (CI lo compara).

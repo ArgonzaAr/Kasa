@@ -1,6 +1,6 @@
 # SPEC 23 — Rediseño 10: Metas de las cuentas compartidas
 
-> **Estado:** Implementada (criterios cubiertos en CI; falta probarla en un teléfono Android)
+> **Estado:** Implementada (criterios cubiertos en CI y probada en un teléfono Android el 2026-12-23)
 > **Depende de:** SPEC 10 (cuentas compartidas) y SPEC 20 (Finanzas del prototipo), ya en `main`
 > **Fecha:** 2026-12-23
 > **Objetivo:** Que una cuenta compartida pueda tener una meta ("Vacaciones, meta $20,000") y que la familia vea cuánto le falta, con la barra del prototipo, en web y móvil.

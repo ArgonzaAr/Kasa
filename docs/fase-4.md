@@ -62,7 +62,7 @@ La fase va en siete specs: gastos de la casa (07), dividir y liquidar (08), comp
   - la pantalla en `src/secciones/listas/RegistrarCompra.tsx` de cada app, con la ruta `/listas/[id]/gasto`. En móvil, la lista pasó a la carpeta `listas/[id]/`.
 - **De paso**: en la lista, el renglón Precio/Cantidad ya no se sale de la tarjeta en un teléfono angosto.
 - **Pruebas**: `supabase/tests/database/13_compra_como_gasto.test.sql`, `packages/compartido/test/compras.test.ts` y `apps/web/pruebas/compras.e2e.mjs`.
-- **Sin probar en el teléfono**: el botón debajo del total, el formulario lleno y su texto de artículos, guardar y regresar a la lista con Ver gasto, "En un gasto" y que no se desmarque, el aviso si alguien se adelantó, el detalle del gasto con su lista, borrar con la alerta del sistema, VoiceOver, TalkBack y letra grande.
+- **Probado en un teléfono Android** (2026-12-23): el botón debajo del total, el formulario lleno y su texto de artículos, guardar y regresar a la lista con Ver gasto, "En un gasto" y que no se desmarque, el aviso si alguien se adelantó, el detalle del gasto con su lista, borrar con la alerta del sistema, TalkBack y letra grande. VoiceOver espera un iPhone.
 
 ## Cuentas compartidas (SPEC 10)
 
@@ -75,7 +75,7 @@ La fase va en siete specs: gastos de la casa (07), dividir y liquidar (08), comp
 - **Base** (`supabase/migrations/20261223000001_cuentas_compartidas.sql`): límites, el retiro de un gasto y su protección, transferencias enteras, `guardar_movimiento`, `transferir`, `saldos_cuentas` y `guardar_gasto` con cuenta.
 - **Dónde está**: dominio en `packages/compartido/src/dominio/cuentas.ts` y datos en `datos/cuentas.ts`; pantallas en `src/secciones/cuentas/` de cada app, con rutas `/finanzas/cuentas`, `/nueva`, `/[id]` (editar ahí mismo) y `/[id]/movimiento?tipo=`.
 - **Pruebas**: `supabase/tests/database/14_cuentas_compartidas.test.sql`, `packages/compartido/test/cuentas.test.ts` y `apps/web/pruebas/cuentas.e2e.mjs`.
-- **Sin probar en el teléfono**: crear una cuenta con el teclado numérico de los dígitos, depósito, retiro y transferir con la hoja de cuentas, borrar con la alerta del sistema, deslizar para refrescar, Desde qué cuenta en un gasto y el retiro que crea, VoiceOver, TalkBack y letra grande.
+- **Probado en un teléfono Android** (2026-12-23): crear una cuenta con el teclado numérico de los dígitos, depósito, retiro y transferir con la hoja de cuentas, borrar con la alerta del sistema, deslizar para refrescar, Desde qué cuenta en un gasto y el retiro que crea, TalkBack y letra grande. VoiceOver espera un iPhone.
 
 ## Cuentas por pagar (SPEC 11)
 
@@ -88,7 +88,7 @@ La fase va en siete specs: gastos de la casa (07), dividir y liquidar (08), comp
 - **Base** (`supabase/migrations/20261224000001_cuentas_por_pagar.sql`): columnas del aviso, del pago, `dia_original` y `siguiente_id`; `guardar_cuenta_por_pagar`, `pagar_cuenta`, `deshacer_pago`, `resumen_por_pagar`, `privado.siguiente_fecha`, `privado.avisar_pagos` y el tipo de aviso `pago`.
 - **Dónde está**: dominio en `packages/compartido/src/dominio/porPagar.ts` y datos en `datos/porPagar.ts`; pantallas en `src/secciones/por-pagar/` de cada app, con rutas `/finanzas/por-pagar`, `/nueva`, `/[id]` (se edita ahí mismo) y `/[id]/pagar`. La acción del + tiene `soloAdultos` y `accionesParaRol` la filtra.
 - **Pruebas**: `supabase/tests/database/15_cuentas_por_pagar.test.sql`, `packages/compartido/test/porPagar.test.ts` y `apps/web/pruebas/por-pagar.e2e.mjs`.
-- **Sin probar en el teléfono**: crear desde el +, la fecha límite con el selector, Repetir y Avisar en hojas, que llegue el push a las 9:00 y al tocarlo abra la cuenta, pagar con la casilla y la hoja de cuentas, deshacer con la alerta del sistema, el bloque de Inicio, VoiceOver, TalkBack y letra grande.
+- **Probado en un teléfono Android** (2026-12-23): crear desde el +, la fecha límite con el selector, Repetir y Avisar en hojas, que llegue el push a las 9:00 y al tocarlo abra la cuenta, pagar con la casilla y la hoja de cuentas, deshacer con la alerta del sistema, el bloque de Inicio, TalkBack y letra grande. VoiceOver espera un iPhone.
 
 ## Dinero del Menor (SPEC 12)
 
@@ -99,7 +99,7 @@ La fase va en siete specs: gastos de la casa (07), dividir y liquidar (08), comp
 - **Base** (`supabase/migrations/20261225000001_dinero_del_menor.sql`): `asignacion.creado_por`, límites, bitácora, `dar_dinero`, `dinero_menor` y el aviso al Menor.
 - **Dónde está**: dominio en `packages/compartido/src/dominio/dineroMenor.ts` y datos en `datos/dineroMenor.ts`; pantallas en `src/secciones/menores/` de cada app, con rutas `/finanzas/menores/[id]` y `/[id]/dar`. `/finanzas/nuevo?para=` deja elegido Para quién.
 - **Pruebas**: `supabase/tests/database/16_dinero_del_menor.test.sql`, `packages/compartido/test/dineroMenor.test.ts` y `apps/web/pruebas/menores.e2e.mjs`.
-- **Sin probar en el teléfono**: Tu dinero como Menor, el aviso al recibir dinero, Dar dinero con los conceptos sugeridos, Registrar compra para un Menor, borrar con la alerta del sistema, VoiceOver, TalkBack y letra grande.
+- **Probado en un teléfono Android** (2026-12-23): Tu dinero como Menor, el aviso al recibir dinero, Dar dinero con los conceptos sugeridos, Registrar compra para un Menor, borrar con la alerta del sistema, TalkBack y letra grande. VoiceOver espera un iPhone.
 
 ## Finanzas personales (SPEC 13)
 
@@ -121,3 +121,4 @@ La fase va en siete specs: gastos de la casa (07), dividir y liquidar (08), comp
 
 - 2026-12-21: Gastos de la casa (SPEC 07) y Finanzas personales (SPEC 13) pasaron la prueba en el teléfono: teclado decimal, hojas para elegir categoría y personas, fecha con tope en hoy, deslizar para refrescar, editar, borrar con la alerta del sistema, cambiar entre De la casa y Mío, entrar con otra cuenta, lectores de pantalla y letra grande.
 - 2026-12-21: Dividir y liquidar (SPEC 08) pasó la prueba en el teléfono.
+- 2026-12-23: Compra como gasto (SPEC 09), Cuentas compartidas (SPEC 10), Cuentas por pagar (SPEC 11) y Dinero del Menor (SPEC 12) pasaron la prueba en un teléfono Android. VoiceOver y todo lo de iPhone esperan la cuenta de Apple Developer.

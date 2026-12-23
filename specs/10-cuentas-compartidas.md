@@ -1,6 +1,6 @@
 # SPEC 10 — Cuentas compartidas y pagar un gasto desde una cuenta
 
-> **Estado:** Implementado (falta la prueba en un teléfono)
+> **Estado:** Implementado (probado en un teléfono Android el 2026-12-23)
 > **Depende de:** SPEC 07, 08 y 09, ya fusionadas en `main`
 > **Fecha:** 2026-12-22
 > **Objetivo:** Que la familia lleve sus cuentas del banco compartidas (saldo y movimientos) y que un gasto pagado desde una de ellas se refleje en su saldo, en web y móvil.

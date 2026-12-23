@@ -67,13 +67,13 @@ Todo se hace en `ArgonzaAr/notas-2` y se sube con `git push origin HEAD:ArgonzaA
 
 ## Criterios de aceptación
 
-- [ ] El trabajo "Flujos de punta a punta (portal y Supabase local)" del PR #17 termina en verde.
-- [ ] El log de CI muestra `notas.e2e.mjs` completo hasta su última sección, sin `La prueba se detuvo`.
-- [ ] El log de CI muestra la revisión nueva de Nueva nota vacía y con "Guardar nota" habilitado al volver a abrirla.
-- [ ] El log de CI muestra la revisión nueva de que, al volver a abrir una nota editada, se ve la nota y no el editor.
-- [ ] Los trabajos "Código (tipos, lint, pruebas y build web)" y "Base de datos (migraciones y pruebas de permisos)" siguen en verde.
-- [ ] El diff del PR #17 contra su commit `7503388` no toca `apps/web/pruebas/comun.mjs`, `apps/web/pruebas/navegacion.e2e.mjs`, `apps/web/next.config.ts`, `docs/fase-3.md`, `supabase/` ni nada de Listas.
-- [ ] No hay migraciones nuevas ni cambios en `tipos.generados.ts`.
+- [x] El trabajo "Flujos de punta a punta (portal y Supabase local)" del PR #17 termina en verde.
+- [x] El log de CI muestra `notas.e2e.mjs` completo hasta su última sección, sin `La prueba se detuvo`.
+- [x] El log de CI muestra la revisión nueva de Nueva nota vacía y con "Guardar nota" habilitado al volver a abrirla.
+- [x] El log de CI muestra la revisión nueva de que, al volver a abrir una nota editada, se ve la nota y no el editor.
+- [x] Los trabajos "Código (tipos, lint, pruebas y build web)" y "Base de datos (migraciones y pruebas de permisos)" siguen en verde.
+- [x] El diff del PR #17 contra su commit `7503388` no toca `apps/web/pruebas/comun.mjs`, `apps/web/pruebas/navegacion.e2e.mjs`, `apps/web/next.config.ts`, `docs/fase-3.md`, `supabase/` ni nada de Listas.
+- [x] No hay migraciones nuevas ni cambios en `tipos.generados.ts`.
 
 ## Convivencia con la SPEC 01
 
