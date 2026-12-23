@@ -58,3 +58,11 @@ Reglas del rediseño:
 - **Mío**: "Solo tú ves esta parte", lo que te queda en grande, la frase de siempre y "$X gastado de $Y que entró" con su barra (`avanceDelMes`).
 - **Probado en un teléfono Android** el 2026-12-22.
 - **Pendiente**: las metas de las cuentas compartidas, en su propia spec (necesitan migración y tipos generados con Docker).
+
+## Perfil, familia y acceso (SPEC 21)
+
+- **Familia y ajustes (portal)**: Integrantes ("Se unió el…" con `textoSeUnio` y el rol en una etiqueta; Mi familia, Invitar a alguien y Agregar a un Menor para quien puede), Mi perfil (Editar mi perfil) y Ajustes (Avisos, Modo oscuro y Cerrar sesión), lado a lado.
+- **Perfil (teléfono)**: tarjeta con la foto, el nombre, el rol y Editar mi perfil; lista con Mi familia (`textoMiFamilia`), Invitar a alguien, Avisos y Modo oscuro.
+- **Mi familia**: rol y "Se unió el…" en cada integrante y la nota de lo que usan los menores.
+- **Portada**: "Lo de la casa, entre todos…" y **Crear mi familia** (empieza por crear la cuenta). **Entrar**: "Qué gusto verte".
+- Fuera: Google o Apple, Eliminar mi cuenta y los atajos del prototipo.

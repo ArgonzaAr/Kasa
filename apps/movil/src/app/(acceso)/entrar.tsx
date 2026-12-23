@@ -26,7 +26,7 @@ export default function Entrar() {
   }
 
   return (
-    <Pantalla titulo="Hola de nuevo" subtitulo="Entra con tu correo. Si eres Menor, con tu usuario.">
+    <Pantalla titulo="Qué gusto verte" subtitulo="Entra con tu correo o con tu usuario si tu cuenta es de menor.">
       <View style={{ gap: espacio.l }}>
         <Campo etiqueta="Correo o usuario" value={usuario} onChangeText={setUsuario}
           autoCapitalize="none" autoComplete="username" keyboardType="email-address" textContentType="username" />

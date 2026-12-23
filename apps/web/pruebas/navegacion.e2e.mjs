@@ -94,6 +94,12 @@ await correr('Portal: navegación', async () => {
   for (const fila of ['Editar mi perfil', 'Mi familia', 'Invitar']) {
     ok(await pronto(async () => await p.getByRole('link', { name: new RegExp(`^${fila}`) }).isVisible()), `Perfil da acceso a ${fila}`);
   }
+  const seccionPerfil = (nombre) => p.getByRole('region', { name: nombre, exact: true }).filter({ visible: true });
+  ok(await pronto(async () => /Se unió el/.test(await seccionPerfil('Integrantes').innerText()) && /Administrador/.test(await seccionPerfil('Integrantes').innerText())),
+    'Integrantes dice cuándo se unió cada quien y su rol (SPEC 21)');
+  ok(await pronto(async () => await seccionPerfil('Mi perfil').getByRole('link', { name: 'Editar mi perfil' }).isVisible()
+    && /Modo oscuro\s+Como el equipo/.test(await seccionPerfil('Ajustes').innerText())),
+  'Mi perfil y Ajustes van al lado, con Modo oscuro "Como el equipo"');
   await p.getByRole('link', { name: /^Mi familia/ }).click();
   await p.waitForURL('**/familia');
   ok(await pronto(async () => await actual(p) === 'Familia y ajustes'), 'Mi familia se abre desde Perfil y Perfil sigue marcado');

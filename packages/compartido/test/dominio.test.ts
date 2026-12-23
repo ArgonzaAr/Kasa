@@ -46,3 +46,15 @@ describe("Permisos de interfaz (matriz Fase 0)", () => {
     expect(p.cambiarRoles).toBe(false);
   });
 });
+
+describe("Familia y ajustes (SPEC 21)", async () => {
+  const { textoSeUnio, textoMiFamilia } = await import("../src/dominio");
+  it("cuándo se unió, con el año solo si no es el actual", () => {
+    expect(textoSeUnio(new Date(2026, 11, 4), new Date(2026, 11, 22))).toBe("Se unió el 4 de diciembre");
+    expect(textoSeUnio(new Date(2025, 0, 9), new Date(2026, 11, 22))).toBe("Se unió el 9 de enero de 2025");
+  });
+  it("lo que dice Mi familia según quién puede invitar", () => {
+    expect(textoMiFamilia(4, "administrador")).toBe("4 integrantes, roles e invitaciones");
+    expect(textoMiFamilia(1, "menor")).toBe("1 integrante y sus roles");
+  });
+});
