@@ -127,3 +127,14 @@ describe("datos", () => {
     expect(await obtenerMovimiento(db, "x")).toBeNull();
   });
 });
+
+describe("Avance del mes (SPEC 20)", async () => {
+  const { avanceDelMes } = await import("../src/dominio");
+  it("qué parte de lo que entró ya se gastó, sin pasar de 100", () => {
+    expect(avanceDelMes({ ingresosCentavos: 1_000_000, gastosCentavos: 770_000 })).toBeCloseTo(77);
+    expect(avanceDelMes({ ingresosCentavos: 100, gastosCentavos: 300 })).toBe(100);
+  });
+  it("sin ingresos, no hay avance", () => {
+    expect(avanceDelMes({ ingresosCentavos: 0, gastosCentavos: 500 })).toBeNull();
+  });
+});

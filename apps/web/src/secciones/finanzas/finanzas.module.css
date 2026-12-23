@@ -156,55 +156,106 @@
   background: var(--kasa-azul-claro);
 }
 
-/* Total y barras por categoría */
+/* La cifra grande del mes y la barra por categoría (SPEC 20). */
+.pagina {
+  composes: columna;
+  max-width: 1120px;
+}
 .resumen {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr));
+  gap: 28px;
+  align-items: center;
+  padding: 28px clamp(20px, 3vw, 36px);
+  border-radius: 26px;
+  background: var(--kasa-superficie);
+}
+.resumenCifra {
   display: flex;
   flex-direction: column;
+  gap: 6px;
+  min-width: 0;
 }
 .etiquetaTotal {
   color: var(--kasa-secundario);
+  font-size: 16px;
   font-weight: 600;
 }
 .total {
-  font-size: clamp(36px, 10vw, 48px);
+  font-size: clamp(52px, 7vw, 84px);
   font-weight: 700;
+  line-height: 1;
   letter-spacing: -0.04em;
   overflow-wrap: anywhere;
+  font-variant-numeric: tabular-nums;
 }
-.barras {
-  list-style: none;
+.resumenDetalle {
+  color: var(--kasa-secundario);
+  font-size: 17px;
+}
+.resumenBarra {
   display: flex;
   flex-direction: column;
-  gap: 12px;
-  margin-top: 16px;
+  gap: 14px;
+  min-width: 0;
 }
-.barraTexto {
+.barraApilada {
   display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
+  gap: 3px;
+  height: 20px;
+  border-radius: 10px;
+  overflow: hidden;
 }
-.barraNombre {
-  display: inline-flex;
+.barraApilada > span {
+  min-width: 4px;
+}
+.leyenda {
+  list-style: none;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 10px 20px;
+  font-size: 15px;
+}
+.leyenda li {
+  display: flex;
   align-items: center;
   gap: 8px;
   min-width: 0;
+}
+.muestra {
+  flex: none;
+  width: 12px;
+  height: 12px;
+  border-radius: 4px;
+}
+.barraNombre {
+  flex: 1;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
   overflow-wrap: anywhere;
 }
-.barra {
-  display: block;
-  height: 10px;
-  margin-top: 6px;
-  border-radius: 10px;
-  background: var(--kasa-azul-claro);
-  overflow: hidden;
+.leyenda .monto {
+  font-weight: 700;
 }
-.barra > span {
-  display: block;
-  height: 100%;
-  min-width: 4px;
-  border-radius: 10px;
-  background: var(--kasa-marca);
+/* Por pagar, Saldos, Cuentas y Menores lado a lado; en el teléfono, una debajo de otra. */
+.tarjetas {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(280px, 100%), 1fr));
+  gap: 20px;
+  align-items: start;
+}
+.tarjetas:empty {
+  display: none;
+}
+/* :is(section) sube la especificidad sobre la clase propia de cada tarjeta. */
+.tarjetas > :is(section, div) {
+  min-width: 0;
+  padding: 20px;
+  border: 1.5px solid var(--kasa-borde);
+  border-radius: 22px;
+  background: var(--kasa-fondo);
 }
 
 /* Filtros */

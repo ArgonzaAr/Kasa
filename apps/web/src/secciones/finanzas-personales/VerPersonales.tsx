@@ -51,7 +51,7 @@ function Contenido({ yo }: { yo: string }) {
   }
 
   return (
-    <div className={p.columna}>
+    <div className={p.pagina}>
       <EncabezadoPagina titulo="Finanzas">
         <Link className={p.nuevo} href="/finanzas/personal/nuevo">+ Registrar</Link>
       </EncabezadoPagina>

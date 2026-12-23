@@ -69,7 +69,7 @@ function Contenido({ familiaId, yo, rol }: { familiaId: string; yo: string; rol:
   const visibles = leido ? filtrarGastos(leido.gastos, filtro) : [];
   const filtrado = hayFiltros(filtro);
   return (
-    <div className={f.columna}>
+    <div className={f.pagina}>
       <EncabezadoPagina titulo="Finanzas">
         <Link className={f.nuevo} href="/finanzas/nuevo">+ Nuevo gasto</Link>
       </EncabezadoPagina>
@@ -91,10 +91,14 @@ function Contenido({ familiaId, yo, rol }: { familiaId: string; yo: string; rol:
             <ResumenMes gastos={visibles} categorias={leido.categorias} conCategorias={adulto}
               etiqueta={adulto ? (filtrado ? "Suma con estos filtros" : "Total del mes") : "Tus gastos"} />
           ) : null}
-          {adulto ? <TarjetaPorPagar familiaId={familiaId} vuelta={vuelta} /> : null}
-          {adulto ? <TarjetaSaldos yo={yo} familiaId={familiaId} vuelta={vuelta} /> : null}
-          {adulto ? <TarjetaCuentas familiaId={familiaId} vuelta={vuelta} /> : null}
-          {adulto ? <TarjetaMenores key={vuelta} familiaId={familiaId} /> : null}
+          {adulto ? (
+            <div className={f.tarjetas}>
+              <TarjetaPorPagar familiaId={familiaId} vuelta={vuelta} />
+              <TarjetaSaldos yo={yo} familiaId={familiaId} vuelta={vuelta} />
+              <TarjetaCuentas familiaId={familiaId} vuelta={vuelta} />
+              <TarjetaMenores key={vuelta} familiaId={familiaId} />
+            </div>
+          ) : null}
           {adulto && (leido.gastos.length || filtrado) ? (
             <FiltrosGastos gastos={leido.gastos} categorias={leido.categorias} filtro={filtro} alCambiar={setFiltro}
               nombrar={(id) => nombrePersona(id, yo, leido.personas)} />
