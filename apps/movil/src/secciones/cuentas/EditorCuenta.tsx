@@ -34,6 +34,8 @@ export function EditorCuenta({ inicial, textoGuardar, alGuardar, alCancelar }:
         ayuda="Solo los últimos 4. Nunca pongas el número completo ni la CLABE."
         onChangeText={(t) => cambiar({ ultimos4: t.replace(/\D/g, "").slice(0, 4) })} />
       <Campo etiqueta="Saldo inicial" value={campos.saldoInicial} keyboardType="decimal-pad" placeholder="0.00" onChangeText={(saldoInicial) => cambiar({ saldoInicial })} />
+      <Campo etiqueta="Meta (opcional)" value={campos.meta} keyboardType="decimal-pad" placeholder="0.00"
+        ayuda="Cuánto quieren juntar en esta cuenta, por ejemplo para las vacaciones." onChangeText={(meta) => cambiar({ meta })} />
       <AvisoError mensaje={error} />
       <View style={{ gap: espacio.s }}>
         <Boton texto={textoGuardar} alPresionar={() => void guardar()} cargando={guardando} />

@@ -4,13 +4,14 @@ import { borrarMovimientoCuenta, crearGasto, leerSaldosCuentas, registrarMovimie
 import type { ClienteKasa, Database } from "../src/db";
 import {
   confirmacionBorrarCuenta, confirmacionBorrarMovimiento, montoDeMovimiento, movimientosDeCuentaPorDia, nombreCuenta, textoMovimiento,
+  avanceDeMeta, borradorDeCuenta, cuentaNueva, textoAvanceMeta, textoFaltaMeta, textoMetaCorta,
   textoPagadoDesde, textoSaldoCuenta, validarCuenta, validarMovimientoCuenta, type MovimientoCuenta,
 } from "../src/dominio";
 
 const HOY = "2026-12-22";
 
 describe("validar una cuenta (RF-34)", () => {
-  const b = { nombre: "Nómina", banco: "Banorte", ultimos4: "1234", saldoInicial: "10000" };
+  const b = { nombre: "Nómina", banco: "Banorte", ultimos4: "1234", saldoInicial: "10000", meta: "" };
   it("nombre obligatorio y solo 4 dígitos, nunca el número completo", () => {
     expect(validarCuenta(b)).toBeNull();
     expect(validarCuenta({ ...b, nombre: " " })).toMatch(/nombre/);
@@ -19,6 +20,39 @@ describe("validar una cuenta (RF-34)", () => {
     expect(validarCuenta({ ...b, ultimos4: "" })).toBeNull();
     expect(validarCuenta({ ...b, saldoInicial: "" })).toBeNull();
     expect(validarCuenta({ ...b, saldoInicial: "-5" })).toMatch(/números/);
+  });
+});
+
+describe("metas de las cuentas (SPEC 23)", () => {
+  const b = { ...cuentaNueva(), nombre: "Vacaciones", saldoInicial: "12400" };
+  it("la meta es opcional, con números, mayor a cero y con tope", () => {
+    expect(validarCuenta({ ...b, meta: "" })).toBeNull();
+    expect(validarCuenta({ ...b, meta: "20000" })).toBeNull();
+    expect(validarCuenta({ ...b, meta: "veinte mil" })).toMatch(/meta con números/);
+    expect(validarCuenta({ ...b, meta: "0" })).toMatch(/mayor a cero/);
+    expect(validarCuenta({ ...b, meta: "10000000" })).toMatch(/9,999,999.99/);
+  });
+  it("el borrador lleva la meta y la vacía si no hay", () => {
+    const cuenta = { id: "v", nombre: "Vacaciones", banco: null, ultimos4: null, saldoInicialCentavos: 1240000, metaCentavos: 2000000, moneda: "MXN" as const };
+    expect(borradorDeCuenta(cuenta).meta).toBe("20000.00");
+    expect(borradorDeCuenta({ ...cuenta, metaCentavos: null }).meta).toBe("");
+  });
+  it("el avance es el saldo y redondea hacia abajo", () => {
+    expect(avanceDeMeta(1240000, 2000000)).toEqual({ porcentaje: 62, cumplida: false, faltanCentavos: 760000 });
+    expect(avanceDeMeta(1999000, 2000000).porcentaje).toBe(99);
+    expect(avanceDeMeta(2000000, 2000000)).toEqual({ porcentaje: 100, cumplida: true, faltanCentavos: 0 });
+    expect(avanceDeMeta(2500000, 2000000)).toEqual({ porcentaje: 100, cumplida: true, faltanCentavos: 0 });
+    expect(avanceDeMeta(0, 2000000).porcentaje).toBe(0);
+    expect(avanceDeMeta(-12000, 2000000)).toEqual({ porcentaje: 0, cumplida: false, faltanCentavos: 2000000 });
+  });
+  it("los textos", () => {
+    expect(textoAvanceMeta(1240000, 2000000)).toBe("62 % de la meta de $20,000.00");
+    expect(textoAvanceMeta(2000000, 2000000)).toBe("Llegaron a la meta de $20,000.00");
+    expect(textoAvanceMeta(-12000, 2000000)).toBe("0 % de la meta de $20,000.00");
+    expect(textoFaltaMeta(1240000, 2000000)).toBe("Faltan $7,600.00");
+    expect(textoFaltaMeta(2100000, 2000000)).toBeNull();
+    expect(textoMetaCorta(1240000, 2000000)).toBe("meta $20,000.00, 62 %");
+    expect(textoMetaCorta(2000000, 2000000)).toBe("meta cumplida");
   });
 });
 

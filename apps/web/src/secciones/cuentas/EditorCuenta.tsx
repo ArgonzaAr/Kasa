@@ -36,6 +36,9 @@ export function EditorCuenta({ inicial, textoGuardar, alGuardar, alCancelar }:
         onChange={(e) => cambiar({ ultimos4: e.target.value.replace(/\D/g, "").slice(0, 4) })} />
       <Campo etiqueta="Saldo inicial" value={campos.saldoInicial} inputMode="decimal" placeholder="0.00" autoComplete="off"
         onChange={(e) => cambiar({ saldoInicial: e.target.value })} />
+      <Campo etiqueta="Meta (opcional)" value={campos.meta} inputMode="decimal" placeholder="0.00" autoComplete="off"
+        ayuda="Cuánto quieren juntar en esta cuenta, por ejemplo para las vacaciones."
+        onChange={(e) => cambiar({ meta: e.target.value })} />
       <AvisoError mensaje={error} />
       <div className={estilos.acciones}>
         <Boton type="submit" cargando={guardando}>{textoGuardar}</Boton>

@@ -5,6 +5,7 @@ import {
   borradorDeCuenta, claveDia, confirmacionBorrarCuenta, confirmacionBorrarMovimiento, cuentaNueva, LARGO_NOTA_MOVIMIENTO_CUENTA,
   montoDeMovimiento, movimientoDeCuentaNuevo, movimientosDeCuentaPorDia, nombreCuenta, sumarSaldos, textoFechaGasto, textoMovimiento,
   textoSaldoCuenta, validarMovimientoCuenta, type BorradorMovimientoCuenta, type MovimientoCuenta,
+  avanceDeMeta, textoAvanceMeta, textoFaltaMeta, textoMetaCorta,
 } from "@kasa/compartido/dominio";
 import {
   borrarCuenta, borrarMovimientoCuenta, crearCuenta, editarCuenta, nuevoId, registrarMovimientoCuenta,
@@ -44,12 +45,33 @@ function Aviso({ texto }: { texto: string | null }) {
   );
 }
 
-function Saldo({ etiqueta, centavos }: { etiqueta: string; centavos: number }) {
+function Saldo({ etiqueta, centavos, meta = null }: { etiqueta: string; centavos: number; meta?: number | null }) {
   const { colores } = useTema();
   return (
-    <View accessible style={{ padding: espacio.l, borderRadius: radio.tarjeta, borderWidth: 1, borderColor: colores.borde }}>
-      <Text style={{ fontFamily: fuente.seminegrita, fontSize: 15, color: colores.secundario }}>{etiqueta}</Text>
-      <Text adjustsFontSizeToFit numberOfLines={2} style={{ fontFamily: fuente.negrita, fontSize: 36, color: colores.tinta }}>{textoSaldoCuenta(centavos)}</Text>
+    <View style={{ gap: espacio.s, padding: espacio.l, borderRadius: radio.tarjeta, borderWidth: 1, borderColor: colores.borde }}>
+      <View accessible>
+        <Text style={{ fontFamily: fuente.seminegrita, fontSize: 15, color: colores.secundario }}>{etiqueta}</Text>
+        <Text adjustsFontSizeToFit numberOfLines={2} style={{ fontFamily: fuente.negrita, fontSize: 36, color: colores.tinta }}>{textoSaldoCuenta(centavos)}</Text>
+      </View>
+      {meta !== null ? <AvanceMeta saldo={centavos} meta={meta} /> : null}
+    </View>
+  );
+}
+
+/** La barra de la meta (SPEC 23): el avance se dice con texto y la barra lo repite. Igual que en web. */
+function AvanceMeta({ saldo, meta }: { saldo: number; meta: number }) {
+  const { colores } = useTema();
+  const texto = textoAvanceMeta(saldo, meta);
+  const falta = textoFaltaMeta(saldo, meta);
+  const { porcentaje } = avanceDeMeta(saldo, meta);
+  return (
+    <View style={{ gap: 6 }}>
+      <View accessible accessibilityRole="progressbar" accessibilityLabel={texto} accessibilityValue={{ min: 0, max: 100, now: porcentaje }}
+        style={{ height: 14, borderRadius: 7, overflow: "hidden", backgroundColor: colores.azulClaro }}>
+        <View style={{ height: 14, borderRadius: 7, width: `${porcentaje}%`, backgroundColor: colores.marca }} />
+      </View>
+      <Text style={{ fontFamily: fuente.normal, fontSize: 14, color: colores.secundario }}>{texto}</Text>
+      {falta ? <Text style={{ fontFamily: fuente.normal, fontSize: 14, color: colores.secundario }}>{falta}</Text> : null}
     </View>
   );
 }
@@ -79,14 +101,16 @@ export function VerCuentas() {
         <>
           <Saldo etiqueta="Total de las cuentas" centavos={sumarSaldos(leido.saldos)} />
           {leido.cuentas.map((c) => {
-            const saldo = textoSaldoCuenta(leido.saldos.get(c.id) ?? 0);
+            const centavos = leido.saldos.get(c.id) ?? 0;
+            const saldo = textoSaldoCuenta(centavos);
+            const detalle = [c.banco, c.metaCentavos !== null ? textoMetaCorta(centavos, c.metaCentavos) : null].filter(Boolean).join(" · ");
             return (
-              <Pressable key={c.id} accessibilityRole="button" accessibilityLabel={`${nombreCuenta(c)}. ${saldo}`} onPress={() => irA(`/finanzas/cuentas/${c.id}`)}
+              <Pressable key={c.id} accessibilityRole="button" accessibilityLabel={[nombreCuenta(c), saldo, detalle].filter(Boolean).join(". ")} onPress={() => irA(`/finanzas/cuentas/${c.id}`)}
                 style={({ pressed }) => ({ flexDirection: "row", alignItems: "center", gap: espacio.m, minHeight: 64, paddingHorizontal: espacio.m,
                   borderRadius: radio.tarjeta, backgroundColor: pressed ? colores.azulClaro : colores.superficie })}>
                 <View style={{ flex: 1 }}>
                   <Text style={{ fontFamily: fuente.seminegrita, fontSize: 17, color: colores.tinta }}>{nombreCuenta(c)}</Text>
-                  {c.banco ? <Text style={{ fontFamily: fuente.normal, fontSize: 14, color: colores.secundario }}>{c.banco}</Text> : null}
+                  {detalle ? <Text style={{ fontFamily: fuente.normal, fontSize: 14, color: colores.secundario }}>{detalle}</Text> : null}
                 </View>
                 <Text style={{ fontFamily: fuente.seminegrita, fontSize: 17, color: colores.tinta }}>{saldo}</Text>
               </Pressable>
@@ -179,7 +203,7 @@ function Cuenta({ id, familiaId }: { id: string; familiaId: string }) {
       refrescar={{ activo: actualizando, alRefrescar: () => void (async () => { setActualizando(true); await recargar(); setActualizando(false); })() }}>
       <Aviso texto={aviso} />
       {error ? <BannerError mensaje={error} alReintentar={() => void recargar()} /> : null}
-      <Saldo etiqueta="Saldo actual" centavos={saldo} />
+      <Saldo etiqueta="Saldo actual" centavos={saldo} meta={cuenta.metaCentavos} />
       <View style={{ gap: espacio.s }}>
         <Boton texto="Depósito" alPresionar={() => irA(`/finanzas/cuentas/${cuenta.id}/movimiento?tipo=deposito`)} />
         <Boton texto="Retiro" variante="secundario" alPresionar={() => irA(`/finanzas/cuentas/${cuenta.id}/movimiento?tipo=retiro`)} />
@@ -332,9 +356,11 @@ export function TarjetaCuentas({ familiaId, vuelta }: { familiaId: string; vuelt
           <Text style={{ fontFamily: fuente.seminegrita, fontSize: 16, color: colores.marcaTexto }}>Ver todo</Text>
         </Pressable>
       </View>
-      {leido.cuentas.map((c) => (
-        <Text key={c.id} style={{ fontFamily: fuente.normal, fontSize: 17, color: colores.tinta }}>{nombreCuenta(c)}: {textoSaldoCuenta(leido.saldos.get(c.id) ?? 0)}</Text>
-      ))}
+      {leido.cuentas.map((c) => {
+        const saldo = leido.saldos.get(c.id) ?? 0;
+        const meta = c.metaCentavos !== null ? `, ${textoMetaCorta(saldo, c.metaCentavos)}` : "";
+        return <Text key={c.id} style={{ fontFamily: fuente.normal, fontSize: 17, color: colores.tinta }}>{nombreCuenta(c)}: {textoSaldoCuenta(saldo)}{meta}</Text>;
+      })}
     </View>
   );
 }

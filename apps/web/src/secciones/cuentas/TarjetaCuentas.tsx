@@ -1,7 +1,7 @@
 "use client";
 import { useEffect, useRef } from "react";
 import Link from "next/link";
-import { nombreCuenta, textoSaldoCuenta } from "@kasa/compartido/dominio";
+import { nombreCuenta, textoMetaCorta, textoSaldoCuenta } from "@kasa/compartido/dominio";
 import { BannerError } from "@/componentes/Estados";
 import f from "../finanzas/finanzas.module.css";
 import s from "../saldos/saldos.module.css";
@@ -29,7 +29,11 @@ export function TarjetaCuentas({ familiaId, vuelta }: { familiaId: string; vuelt
         <Link className={s.verTodo} href="/finanzas/cuentas">Ver todo</Link>
       </div>
       <ul className={s.listaCorta}>
-        {leido.cuentas.map((c) => <li key={c.id}>{nombreCuenta(c)}: {textoSaldoCuenta(leido.saldos.get(c.id) ?? 0)}</li>)}
+        {leido.cuentas.map((c) => {
+          const saldo = leido.saldos.get(c.id) ?? 0;
+          const meta = c.metaCentavos !== null ? `, ${textoMetaCorta(saldo, c.metaCentavos)}` : "";
+          return <li key={c.id}>{nombreCuenta(c)}: {textoSaldoCuenta(saldo)}{meta}</li>;
+        })}
       </ul>
     </section>
   );

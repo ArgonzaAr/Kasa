@@ -5,6 +5,7 @@ import { useParams, useRouter } from "next/navigation";
 import {
   borradorDeCuenta, confirmacionBorrarCuenta, confirmacionBorrarMovimiento, montoDeMovimiento, movimientosDeCuentaPorDia, nombreCuenta,
   textoFechaGasto, textoMovimiento, textoSaldoCuenta, type MovimientoCuenta,
+  avanceDeMeta, textoAvanceMeta, textoFaltaMeta,
 } from "@kasa/compartido/dominio";
 import { borrarCuenta, borrarMovimientoCuenta, editarCuenta } from "@kasa/compartido/datos";
 import { AvisoError, Boton, estilos } from "@/componentes/Formulario";
@@ -13,6 +14,7 @@ import { supabase } from "@/lib/supabase";
 import { useHoy } from "@/secciones/calendario/datos";
 import f from "../finanzas/finanzas.module.css";
 import s from "../saldos/saldos.module.css";
+import m from "./cuentas.module.css";
 import { dejarAviso, tomarAviso, useAdulto, useCuenta } from "./datos";
 import { EditorCuenta } from "./EditorCuenta";
 
@@ -102,6 +104,7 @@ function Contenido({ id, familiaId }: { id: string; familiaId: string }) {
       <section className={s.tarjeta} aria-label="Saldo actual">
         <p className={f.ayuda}>Saldo actual</p>
         <p className={f.titulo}>{textoSaldoCuenta(saldo)}</p>
+        {cuenta.metaCentavos !== null ? <AvanceMeta saldo={saldo} meta={cuenta.metaCentavos} /> : null}
       </section>
       <nav className={f.acciones} aria-label="Registrar un movimiento">
         <Link className={f.nuevo} href={`/finanzas/cuentas/${cuenta.id}/movimiento?tipo=deposito`}>Depósito</Link>
@@ -140,6 +143,21 @@ function Contenido({ id, familiaId }: { id: string; familiaId: string }) {
         <Boton type="button" onClick={() => setEditando(true)}>Editar cuenta</Boton>
         <Boton type="button" secundario className={estilos.peligro} disabled={ocupado} onClick={borrarLaCuenta}>Borrar cuenta</Boton>
       </div>
+    </div>
+  );
+}
+
+/** La barra de la meta (SPEC 23): el avance se dice con texto y la barra lo repite. */
+function AvanceMeta({ saldo, meta }: { saldo: number; meta: number }) {
+  const texto = textoAvanceMeta(saldo, meta);
+  const falta = textoFaltaMeta(saldo, meta);
+  return (
+    <div className={m.meta}>
+      <div className={m.barra} role="img" aria-label={texto}>
+        <span style={{ width: `${avanceDeMeta(saldo, meta).porcentaje}%` }} />
+      </div>
+      <p className={m.texto}>{texto}</p>
+      {falta ? <p className={f.ayuda}>{falta}</p> : null}
     </div>
   );
 }

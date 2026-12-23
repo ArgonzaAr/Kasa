@@ -14,6 +14,8 @@ export interface CuentaCompartida {
   banco: string | null;
   ultimos4: string | null;
   saldoInicialCentavos: number;
+  /** Cuánto quieren juntar en la cuenta (SPEC 23), o null sin meta. */
+  metaCentavos: number | null;
   moneda: Moneda;
 }
 
@@ -36,6 +38,8 @@ export interface BorradorCuenta {
   banco: string;
   ultimos4: string;
   saldoInicial: string;
+  /** Vacío: sin meta. */
+  meta: string;
 }
 
 export interface BorradorMovimientoCuenta {
@@ -53,10 +57,11 @@ export const LARGO_NOTA_MOVIMIENTO_CUENTA = 200;
 /** Cuentas y movimientos son de adultos; un Menor no los ve. */
 export const puedeVerCuentas = (rol: Rol | null | undefined): boolean => esAdulto(rol);
 
-export const cuentaNueva = (): BorradorCuenta => ({ nombre: "", banco: "", ultimos4: "", saldoInicial: "" });
+export const cuentaNueva = (): BorradorCuenta => ({ nombre: "", banco: "", ultimos4: "", saldoInicial: "", meta: "" });
 
 export const borradorDeCuenta = (c: CuentaCompartida): BorradorCuenta => ({
   nombre: c.nombre, banco: c.banco ?? "", ultimos4: c.ultimos4 ?? "", saldoInicial: (c.saldoInicialCentavos / 100).toFixed(2),
+  meta: c.metaCentavos === null ? "" : (c.metaCentavos / 100).toFixed(2),
 });
 
 /** El problema del formulario de cuenta en español, o null. Nunca se aceptan más de 4 dígitos (RF-34). */
@@ -70,6 +75,12 @@ export function validarCuenta(b: BorradorCuenta): string | null {
     const c = centavosDesdeTexto(b.saldoInicial);
     if (c === null) return "Escribe el saldo con números, por ejemplo 10000 o 2500.50.";
     if (c > MONTO_MAXIMO_CENTAVOS) return "El saldo más grande que se puede registrar es $9,999,999.99.";
+  }
+  if (b.meta.trim()) {
+    const c = centavosDesdeTexto(b.meta);
+    if (c === null) return "Escribe la meta con números, por ejemplo 20000.";
+    if (c === 0) return "La meta debe ser mayor a cero. Para no tener meta, deja el campo vacío.";
+    if (c > MONTO_MAXIMO_CENTAVOS) return "La meta más grande que se puede registrar es $9,999,999.99.";
   }
   return null;
 }
@@ -149,3 +160,37 @@ export const confirmacionBorrarMovimiento = (m: Pick<MovimientoCuenta, "tipo" | 
 
 /** Lo que dice el detalle de un gasto pagado desde una cuenta. */
 export const textoPagadoDesde = (c: Pick<CuentaCompartida, "nombre" | "ultimos4">): string => `Pagado desde ${nombreCuenta(c)}`;
+
+export interface AvanceMeta {
+  /** De 0 a 100, redondeado hacia abajo: 100 solo al llegar. */
+  porcentaje: number;
+  cumplida: boolean;
+  /** Lo que falta para llegar; 0 si ya llegaron. */
+  faltanCentavos: number;
+}
+
+/** Cuánto lleva una cuenta de su meta (SPEC 23). El avance es el saldo (RN-13). */
+export function avanceDeMeta(saldoCentavos: number, metaCentavos: number): AvanceMeta {
+  const cumplida = saldoCentavos >= metaCentavos;
+  const porcentaje = cumplida ? 100 : Math.max(0, Math.floor((saldoCentavos * 100) / metaCentavos));
+  return { porcentaje, cumplida, faltanCentavos: cumplida ? 0 : metaCentavos - Math.max(0, saldoCentavos) };
+}
+
+/** "62 % de la meta de $20,000.00" o "Llegaron a la meta de $20,000.00"; también nombra la barra. */
+export function textoAvanceMeta(saldoCentavos: number, metaCentavos: number): string {
+  const meta = formatear(dinero(metaCentavos));
+  const a = avanceDeMeta(saldoCentavos, metaCentavos);
+  return a.cumplida ? `Llegaron a la meta de ${meta}` : `${a.porcentaje} % de la meta de ${meta}`;
+}
+
+/** "Faltan $7,600.00", o null si ya llegaron. */
+export function textoFaltaMeta(saldoCentavos: number, metaCentavos: number): string | null {
+  const a = avanceDeMeta(saldoCentavos, metaCentavos);
+  return a.cumplida ? null : `Faltan ${formatear(dinero(a.faltanCentavos))}`;
+}
+
+/** Lo que agrega el renglón de una cuenta con meta: "meta $20,000.00, 62 %" o "meta cumplida". */
+export function textoMetaCorta(saldoCentavos: number, metaCentavos: number): string {
+  const a = avanceDeMeta(saldoCentavos, metaCentavos);
+  return a.cumplida ? "meta cumplida" : `meta ${formatear(dinero(metaCentavos))}, ${a.porcentaje} %`;
+}

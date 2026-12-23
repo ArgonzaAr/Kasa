@@ -1,0 +1,24 @@
+/* Meta de una cuenta compartida (SPEC 23): barra de 14, radio 7, fondo azul claro y avance en marca. */
+.meta {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-top: 8px;
+}
+.barra {
+  height: 14px;
+  border-radius: 7px;
+  background: var(--kasa-azul-claro);
+  overflow: hidden;
+}
+.barra > span {
+  display: block;
+  height: 100%;
+  border-radius: 7px;
+  background: var(--kasa-marca);
+}
+.texto {
+  margin: 0;
+  font-size: 14px;
+  color: var(--kasa-secundario);
+}

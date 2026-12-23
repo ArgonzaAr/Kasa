@@ -1,7 +1,7 @@
 "use client";
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { nombreCuenta, sumarSaldos, textoSaldoCuenta } from "@kasa/compartido/dominio";
+import { nombreCuenta, sumarSaldos, textoMetaCorta, textoSaldoCuenta } from "@kasa/compartido/dominio";
 import { BannerError, Esqueleto, EstadoVacio } from "@/componentes/Estados";
 import { Icono } from "@/componentes/Icono";
 import f from "../finanzas/finanzas.module.css";
@@ -57,7 +57,11 @@ function Contenido({ familiaId }: { familiaId: string }) {
                 <Link className={`${s.fila} ${s.filaEnlace}`} href={`/finanzas/cuentas/${c.id}`}>
                   <span className={s.filaTexto}>
                     <span className={s.filaTitulo}>{nombreCuenta(c)}</span>
-                    {c.banco ? <span className={s.filaDetalle}>{c.banco}</span> : null}
+                    {c.banco || c.metaCentavos !== null ? (
+                      <span className={s.filaDetalle}>
+                        {[c.banco, c.metaCentavos !== null ? textoMetaCorta(leido.saldos.get(c.id) ?? 0, c.metaCentavos) : null].filter(Boolean).join(" · ")}
+                      </span>
+                    ) : null}
                   </span>
                   <span className={f.monto}>{textoSaldoCuenta(leido.saldos.get(c.id) ?? 0)}</span>
                 </Link>
