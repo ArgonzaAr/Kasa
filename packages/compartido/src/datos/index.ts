@@ -11,3 +11,4 @@ export * from "./compras";
 export * from "./cuentas";
 export * from "./porPagar";
 export * from "./dineroMenor";
+export * from "./buscador";

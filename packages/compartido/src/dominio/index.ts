@@ -17,3 +17,4 @@ export * from "./cuentas";
 export * from "./porPagar";
 export * from "./dineroMenor";
 export * from "./agregarRapido";
+export * from "./buscador";
