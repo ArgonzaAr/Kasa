@@ -2,7 +2,7 @@
 import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { esAdmin, nombreRol, type Rol } from "@kasa/compartido/dominio";
+import { esAdmin, nombreRol, textoSeUnio, type Rol } from "@kasa/compartido/dominio";
 import { cambiarRol, gestionarMenor, listarIntegrantes, quitarIntegrante, type Integrante } from "@kasa/compartido/datos";
 import { AvisoError, Boton, Pagina, estilos } from "@/componentes/Formulario";
 import { Avatar } from "@/componentes/Avatar";
@@ -82,7 +82,7 @@ export default function MiFamilia() {
           const puede = admin || i.id === yo;
           return (
             <div key={i.id}>
-              <Fila titulo={i.id === yo ? `${i.nombre} (tú)` : i.nombre} detalle={nombreRol[i.rol]}
+              <Fila titulo={i.id === yo ? `${i.nombre} (tú)` : i.nombre} detalle={`${nombreRol[i.rol]}. ${textoSeUnio(i.desde)}`}
                 izquierda={<Avatar nombre={i.nombre} color={i.color} fotoRuta={i.fotoRuta} />}
                 alPresionar={puede ? () => setAbierto(abierto === i.id ? null : i.id) : undefined} />
               {abierto === i.id ? acciones(i) : null}
@@ -95,6 +95,7 @@ export default function MiFamilia() {
         <div className={estilos.acciones}>
           <Link className={estilos.boton} style={centrado} href="/familia/invitar">Invitar a alguien</Link>
           <Link className={estilos.secundario} style={centrado} href="/familia/agregar-menor">Agregar a un Menor</Link>
+          <p className={estilos.ayuda}>Los menores (desde unos 12 años) usan agenda, listas y recordatorios. En dinero solo ven lo suyo: su gasto diario y sus compras.</p>
         </div>
       ) : null}
       <div className={estilos.acciones}>

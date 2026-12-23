@@ -26,7 +26,7 @@ export default function Entrar() {
   }
 
   return (
-    <Pagina titulo="Hola de nuevo" subtitulo="Entra con tu correo. Si eres Menor, con tu usuario.">
+    <Pagina titulo="Qué gusto verte" subtitulo="Entra con tu correo o con tu usuario si tu cuenta es de menor.">
       <form onSubmit={enviar} noValidate className={estilos.campos}>
         <Campo etiqueta="Correo o usuario" value={usuario} onChange={(e) => setUsuario(e.target.value)} autoComplete="username" />
         <Campo etiqueta="Contraseña" type="password" value={contrasena} onChange={(e) => setContrasena(e.target.value)} autoComplete="current-password" />

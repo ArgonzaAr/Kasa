@@ -1,0 +1,144 @@
+/* Familia y ajustes (SPEC 21): Integrantes, Mi perfil y Ajustes lado a lado. */
+.pagina {
+  width: 100%;
+  max-width: 1120px;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+.rol {
+  color: var(--kasa-secundario);
+}
+.secciones {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(340px, 100%), 1fr));
+  gap: 20px;
+  align-items: start;
+}
+.seccion {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  min-width: 0;
+  padding: 20px;
+  border: 1.5px solid var(--kasa-borde);
+  border-radius: 22px;
+}
+.seccionSuperficie {
+  composes: seccion;
+  border-color: transparent;
+  background: var(--kasa-superficie);
+}
+.titulo {
+  font-size: 19px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+.integrantes {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+}
+.integrante {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 8px 0;
+  border-bottom: 1px solid var(--kasa-borde);
+}
+.integranteTexto {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.nombre {
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+.detalle {
+  color: var(--kasa-secundario);
+  font-size: 14px;
+}
+/* El rol en una etiqueta: lleva la palabra, no solo el color. */
+.etiqueta {
+  flex: none;
+  padding: 5px 12px;
+  border-radius: 999px;
+  background: var(--kasa-azul-claro);
+  color: var(--kasa-marca-texto);
+  font-size: 13px;
+  font-weight: 600;
+}
+.botones {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.principal,
+.secundario {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 46px;
+  padding: 0 18px;
+  border-radius: 14px;
+  font: inherit;
+  font-size: 15px;
+  font-weight: 700;
+  text-decoration: none;
+  cursor: pointer;
+}
+.principal {
+  border: 0;
+  background: var(--kasa-marca);
+  color: var(--kasa-sobre-marca);
+}
+.principal:hover {
+  background: var(--kasa-marca-presionada);
+}
+.secundario {
+  border: 1.5px solid var(--kasa-borde);
+  background: var(--kasa-fondo);
+  color: var(--kasa-tinta);
+  font-weight: 600;
+}
+.secundario:hover {
+  background: var(--kasa-superficie);
+}
+.nota {
+  color: var(--kasa-secundario);
+  font-size: 14px;
+  line-height: 1.45;
+}
+.yo {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+.ajustes {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+}
+.ajuste {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 48px;
+  border-bottom: 1px solid var(--kasa-borde);
+  color: var(--kasa-tinta);
+  text-decoration: none;
+}
+a.ajuste:hover .ajusteNombre {
+  text-decoration: underline;
+}
+.ajusteNombre {
+  display: flex;
+  flex-direction: column;
+  font-weight: 600;
+}
+.ajusteValor {
+  color: var(--kasa-secundario);
+}

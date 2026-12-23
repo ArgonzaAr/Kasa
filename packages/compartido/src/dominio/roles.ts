@@ -32,3 +32,15 @@ export function permisos(rol: Rol | null | undefined) {
 
 /** Las invitaciones solo ofrecen Miembro o Administrador (supuesto T7). */
 export const ROLES_INVITABLES = ["miembro", "administrador"] as const satisfies readonly Rol[];
+
+/** "Se unió el 4 de diciembre", con el año si no es el actual (SPEC 21). */
+export function textoSeUnio(desde: Date, hoy: Date = new Date()): string {
+  const fecha = desde.toLocaleDateString("es-MX", { day: "numeric", month: "long", ...(desde.getFullYear() !== hoy.getFullYear() ? { year: "numeric" } : {}) });
+  return `Se unió el ${fecha}`;
+}
+
+/** "4 integrantes, roles e invitaciones" o, sin poder invitar, "4 integrantes y sus roles" (SPEC 21). */
+export function textoMiFamilia(integrantes: number, rol: Rol | null | undefined): string {
+  const cuantos = integrantes === 1 ? "1 integrante" : `${integrantes} integrantes`;
+  return permisos(rol).invitar ? `${cuantos}, roles e invitaciones` : `${cuantos} y sus roles`;
+}

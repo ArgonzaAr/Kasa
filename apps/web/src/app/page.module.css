@@ -30,8 +30,12 @@
 }
 
 .lema {
-  color: var(--kasa-secundario);
-  font-size: 18px;
+  max-width: 340px;
+  color: var(--kasa-tinta);
+  font-size: 21px;
+  line-height: 1.3;
+  text-align: center;
+  text-wrap: balance;
   margin-bottom: 24px;
 }
 

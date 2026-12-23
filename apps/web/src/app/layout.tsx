@@ -8,7 +8,7 @@ import { ProveedorCuenta } from "@/lib/cuenta";
 
 export const metadata: Metadata = {
   title: "Kasa",
-  description: "La casa en orden, entre todos.",
+  description: "Lo de la casa, entre todos: la agenda, las listas, las notas y el dinero.",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
