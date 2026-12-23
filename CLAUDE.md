@@ -45,7 +45,7 @@ Variables y ayudas (`conFamilia`, `irA`, `ok`, `correr`, `falloConocido`…) est
 
 ### CI (`.github/workflows/ci.yml`)
 
-Tres trabajos en cada PR: código (typecheck, lint, test, build web, bundle Android), base de datos (`supabase db lint`, `supabase test db` y **diff de `tipos.generados.ts` contra el esquema**: si cambias una migración, corre `pnpm db:types` y súbelo) y flujos e2e. `desplegar-base.yml` aplica migraciones y despliega la función `menores` a kasa-dev al fusionar en `main`. `app-de-prueba.yml` (manual) compila un APK con EAS, perfil `prueba`.
+Tres trabajos en cada PR: código (typecheck, lint, test, build web, bundle Android), base de datos (`supabase db lint`, `supabase test db` y **diff de `tipos.generados.ts` contra el esquema**: si cambias una migración, corre `pnpm db:types` y súbelo) y flujos e2e. `desplegar-base.yml` aplica migraciones y despliega la función `menores` a kasa-dev al fusionar en `main`. `app-de-prueba.yml` (manual) compila un APK con EAS, perfil `prueba` (kasa-dev). Para las tiendas, `app-para-tiendas.yml` (manual, perfil `produccion`, apunta a kasa-prod y se niega si apunta a kasa-dev) y `desplegar-produccion.yml` (manual, solo `main`, ambiente `produccion` de GitHub) para la base; pasos en `docs/lanzamiento.md`. La URL y llave de cada app móvil van en el `env` de su perfil de `eas.json`, que gana sobre `.env.production`.
 
 ## Arquitectura
 
