@@ -1,6 +1,6 @@
 # SPEC 20 — Rediseño 7: Finanzas
 
-> **Estado:** Aprobado (parte del rediseño pedido el 2026-12-22; plan en la SPEC 14)
+> **Estado:** Implementada (criterios cubiertos en CI y probada en un teléfono Android el 2026-12-22; plan en la SPEC 14)
 > **Depende de:** SPEC 14 a 19
 > **Fecha:** 2026-12-22
 > **Objetivo:** Que Finanzas se vea como en el prototipo: la cifra grande con la barra por categoría, las tarjetas de Por pagar, Saldos, Cuentas y Menores lado a lado, y Mío con lo que te queda y cuánto llevas gastado, sin perder lo que aprobaron las SPEC 07 a 13.
@@ -24,12 +24,12 @@ Sin migraciones. En `packages/compartido/dominio`: `barraDeCategorias(totales)` 
 
 ## Criterios de aceptación
 
-- [ ] Con gastos de seis categorías, la barra tiene cinco tramos (el último, "Otras") y la leyenda dice cada monto; con un filtro, la cifra y la barra cambian con él.
-- [ ] Las tarjetas de Por pagar, Saldos, Cuentas y Menores se ven lado a lado en la computadora y una debajo de otra en el teléfono.
-- [ ] En Mío, con $10,000 de ingresos y $7,700 de gastos, se lee "Te quedan $2,300.00" y "$7,700.00 gastado de $10,000.00 que entró".
-- [ ] Un Menor ve "Tus gastos" sin barra por categoría y sin las tarjetas de adultos (SPEC 12).
-- [ ] Todo lo tocable mide al menos 44 × 44 y nada se sale de la pantalla en un teléfono angosto.
-- [ ] `pnpm typecheck`, `pnpm lint`, `pnpm test`, todos los `*.e2e.mjs` y el bundle de Android pasan en CI.
+- [x] Con gastos de seis categorías, la barra tiene cinco tramos (el último, "Otras") y la leyenda dice cada monto; con un filtro, la cifra y la barra cambian con él.
+- [x] Las tarjetas de Por pagar, Saldos, Cuentas y Menores se ven lado a lado en la computadora y una debajo de otra en el teléfono.
+- [x] En Mío, con $10,000 de ingresos y $7,700 de gastos, se lee "Te quedan $2,300.00" y "$7,700.00 gastado de $10,000.00 que entró".
+- [x] Un Menor ve "Tus gastos" sin barra por categoría y sin las tarjetas de adultos (SPEC 12).
+- [x] Todo lo tocable mide al menos 44 × 44 y nada se sale de la pantalla en un teléfono angosto.
+- [x] `pnpm typecheck`, `pnpm lint`, `pnpm test`, todos los `*.e2e.mjs` y el bundle de Android pasan en CI.
 
 ## Decisiones
 

@@ -56,4 +56,5 @@ Reglas del rediseño:
 - **Cifra grande**: "Total del mes" (o "Suma con estos filtros", o "Tus gastos") en grande, cuántos gastos son y, para adultos, una barra por categoría (`barraDeCategorias`: las cuatro de más gasto y "Otras" si hay más de cinco) con su leyenda.
 - **Tarjetas** de Por pagar, Saldos, Cuentas y Menores lado a lado (`.tarjetas`); en el teléfono, una debajo de otra.
 - **Mío**: "Solo tú ves esta parte", lo que te queda en grande, la frase de siempre y "$X gastado de $Y que entró" con su barra (`avanceDelMes`).
+- **Probado en un teléfono Android** el 2026-12-22.
 - **Pendiente**: las metas de las cuentas compartidas, en su propia spec (necesitan migración y tipos generados con Docker).
