@@ -19,7 +19,9 @@ const textos = async (p, nombre) => (await opciones(p, nombre).allInnerTexts()).
 const panelAbierto = async (p) => await campo(p).getAttribute('aria-expanded') === 'true';
 /** Todos los buscadores, también los de las páginas ocultas, vacíos y cerrados. */
 const todosVacios = (p) => p.locator(`input[aria-label="${NOMBRE}"]`).evaluateAll((els) => els.length > 0 && els.every((e) => e.value === '' && e.getAttribute('aria-expanded') === 'false'));
-const mensaje = (p, texto) => p.getByText(texto, { exact: true }).filter({ visible: true });
+// El mensaje sale en el panel y también lo anuncia la región de estado (oculta, pero de 1 × 1).
+const mensaje = (p, texto) => p.locator('p').filter({ hasText: texto }).filter({ visible: true });
+const anunciado = async (p, texto) => (await p.getByRole('status').filter({ hasText: texto }).count()) > 0;
 
 async function buscar(p, texto) {
   await campo(p).fill('');
@@ -97,7 +99,7 @@ await correr('Portal: buscador', async () => {
 
   seccion('Lo que ve cada quien');
   await buscar(ana, 'sorpresa');
-  ok(await pronto(async () => await mensaje(ana, 'Nada coincide con «sorpresa».').count() === 1),
+  ok(await pronto(async () => await mensaje(ana, 'Nada coincide con «sorpresa».').count() === 1 && await anunciado(ana, 'Nada coincide con «sorpresa».')),
     'Ana (Administradora) no encuentra la nota Personal de Luis con la palabra exacta');
   const luis = await entrar(correoLuis, 'casa1234', await contexto(ANCHO));
   await luis.waitForURL('**/inicio');
@@ -120,7 +122,7 @@ await correr('Portal: buscador', async () => {
   await ana.waitForTimeout(800);
   ok(!(await panelAbierto(ana)) && await opciones(ana, 'Notas').count() === 0, 'Con una letra no se busca');
   await buscar(ana, 'zzqxw');
-  ok(await pronto(async () => await mensaje(ana, 'Nada coincide con «zzqxw».').count() === 1), 'Con una palabra que no existe sale "Nada coincide con «…»."');
+  ok(await pronto(async () => await mensaje(ana, 'Nada coincide con «zzqxw».').count() === 1 && await anunciado(ana, 'Nada coincide con «zzqxw».')), 'Con una palabra que no existe sale "Nada coincide con «…»."');
   await buscar(ana, 'cafe');
   await opciones(ana, 'Gastos').first().waitFor();
   await campo(ana).press('Escape');
