@@ -16,6 +16,8 @@ Lo que gana en la compilación es el `env` del perfil de `eas.json`: `@expo/env`
 
 ### 1. Crear kasa-prod
 
+Hecho el 2026-12-23: `froywfkvajljaxsnqiji` (https://froywfkvajljaxsnqiji.supabase.co), ya en `eas.json` y en el ambiente `produccion` de GitHub.
+
 1. En el panel de Supabase, **New project** con el nombre `kasa-prod`, en la misma organización y región que kasa-dev. Guarda la contraseña de la base.
 2. En Settings > API Keys copia la **URL** y la **llave publicable** (`sb_publishable_…`, nunca la secreta) y ponlas en `build.produccion.env` de `apps/movil/eas.json`, en un PR.
 3. En GitHub, Settings > Environments > **New environment** `produccion`, con la variable `SUPABASE_PROJECT_REF` (el id del proyecto, lo que va antes de `.supabase.co`) y el secreto `SUPABASE_DB_PASSWORD`. Ahí mismo puedes activar **Required reviewers** para aprobar cada despliegue.

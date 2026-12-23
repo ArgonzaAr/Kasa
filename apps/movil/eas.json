@@ -18,8 +18,8 @@
       "distribution": "store",
       "autoIncrement": true,
       "env": {
-        "EXPO_PUBLIC_SUPABASE_URL": "PENDIENTE_URL_DE_KASA_PROD",
-        "EXPO_PUBLIC_SUPABASE_KEY": "PENDIENTE_LLAVE_PUBLICABLE_DE_KASA_PROD"
+        "EXPO_PUBLIC_SUPABASE_URL": "https://froywfkvajljaxsnqiji.supabase.co",
+        "EXPO_PUBLIC_SUPABASE_KEY": "sb_publishable_K-5uTC2CL-YwvKeL_MnrDQ_C9NifnmR"
       },
       "android": {
         "buildType": "app-bundle"
