@@ -209,3 +209,20 @@ describe("datos", () => {
     expect(pedidas[0]!.cuerpo).toEqual({ p_familia: "f1", p_hoy: HOY });
   });
 });
+
+describe("Barra del mes por categoría (SPEC 20)", async () => {
+  const { barraDeCategorias } = await import("../src/dominio");
+  const c = (id: string, centavos: number) => ({ id, nombre: id, icono: "mas" as const, centavos });
+  it("cada categoría con su parte del total", () => {
+    expect(barraDeCategorias([c("comida", 7500), c("casa", 2500)]).map((t) => [t.id, t.porcentaje])).toEqual([["comida", 75], ["casa", 25]]);
+  });
+  it("con más de cinco, las demás van juntas en Otras", () => {
+    const tramos = barraDeCategorias([c("a", 600), c("b", 500), c("c", 400), c("d", 300), c("e", 100), c("f", 100)]);
+    expect(tramos.map((t) => t.id)).toEqual(["a", "b", "c", "d", "otras"]);
+    expect(tramos.at(-1)).toMatchObject({ nombre: "Otras", centavos: 200 });
+    expect(tramos.reduce((s, t) => s + t.porcentaje, 0)).toBeCloseTo(100);
+  });
+  it("sin gastos, sin barra", () => {
+    expect(barraDeCategorias([])).toEqual([]);
+  });
+});

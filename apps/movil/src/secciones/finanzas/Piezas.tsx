@@ -2,7 +2,7 @@ import { useState } from "react";
 import { Pressable, ScrollView, Text, View } from "react-native";
 import { dinero, formatear } from "@kasa/compartido/dinero";
 import {
-  detalleGasto, hayFiltros, iconoCategoria, nombreCategoria, opcionesFiltro, SIN_FILTROS, sumarGastos, textoDividido, totalesPorCategoria,
+  barraDeCategorias, detalleGasto, hayFiltros, iconoCategoria, nombreCategoria, opcionesFiltro, SIN_FILTROS, sumarGastos, textoDividido, totalesPorCategoria,
   type Categoria, type FiltroGastos, type Gasto,
 } from "@kasa/compartido/dominio";
 import type { Persona } from "@kasa/compartido/datos";
@@ -35,31 +35,43 @@ export function FilaGasto({ gasto, yo, categorias, personas, alPresionar }:
   );
 }
 
-/** La suma de los gastos que se ven y, para los adultos, cuánto se fue en cada categoría. La barra repite lo que ya dice el texto. */
+/**
+ * La cifra grande del mes (SPEC 20): la suma de los gastos que se ven y, para los adultos, una
+ * barra con un tramo por categoría y su leyenda. La barra repite lo que ya dice la leyenda. Igual que en web.
+ */
 export function ResumenMes({ etiqueta, gastos, categorias, conCategorias }:
   { etiqueta: string; gastos: Gasto[]; categorias: Categoria[]; conCategorias: boolean }) {
   const { colores } = useTema();
   const total = sumarGastos(gastos);
+  const tramos = conCategorias ? barraDeCategorias(totalesPorCategoria(gastos, categorias)) : [];
+  // De la categoría de más gasto a "Otras"; siempre van con su nombre en la leyenda.
+  const tonos = [colores.tinta, colores.marca, colores.azulMedio, colores.secundario, colores.borde];
   return (
-    <View style={{ gap: espacio.l }}>
-      <View accessible>
+    <View style={{ gap: espacio.xl, paddingVertical: 24, paddingHorizontal: espacio.xl, borderRadius: radio.seccionGrande, backgroundColor: colores.superficie }}>
+      <View accessible style={{ gap: espacio.xs }}>
         <Text style={{ fontFamily: familia.seminegrita, fontSize: 16, color: colores.secundario }}>{etiqueta}</Text>
-        <Text adjustsFontSizeToFit numberOfLines={1} style={{ fontFamily: familia.negrita, fontSize: 48, letterSpacing: -1.9, color: colores.tinta }}>
+        <Text adjustsFontSizeToFit numberOfLines={1} style={{ fontFamily: familia.negrita, fontSize: 52, letterSpacing: -2, color: colores.tinta }}>
           {formatear(dinero(total))}
         </Text>
+        <Text style={{ fontFamily: familia.normal, fontSize: 17, color: colores.secundario }}>{gastos.length === 1 ? "1 gasto" : `${gastos.length} gastos`}</Text>
       </View>
-      {conCategorias ? totalesPorCategoria(gastos, categorias).map((c) => (
-        <View key={c.id} accessible style={{ gap: 6 }}>
-          <View style={{ flexDirection: "row", alignItems: "center", gap: espacio.s }}>
-            <Icono nombre={c.icono} color={colores.tinta} tamano={20} />
-            <Text style={{ flex: 1, fontFamily: familia.normal, fontSize: 16, color: colores.tinta }}>{c.nombre}</Text>
-            <Text style={{ fontFamily: familia.seminegrita, fontSize: 16, color: colores.tinta }}>{formatear(dinero(c.centavos))}</Text>
+      {tramos.length ? (
+        <View style={{ gap: espacio.m }}>
+          <View importantForAccessibility="no-hide-descendants" accessibilityElementsHidden
+            style={{ flexDirection: "row", gap: 3, height: 20, borderRadius: 10, overflow: "hidden" }}>
+            {tramos.map((t, i) => <View key={t.id} style={{ width: `${t.porcentaje}%`, minWidth: 4, backgroundColor: tonos[i] }} />)}
           </View>
-          <View style={{ height: 10, borderRadius: 10, backgroundColor: colores.azulClaro, overflow: "hidden" }}>
-            <View style={{ height: 10, minWidth: 4, borderRadius: 10, width: `${(c.centavos / total) * 100}%`, backgroundColor: colores.marca }} />
-          </View>
+          {tramos.map((t, i) => (
+            <View key={t.id} accessible accessibilityLabel={`${t.nombre}: ${formatear(dinero(t.centavos))}`}
+              style={{ flexDirection: "row", alignItems: "center", gap: espacio.s }}>
+              <View style={{ width: 12, height: 12, borderRadius: 4, backgroundColor: tonos[i] }} />
+              <Icono nombre={t.icono} color={colores.tinta} tamano={18} />
+              <Text style={{ flex: 1, fontFamily: familia.normal, fontSize: 16, color: colores.tinta }}>{t.nombre}</Text>
+              <Text style={{ fontFamily: familia.negrita, fontSize: 16, color: colores.tinta }}>{formatear(dinero(t.centavos))}</Text>
+            </View>
+          ))}
         </View>
-      )) : null}
+      ) : null}
     </View>
   );
 }

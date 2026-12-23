@@ -131,3 +131,9 @@ export function textoDiferencia(centavos: number): string {
   const monto = formatear(dinero(Math.abs(centavos)));
   return centavos > 0 ? `Te quedan ${monto}` : `Gastaste ${monto} más de lo que entró`;
 }
+
+/** Qué parte de lo que entró ya se gastó, de 0 a 100 (SPEC 20); null si no entró nada. */
+export function avanceDelMes(r: Pick<ResumenPersonal, "ingresosCentavos" | "gastosCentavos">): number | null {
+  if (r.ingresosCentavos <= 0) return null;
+  return Math.min(100, (r.gastosCentavos / r.ingresosCentavos) * 100);
+}

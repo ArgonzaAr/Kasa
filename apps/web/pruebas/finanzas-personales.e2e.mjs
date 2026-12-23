@@ -73,6 +73,8 @@ await correr('Portal: finanzas personales', async () => {
   await registrar(luis, { tipo: 'Ingreso', monto: '10,000', categoria: 'Sueldo' });
   await registrar(luis, { monto: '7000', categoria: 'Comida', nota: 'Cena con Beto' });
   ok(await ve(luis, 'Te quedan $2,300.00') && await ve(luis, '$10,000.00') && await ve(luis, '$7,700.00'), 'Ingresos $10,000, gastos $7,700 y "Te quedan $2,300.00"');
+  ok(await ve(luis, '$7,700.00 gastado de $10,000.00 que entró') && await ve(luis, 'Solo tú ves esta parte'),
+    'Mío dice cuánto de lo que entró ya se gastó y que solo tú lo ves (SPEC 20)');
   ok(await pronto(async () => /Gasto\. Cena con Beto/.test(await fila(luis, /Cena con Beto/).innerText())), 'Cada fila dice si es gasto o ingreso, y su nota');
   await luis.screenshot({ path: join(SALIDA, 'finanzas-personales.png') });
 

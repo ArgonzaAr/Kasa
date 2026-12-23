@@ -212,3 +212,24 @@ export function detalleGasto(g: Gasto, yo: string, personas: ReadonlyMap<string,
     g.nota,
   ].filter(Boolean).join(". ");
 }
+
+/** Un tramo de la barra del mes (SPEC 20): una categoría, o "Otras" con lo que no cupo. */
+export interface TramoCategoria extends TotalCategoria {
+  /** Qué parte del total es, de 0 a 100. */
+  porcentaje: number;
+}
+
+/**
+ * La barra del mes por categoría (SPEC 20): las de más gasto y, si hay más de `maximo`, las
+ * demás juntas en "Otras". Los porcentajes suman 100 (salvo redondeo); sin gastos, vacía.
+ */
+export function barraDeCategorias(totales: readonly TotalCategoria[], maximo = 5): TramoCategoria[] {
+  const total = totales.reduce((t, c) => t + c.centavos, 0);
+  if (total <= 0) return [];
+  const visibles = totales.length > maximo ? totales.slice(0, maximo - 1) : [...totales];
+  const resto = totales.slice(visibles.length);
+  const tramos: TotalCategoria[] = resto.length
+    ? [...visibles, { id: "otras", nombre: "Otras", icono: "mas", centavos: resto.reduce((t, c) => t + c.centavos, 0) }]
+    : visibles;
+  return tramos.map((c) => ({ ...c, porcentaje: (c.centavos / total) * 100 }));
+}
