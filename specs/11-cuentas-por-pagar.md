@@ -1,6 +1,6 @@
 # SPEC 11 — Cuentas por pagar, sus avisos y su bloque en Inicio
 
-> **Estado:** Implementado (falta la prueba en un teléfono)
+> **Estado:** Implementado (probado en un teléfono Android el 2026-12-23)
 > **Depende de:** SPEC 10 (cuentas compartidas), para registrar desde qué cuenta se pagó
 > **Fecha:** 2026-12-22
 > **Objetivo:** Que la familia anote lo que tiene que pagar (luz, renta, colegiatura), le llegue un aviso antes de la fecha, vea en Inicio lo que vence pronto, y al pagarlo se registre el gasto sin escribirlo de nuevo.

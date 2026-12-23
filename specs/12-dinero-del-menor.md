@@ -1,6 +1,6 @@
 # SPEC 12 — Dinero del Menor: domingo y saldo
 
-> **Estado:** Implementado (falta la prueba en un teléfono)
+> **Estado:** Implementado (probado en un teléfono Android el 2026-12-23)
 > **Depende de:** SPEC 07 (gastos), fusionada; se aplica después de la 11 para no cruzar cambios
 > **Fecha:** 2026-12-22
 > **Objetivo:** Que los adultos le den dinero a un Menor (domingo, gasto diario) y que el Menor vea cuánto le queda, bajando con lo que él registra, en web y móvil.

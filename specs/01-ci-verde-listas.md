@@ -58,16 +58,16 @@ Esta spec no introduce estructuras de datos nuevas ni migraciones. `tipos.genera
 
 ## Criterios de aceptación
 
-- [ ] El trabajo "Base de datos (migraciones y pruebas de permisos)" del PR #16 termina en verde.
-- [ ] `06_listas.test.sql` corre todas las pruebas de su `plan()`, sin `Bad plan`.
-- [ ] `06_listas.test.sql` no contiene `with … as (update` ni `with … as (delete` dentro de una expresión.
-- [ ] Las pruebas "Sofía no edita la lista personal de Luis", "no borra artículos de la lista personal de Luis" y "Ana no borra listas personales ajenas" siguen existiendo y comprueban sin RLS que nada cambió.
-- [ ] `correoDe('Sofía')` devuelve un correo sin `í`, y Auth local lo acepta.
-- [ ] El trabajo "Flujos de punta a punta (portal y Supabase local)" del PR #16 termina en verde.
-- [ ] El log de CI muestra `✓ Listas abre su página, queda como actual y ya no dice "llega pronto"`.
-- [ ] El log de CI muestra `listas.e2e.mjs` completo hasta su última sección, sin `La prueba se detuvo`.
-- [ ] El trabajo "Código (tipos, lint, pruebas y build web)" sigue en verde.
-- [ ] No hay migraciones nuevas ni cambios en `tipos.generados.ts`.
+- [x] El trabajo "Base de datos (migraciones y pruebas de permisos)" del PR #16 termina en verde.
+- [x] `06_listas.test.sql` corre todas las pruebas de su `plan()`, sin `Bad plan`.
+- [x] `06_listas.test.sql` no contiene `with … as (update` ni `with … as (delete` dentro de una expresión.
+- [x] Las pruebas "Sofía no edita la lista personal de Luis", "no borra artículos de la lista personal de Luis" y "Ana no borra listas personales ajenas" siguen existiendo y comprueban sin RLS que nada cambió.
+- [x] `correoDe('Sofía')` devuelve un correo sin `í`, y Auth local lo acepta.
+- [x] El trabajo "Flujos de punta a punta (portal y Supabase local)" del PR #16 termina en verde.
+- [x] El log de CI muestra `✓ Listas abre su página, queda como actual y ya no dice "llega pronto"`.
+- [x] El log de CI muestra `listas.e2e.mjs` completo hasta su última sección, sin `La prueba se detuvo`.
+- [x] El trabajo "Código (tipos, lint, pruebas y build web)" sigue en verde.
+- [x] No hay migraciones nuevas ni cambios en `tipos.generados.ts`.
 
 ## Decisiones
 

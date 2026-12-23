@@ -1,6 +1,6 @@
 # SPEC 09 — Registrar la compra de una lista como gasto
 
-> **Estado:** Implementado (falta la prueba en un teléfono)
+> **Estado:** Implementado (probado en un teléfono Android el 2026-12-23)
 > **Depende de:** SPEC 07 (gastos de la casa) y SPEC 08 (dividir), ya fusionadas en `main`
 > **Fecha:** 2026-12-21
 > **Objetivo:** Que al terminar el súper, quien pagó registre el total de lo tachado como gasto de la casa desde la misma lista, sin volver a escribir el monto, y que esos artículos no se cuenten dos veces.

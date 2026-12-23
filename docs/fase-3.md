@@ -125,11 +125,7 @@ Cada sección tiene sus carpetas y su punto para conectar el +, así que dos per
   - **Guardar un evento es un solo viaje**: la RPC `guardar_evento` crea o edita el evento y guarda, cambia o quita mi recordatorio en una transacción, con los permisos de quien llama. El id del evento nuevo lo pone la app, así que reintentar no duplica. Hay un recordatorio por persona y evento (índice único).
 - **Pruebas**: `supabase/tests/database/09_guardar_evento.test.sql`, `packages/compartido/test/limite.test.ts` y las de `calendario.test.ts`. `calendario.e2e.mjs` sigue cubriendo crear, editar, el recordatorio y "Ninguno".
 
-## Sin probar
+## Probado en el teléfono
 
-- La app móvil solo se revisó con tipos y con el bundle de Android de CI (`expo export`); falta probarla en un teléfono: barra inferior, hoja del +, VoiceOver y TalkBack, y letra grande del sistema.
-- Listas en el teléfono: marcar y desmarcar con dos teléfonos a la vez (cambios en vivo), teclado decimal de precio y cantidad, VoiceOver y TalkBack en la casilla de cada artículo, letra grande y la confirmación al borrar.
-- Notas en el teléfono: crear de texto y de casillas, Enter para la siguiente casilla, marcar en vivo con otra persona en web, volver a primer plano después de un rato sin conexión, borrar con la alerta del sistema, y que Guardar y Cancelar regresen a Notas también cuando se abrió desde el +.
-- Calendario en el teléfono: en un iPhone simulado se vieron Mes, Nuevo evento, un evento y los selectores de fecha y hora con datos simulados. Falta usarlo de verdad en iPhone y Android: elegir fecha y hora, guardar, editar, borrar, cambios en vivo, VoiceOver, TalkBack y letra grande.
-- Inicio en el teléfono: los tres bloques con datos reales, Hoy y Mañana al pasar la medianoche con la app abierta, volver a primer plano, tocar eventos, listas y notas para abrir su pestaña y regresar, VoiceOver y TalkBack (que el cumpleaños automático no se anuncie como botón) y letra grande.
-- Avisos en el teléfono: en Android ya se probó (18 de diciembre) que el recordatorio llega por push y queda en Perfil → Avisos. Falta el aviso de lista con otra persona, tocar un aviso con la app cerrada, cerrar sesión y entrar con otra persona en el mismo teléfono, VoiceOver, TalkBack y letra grande. iOS espera la cuenta de Apple Developer.
+- 2026-12-23: todo lo de esta fase pasó la prueba en un teléfono Android: barra inferior y hoja del +, Listas (cambios en vivo con dos teléfonos, teclado decimal, borrar), Notas (texto y casillas, en vivo con web, sin conexión), Calendario (fecha y hora, guardar, editar, borrar, en vivo), Inicio (Hoy y Mañana, abrir cada bloque) y Avisos (de lista, con la app cerrada, cambiar de cuenta), con TalkBack y letra grande.
+- Falta el iPhone (VoiceOver y avisos push): espera la cuenta de Apple Developer.

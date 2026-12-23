@@ -66,7 +66,7 @@ Reglas del rediseño:
 - **Mi familia**: rol y "Se unió el…" en cada integrante y la nota de lo que usan los menores.
 - **Portada**: "Lo de la casa, entre todos…" y **Crear mi familia** (empieza por crear la cuenta). **Entrar**: "Qué gusto verte".
 - Fuera: Google o Apple, Eliminar mi cuenta y los atajos del prototipo.
-- **Pendiente**: probarla en un teléfono Android (Perfil con su tarjeta y su lista; Sofía sin Invitar a alguien).
+- **Probado en un teléfono Android** el 2026-12-23: Perfil con su tarjeta y su lista, y Sofía sin Invitar a alguien.
 
 ## Buscador del portal (SPEC 22)
 
@@ -82,4 +82,4 @@ Reglas del rediseño:
 - **El avance es el saldo** (RN-13): `avanceDeMeta` redondea hacia abajo (100 % solo al llegar) y no baja de 0 con saldo negativo.
 - **En la cuenta**, la barra de 14 en `azulClaro` con "62 % de la meta de $20,000.00" o "Llegaron a la meta de…", y "Faltan $X". **En Cuentas y en la tarjeta de Finanzas**, "meta $20,000.00, 62 %" o "meta cumplida" (`textoMetaCorta`).
 - Fuera: fecha límite, aportaciones programadas, metas en Mío o del Menor y avisos al llegar.
-- **Pendiente**: probarla en un teléfono Android (el campo Meta y la barra en el detalle).
+- **Probado en un teléfono Android** el 2026-12-23: el campo Meta y la barra en el detalle.
