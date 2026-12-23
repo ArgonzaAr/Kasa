@@ -47,9 +47,12 @@
 .agregar:hover {
   background: var(--kasa-marca-presionada);
 }
-/* En pantallas angostas el + vive en la barra inferior. */
+/* En pantallas angostas el + vive en la barra inferior y el buscador baja a su propio renglón. */
 @media (max-width: 719px) {
   .agregar {
     display: none;
+  }
+  .derecha {
+    flex: 1 1 100%;
   }
 }

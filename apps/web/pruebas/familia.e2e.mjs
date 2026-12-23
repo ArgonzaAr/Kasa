@@ -35,7 +35,18 @@ await correr('Portal: flujos 1, 2 y 7', async () => {
   // =====================================================================
   const anaCorreo = correoDe('Ana');
   const ana = await contexto();
-  await ana.goto(WEB + '/crear-cuenta');
+  // Portada y Entrar del prototipo (SPEC 21).
+  await ana.goto(WEB + '/');
+  ok(await pronto(async () => await ana.getByText('Lo de la casa, entre todos: la agenda, las listas, las notas y el dinero.').isVisible()),
+    'La portada dice "Lo de la casa, entre todos…"');
+  await ana.getByRole('link', { name: 'Ya tengo cuenta' }).click();
+  await ana.waitForURL('**/entrar');
+  ok(await pronto(async () => await ana.getByRole('heading', { level: 1, name: 'Qué gusto verte' }).isVisible()
+    && await ana.getByLabel('Correo o usuario').isVisible()), 'Entrar dice "Qué gusto verte" y pide correo o usuario');
+  await ana.goto(WEB + '/');
+  await ana.getByRole('link', { name: 'Crear mi familia' }).click();
+  await ana.waitForURL('**/crear-cuenta');
+  ok(true, 'Crear mi familia, en la portada, lleva a crear la cuenta');
   await ana.getByLabel('Tu nombre').fill('Ana');
   await ana.getByLabel('Correo').fill(anaCorreo);
   await ana.getByLabel('Contraseña').fill('corta');
@@ -121,7 +132,8 @@ await correr('Portal: flujos 1, 2 y 7', async () => {
   ok(await pronto(async () => await luis.getByText(/^Eres Miembro/).isVisible()), 'Luis se une como Miembro');
   await irA(luis, 'Familia y ajustes');
   await luis.getByRole('link', { name: /Mi familia/ }).waitFor();
-  ok(await pronto(async () => !(await luis.getByRole('link', { name: /Invitar/ }).isVisible())), 'Un Miembro no ve Invitar en Perfil');
+  ok(await pronto(async () => !(await luis.getByRole('link', { name: /Invitar/ }).isVisible()) && !(await luis.getByRole('link', { name: 'Agregar a un Menor' }).isVisible())),
+    'Un Miembro no ve Invitar ni Agregar a un Menor en Familia y ajustes');
 
   const beto = await entrar(await cuentaConfirmada('Beto'));
   await beto.waitForURL('**/empezar');

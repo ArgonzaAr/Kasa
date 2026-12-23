@@ -100,6 +100,12 @@ await correr('Portal: navegación', async () => {
   ok(await pronto(async () => await seccionPerfil('Mi perfil').getByRole('link', { name: 'Editar mi perfil' }).isVisible()
     && /Modo oscuro\s+Como el equipo/.test(await seccionPerfil('Ajustes').innerText())),
   'Mi perfil y Ajustes van al lado, con Modo oscuro "Como el equipo"');
+  const chicosPerfil = [];
+  for (const l of await p.getByRole('main').filter({ visible: true }).locator('a, button').all()) {
+    const c = await l.boundingBox();
+    if (c && (c.width < 44 || c.height < 44)) chicosPerfil.push(`${(await l.innerText()).trim()} ${c.width}×${c.height}`);
+  }
+  ok(chicosPerfil.length === 0, 'Todo lo tocable de Familia y ajustes mide al menos 44 × 44' + (chicosPerfil.length ? ': ' + chicosPerfil.join(', ') : ''));
   await p.getByRole('link', { name: /^Mi familia/ }).click();
   await p.waitForURL('**/familia');
   ok(await pronto(async () => await actual(p) === 'Familia y ajustes'), 'Mi familia se abre desde Perfil y Perfil sigue marcado');

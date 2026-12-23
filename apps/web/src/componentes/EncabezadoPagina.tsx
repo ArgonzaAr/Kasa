@@ -2,12 +2,13 @@
 import { useEffect, type ReactNode } from "react";
 import { useCuenta } from "@/lib/cuenta";
 import { useAgregar } from "@/navegacion/Agregar";
+import { Buscador } from "./Buscador";
 import { Icono } from "./Icono";
 import s from "./encabezado.module.css";
 
 /**
  * Encabezado de cada sección del portal (SPEC 14, prototipo): antetítulo y título a la
- * izquierda; a la derecha, lo propio de la sección y Agregar.
+ * izquierda; a la derecha, lo propio de la sección, el buscador (SPEC 22) y Agregar.
  */
 export function EncabezadoPagina({ antetitulo, titulo, children }: { antetitulo?: string; titulo: string; children?: ReactNode }) {
   const { abrir, abierto, avisarEncabezado } = useAgregar();
@@ -27,6 +28,7 @@ export function EncabezadoPagina({ antetitulo, titulo, children }: { antetitulo?
       </div>
       <div className={s.derecha}>
         {children}
+        <Buscador />
         <button type="button" className={s.agregar} aria-haspopup="dialog" aria-expanded={abierto} onClick={abrir}>
           <Icono nombre="mas" tamano={20} />Agregar
         </button>

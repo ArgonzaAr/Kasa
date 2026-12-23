@@ -66,3 +66,12 @@ Reglas del rediseño:
 - **Mi familia**: rol y "Se unió el…" en cada integrante y la nota de lo que usan los menores.
 - **Portada**: "Lo de la casa, entre todos…" y **Crear mi familia** (empieza por crear la cuenta). **Entrar**: "Qué gusto verte".
 - Fuera: Google o Apple, Eliminar mi cuenta y los atajos del prototipo.
+- **Pendiente**: probarla en un teléfono Android (Perfil con su tarjeta y su lista; Sofía sin Invitar a alguien).
+
+## Buscador del portal (SPEC 22)
+
+- **Encabezado**: "Buscar notas, eventos y gastos" (`Buscador`, 280 × 46) a la izquierda de Agregar en cada sección; en pantallas angostas, su propio renglón debajo del título. El panel queda debajo de la barra inferior y nunca tapa el +.
+- **Base**: `public.buscar(texto, limite)`, `security invoker` (la RLS decide qué sale), con `unaccent` y sin comodines de lo escrito; notas por título, texto y casillas, eventos por título y gastos por nota y categoría. Hasta 5 por grupo.
+- **Compartido**: `datos/buscador.ts` (`buscar`, `resultadosDeRespuesta`) y `dominio/buscador.ts` (`textoDeGasto`, `ordenarEventos`, `textoFechaResultado`, `BUSQUEDA`). Ícono `buscar`.
+- **Combobox**: flechas, Enter y Escape; el elegido con `aria-selected` y una barra. Al abrir un resultado se cierra el panel y se borra el texto.
+- Fuera: el teléfono (Notas ya tiene su buscador), listas, cuentas, por pagar, Mío y dinero del Menor.

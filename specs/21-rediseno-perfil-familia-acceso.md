@@ -1,6 +1,6 @@
 # SPEC 21 — Rediseño 8: Perfil, familia y acceso
 
-> **Estado:** Aprobado (parte del rediseño pedido el 2026-12-22; plan en la SPEC 14)
+> **Estado:** Implementada (criterios del portal cubiertos en CI; falta probarla en un teléfono Android; plan en la SPEC 14)
 > **Depende de:** SPEC 14 a 20
 > **Fecha:** 2026-12-22
 > **Objetivo:** Que Familia y ajustes (portal), Perfil (teléfono), Mi familia, la portada y Entrar se vean como en el prototipo, sin cambiar lo que aprobaron las SPEC de acceso, familia y Menor.
@@ -24,13 +24,13 @@ Sin migraciones. En `packages/compartido/dominio/roles.ts`: `textoSeUnio(desde)`
 
 ## Criterios de aceptación
 
-- [ ] En Familia y ajustes, Ana (Administradora) ve Integrantes con "Se unió el…" y el rol de cada quien, Invitar a alguien y Agregar a un Menor; Luis (Miembro) no ve Agregar a un Menor.
+- [x] En Familia y ajustes, Ana (Administradora) ve Integrantes con "Se unió el…" y el rol de cada quien, Invitar a alguien y Agregar a un Menor; Luis (Miembro) no ve Agregar a un Menor.
 - [ ] Perfil en el teléfono muestra la tarjeta con Editar mi perfil y la lista con Mi familia, Avisos y Modo oscuro; Sofía (Menor) no ve Invitar a alguien.
-- [ ] La portada dice "Lo de la casa, entre todos…" y Crear mi familia lleva a crear la cuenta.
-- [ ] Entrar dice "Qué gusto verte" y sigue aceptando correo o usuario de Menor.
-- [ ] Editar mi perfil, Mi familia, Avisos, Invitar y Cerrar sesión siguen funcionando como antes.
-- [ ] Todo lo tocable mide al menos 44 × 44.
-- [ ] `pnpm typecheck`, `pnpm lint`, `pnpm test`, todos los `*.e2e.mjs` y el bundle de Android pasan en CI.
+- [x] La portada dice "Lo de la casa, entre todos…" y Crear mi familia lleva a crear la cuenta.
+- [x] Entrar dice "Qué gusto verte" y sigue aceptando correo o usuario de Menor.
+- [x] Editar mi perfil, Mi familia, Avisos, Invitar y Cerrar sesión siguen funcionando como antes.
+- [x] Todo lo tocable mide al menos 44 × 44.
+- [x] `pnpm typecheck`, `pnpm lint`, `pnpm test`, todos los `*.e2e.mjs` y el bundle de Android pasan en CI.
 
 ## Decisiones
 

@@ -739,6 +739,9 @@ isOneToOne: false
 "avisos_registrar_recibos":
 { Args: { "p_recibos": Json }; Returns: undefined
                            },
+"buscar":
+{ Args: { "limite"?: number,"texto": string }; Returns: Json
+                           },
 "cambiar_rol":
 { Args: { "p_rol": Database["public"]['Enums']["rol"],"p_usuario": string }; Returns: undefined
                            },
