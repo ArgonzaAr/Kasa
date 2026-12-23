@@ -6,8 +6,31 @@
   "build": {
     "prueba": {
       "distribution": "internal",
+      "env": {
+        "EXPO_PUBLIC_SUPABASE_URL": "https://zuxebkqpwohnqhqomkyt.supabase.co",
+        "EXPO_PUBLIC_SUPABASE_KEY": "sb_publishable_OhQm2KrA6SxnrTlYtaJbOw_-zH4jorm"
+      },
       "android": {
         "buildType": "apk"
+      }
+    },
+    "produccion": {
+      "distribution": "store",
+      "autoIncrement": true,
+      "env": {
+        "EXPO_PUBLIC_SUPABASE_URL": "PENDIENTE_URL_DE_KASA_PROD",
+        "EXPO_PUBLIC_SUPABASE_KEY": "PENDIENTE_LLAVE_PUBLICABLE_DE_KASA_PROD"
+      },
+      "android": {
+        "buildType": "app-bundle"
+      }
+    }
+  },
+  "submit": {
+    "produccion": {
+      "android": {
+        "track": "internal",
+        "releaseStatus": "draft"
       }
     }
   }

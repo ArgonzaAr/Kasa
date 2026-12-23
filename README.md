@@ -49,3 +49,4 @@ pnpm --filter @kasa/movil start # app móvil con Expo
 - Fase 3, navegación y cómo trabajar las secciones en paralelo: [docs/fase-3.md](docs/fase-3.md)
 - Fase 4, finanzas: [docs/fase-4.md](docs/fase-4.md)
 - Fase 5, rediseño según el prototipo: [docs/fase-5.md](docs/fase-5.md)
+- Lanzamiento, compilación para las tiendas y kasa-prod: [docs/lanzamiento.md](docs/lanzamiento.md)
