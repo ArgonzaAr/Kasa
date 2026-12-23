@@ -1,6 +1,6 @@
 # SPEC 22 — Rediseño 9: Buscador del portal
 
-> **Estado:** Aprobado (parte del rediseño pedido el 2026-12-22; plan en la SPEC 14)
+> **Estado:** Implementada (criterios cubiertos en CI; solo en el portal; plan en la SPEC 14)
 > **Depende de:** SPEC 14 a 21
 > **Fecha:** 2026-12-23
 > **Objetivo:** Que desde el encabezado de cualquier sección del portal se encuentren notas, eventos y gastos escribiendo una palabra, con lo que cada quien ya puede ver y nada más.
@@ -41,16 +41,16 @@ En `packages/compartido`: `datos/buscador.ts` con `buscar(db, texto)` (convierte
 
 ## Criterios de aceptación
 
-- [ ] Ana escribe "dentista" en el encabezado de Inicio y ve el evento "Dentista de Sofía" en Eventos; Enter lo abre en `/calendario/<id>`.
-- [ ] "cafe" encuentra la nota "Café para la oficina" y el gasto con la nota "Café"; "SÚPER" encuentra los gastos de la categoría Súper.
-- [ ] Una palabra que solo está en una casilla encuentra esa nota.
-- [ ] Ana no encuentra una nota Personal de Luis con la palabra exacta, y Sofía (Menor) no encuentra los gastos de Ana.
-- [ ] Con una letra no se busca; con una palabra que no existe sale "Nada coincide con «…»."
-- [ ] Flecha abajo, Enter y Escape funcionan como se describe; el campo se anuncia como combobox y el resultado elegido con `aria-selected`.
-- [ ] En una pantalla de 390 de ancho, el buscador ocupa su renglón y no tapa el + de la barra inferior.
-- [ ] Todo lo tocable mide al menos 44 × 44.
-- [ ] pgTAP: `buscar` respeta la RLS (Personal de otro, gastos para el Menor), ignora acentos y mayúsculas, no toma `%` ni `_` como comodines y respeta el límite.
-- [ ] `pnpm typecheck`, `pnpm lint`, `pnpm test`, `pnpm db:test`, el diff de `tipos.generados.ts`, todos los `*.e2e.mjs` y el bundle de Android pasan en CI.
+- [x] Ana escribe "dentista" en el encabezado de Inicio y ve el evento "Dentista de Sofía" en Eventos; Enter lo abre en `/calendario/<id>`.
+- [x] "cafe" encuentra la nota "Café para la oficina" y el gasto con la nota "Café"; "SÚPER" encuentra los gastos de la categoría Súper.
+- [x] Una palabra que solo está en una casilla encuentra esa nota.
+- [x] Ana no encuentra una nota Personal de Luis con la palabra exacta, y Sofía (Menor) no encuentra los gastos de Ana.
+- [x] Con una letra no se busca; con una palabra que no existe sale "Nada coincide con «…»."
+- [x] Flecha abajo, Enter y Escape funcionan como se describe; el campo se anuncia como combobox y el resultado elegido con `aria-selected`.
+- [x] En una pantalla de 390 de ancho, el buscador ocupa su renglón y no tapa el + de la barra inferior.
+- [x] Todo lo tocable mide al menos 44 × 44.
+- [x] pgTAP: `buscar` respeta la RLS (Personal de otro, gastos para el Menor), ignora acentos y mayúsculas, no toma `%` ni `_` como comodines y respeta el límite.
+- [x] `pnpm typecheck`, `pnpm lint`, `pnpm test`, `pnpm db:test`, el diff de `tipos.generados.ts`, todos los `*.e2e.mjs` y el bundle de Android pasan en CI.
 
 ## Plan de implementación
 
