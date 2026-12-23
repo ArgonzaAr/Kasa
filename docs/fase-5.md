@@ -66,3 +66,4 @@ Reglas del rediseño:
 - **Mi familia**: rol y "Se unió el…" en cada integrante y la nota de lo que usan los menores.
 - **Portada**: "Lo de la casa, entre todos…" y **Crear mi familia** (empieza por crear la cuenta). **Entrar**: "Qué gusto verte".
 - Fuera: Google o Apple, Eliminar mi cuenta y los atajos del prototipo.
+- **Pendiente**: probarla en un teléfono Android (Perfil con su tarjeta y su lista; Sofía sin Invitar a alguien).
