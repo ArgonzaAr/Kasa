@@ -1,6 +1,6 @@
 # SPEC 23 — Rediseño 10: Metas de las cuentas compartidas
 
-> **Estado:** Aprobada
+> **Estado:** Implementada (criterios cubiertos en CI; falta probarla en un teléfono Android)
 > **Depende de:** SPEC 10 (cuentas compartidas) y SPEC 20 (Finanzas del prototipo), ya en `main`
 > **Fecha:** 2026-12-23
 > **Objetivo:** Que una cuenta compartida pueda tener una meta ("Vacaciones, meta $20,000") y que la familia vea cuánto le falta, con la barra del prototipo, en web y móvil.
@@ -54,16 +54,16 @@ En `packages/compartido`:
 
 ## Criterios de aceptación
 
-- [ ] Ana crea "Vacaciones" con saldo inicial $12,400 y meta $20,000. La cuenta muestra la barra y "62 % de la meta de $20,000.00" y "Faltan $7,600.00".
-- [ ] Un depósito de $7,600 deja "Llegaron a la meta de $20,000.00" con la barra llena; un retiro después la regresa por debajo.
-- [ ] Con $19,990 de $20,000 dice 99 %, no 100 %. Con saldo negativo dice 0 % y la barra no se sale.
-- [ ] En Cuentas y en la tarjeta de Finanzas, Vacaciones dice "meta $20,000.00, 62 %"; una cuenta sin meta se ve como antes.
-- [ ] Editar la cuenta y borrar la meta quita la barra y el texto. Una meta de 0, con letras o arriba de $9,999,999.99 se rechaza con su mensaje, y la base también la rechaza.
-- [ ] Editar la cuenta desde el APK anterior conserva la meta.
-- [ ] Sofía (Menor) sigue sin ver cuentas ni metas, y la base se lo niega.
-- [ ] La barra se anuncia con el texto del avance; todo lo tocable mide al menos 44 × 44.
-- [ ] pgTAP: la columna acepta nulo, rechaza 0 y lo que pasa del tope, y la RLS de adultos la cubre.
-- [ ] `pnpm typecheck`, `pnpm lint`, `pnpm test`, `pnpm db:test`, el diff de `tipos.generados.ts`, todos los `*.e2e.mjs` y el bundle de Android pasan en CI.
+- [x] Ana crea "Vacaciones" con saldo inicial $12,400 y meta $20,000. La cuenta muestra la barra y "62 % de la meta de $20,000.00" y "Faltan $7,600.00".
+- [x] Un depósito de $7,600 deja "Llegaron a la meta de $20,000.00" con la barra llena; un retiro después la regresa por debajo.
+- [x] Con $19,990 de $20,000 dice 99 %, no 100 %. Con saldo negativo dice 0 % y la barra no se sale.
+- [x] En Cuentas y en la tarjeta de Finanzas, Vacaciones dice "meta $20,000.00, 62 %"; una cuenta sin meta se ve como antes.
+- [x] Editar la cuenta y borrar la meta quita la barra y el texto. Una meta de 0, con letras o arriba de $9,999,999.99 se rechaza con su mensaje, y la base también la rechaza.
+- [x] Editar la cuenta desde el APK anterior conserva la meta.
+- [x] Sofía (Menor) sigue sin ver cuentas ni metas, y la base se lo niega.
+- [x] La barra se anuncia con el texto del avance; todo lo tocable mide al menos 44 × 44.
+- [x] pgTAP: la columna acepta nulo, rechaza 0 y lo que pasa del tope, y la RLS de adultos la cubre.
+- [x] `pnpm typecheck`, `pnpm lint`, `pnpm test`, `pnpm db:test`, el diff de `tipos.generados.ts`, todos los `*.e2e.mjs` y el bundle de Android pasan en CI.
 
 ## Plan de implementación
 
