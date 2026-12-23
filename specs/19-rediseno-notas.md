@@ -1,6 +1,6 @@
 # SPEC 19 — Rediseño 6: Notas
 
-> **Estado:** Aprobado (parte del rediseño pedido el 2026-12-22; plan en la SPEC 14)
+> **Estado:** Implementada (criterios cubiertos en CI y probada en un teléfono Android el 2026-12-22; plan en la SPEC 14)
 > **Depende de:** SPEC 14 a 18
 > **Fecha:** 2026-12-22
 > **Objetivo:** Que Notas se vea como en el prototipo: un buscador, las notas como tarjetas (a un lado en el portal, en dos columnas en el teléfono) y la nota abierta con Fijar y quién la ve, sin perder lo que aprobó la SPEC 02.
@@ -21,13 +21,13 @@ Sin migraciones. En `packages/compartido/dominio/notas.ts`: `buscarNotas(notas, 
 
 ## Criterios de aceptación
 
-- [ ] Escribir "wifi" deja solo la nota "Clave del wifi"; "clave" sin acento ni mayúscula también la encuentra, y una palabra que solo está en una casilla encuentra esa nota.
-- [ ] En el portal, Tus notas y la nota abierta se ven lado a lado; elegir otra nota la abre sin dejar la página.
-- [ ] En el teléfono, las notas van en dos columnas y las fijadas se distinguen por el fondo y por la palabra Fijada.
-- [ ] Fijar y Fijada se anuncian como botón presionado; una nota fijada sale en Fijadas para los demás, en vivo.
-- [ ] Crear, editar, casillas en vivo, Familiar y Personal y lo que ve el Menor siguen como en la SPEC 02.
-- [ ] Todo lo tocable mide al menos 44 × 44.
-- [ ] `pnpm typecheck`, `pnpm lint`, `pnpm test`, todos los `*.e2e.mjs` y el bundle de Android pasan en CI.
+- [x] Escribir "wifi" deja solo la nota "Clave del wifi"; "clave" sin acento ni mayúscula también la encuentra, y una palabra que solo está en una casilla encuentra esa nota.
+- [x] En el portal, Tus notas y la nota abierta se ven lado a lado; elegir otra nota la abre sin dejar la página.
+- [x] En el teléfono, las notas van en dos columnas y las fijadas se distinguen por el fondo y por la palabra Fijada.
+- [x] Fijar y Fijada se anuncian como botón presionado; una nota fijada sale en Fijadas para los demás, en vivo.
+- [x] Crear, editar, casillas en vivo, Familiar y Personal y lo que ve el Menor siguen como en la SPEC 02.
+- [x] Todo lo tocable mide al menos 44 × 44.
+- [x] `pnpm typecheck`, `pnpm lint`, `pnpm test`, todos los `*.e2e.mjs` y el bundle de Android pasan en CI.
 
 ## Decisiones
 

@@ -49,3 +49,4 @@ Reglas del rediseño:
 - **Portal**: Tus notas (buscador, Todas / Familiares / Personales, Fijadas arriba; la abierta con `aria-current="page"` y una barra) a la izquierda y la nota abierta a la derecha, con un layout que solo envuelve `/notas` y `/notas/<id>`. `/notas` abre la primera.
 - **Teléfono**: el buscador y las notas en dos columnas; las fijadas con fondo `azulClaro`.
 - **Nota abierta**: quién la ve y la última edición (`quienLaVe`), **Fijar** / **Fijada** con `aria-pressed`, el título grande y Editar y Borrar. Se queda ver antes de editar (SPEC 02).
+- **Probado en un teléfono Android** el 2026-12-22.
