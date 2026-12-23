@@ -1,7 +1,7 @@
 import { useState } from "react";
-import { Alert, Text, View } from "react-native";
+import { Alert, Pressable, Text, View } from "react-native";
 import { useLocalSearchParams } from "expo-router";
-import { espacio, radio } from "@kasa/compartido/tokens";
+import { espacio, radio, tamano } from "@kasa/compartido/tokens";
 import {
   borradorDe,
   puedeCambiarVisibilidad,
@@ -9,6 +9,7 @@ import {
   tituloVisible,
   type BorradorNota,
   type Nota,
+  quienLaVe,
 } from "@kasa/compartido/dominio";
 import { actualizarNota, borrarNota, crearNota, fijarNota, marcarCasilla } from "@kasa/compartido/datos";
 import { AvisoError, Enlace, Pantalla } from "../../../../componentes/Pantalla";
@@ -127,9 +128,21 @@ export default function VerNota() {
 
   return (
     <Pantalla titulo={tituloVisible(nota)} enPestana>
-      <View style={{ flexDirection: "row", flexWrap: "wrap", alignItems: "center", gap: espacio.s, marginTop: -espacio.m }}>
-        <Etiquetas nota={nota} />
-        <Text style={textoSecundario}>{autoria(nota, yo, nombres)}</Text>
+      {/* Quién la ve y la última edición, con Fijar / Fijada al lado (SPEC 19). */}
+      <View style={{ flexDirection: "row", flexWrap: "wrap", alignItems: "center", justifyContent: "space-between", gap: espacio.s, marginTop: -espacio.m }}>
+        <Text style={[textoSecundario, { flexShrink: 1 }]}>{`${quienLaVe(nota)} Última edición: ${autoria(nota, yo, nombres)}.`}</Text>
+        {editable ? (
+          <Pressable accessibilityRole="button" accessibilityState={{ selected: nota.fijada, disabled: ocupado }} disabled={ocupado}
+            accessibilityLabel={nota.fijada ? "Fijada" : "Fijar"}
+            onPress={() => void hacer(async () => aplicar({ tipo: "guardada", nota: await fijarNota(supabase, nota.id, !nota.fijada) }))}
+            style={({ pressed }) => ({ minHeight: tamano.toqueMinimo, paddingHorizontal: 14, borderRadius: radio.control, justifyContent: "center",
+              borderWidth: nota.fijada ? 0 : 1.5, borderColor: colores.borde,
+              backgroundColor: nota.fijada ? colores.marca : pressed ? colores.azulClaro : colores.fondo })}>
+            <Text style={{ fontFamily: fuente.seminegrita, fontSize: 15, color: nota.fijada ? colores.sobreMarca : colores.tinta }}>
+              {nota.fijada ? "Fijada" : "Fijar"}
+            </Text>
+          </Pressable>
+        ) : nota.fijada ? <Etiquetas nota={nota} /> : null}
       </View>
 
       {nota.contenido.tipo === "texto" ? (
@@ -150,8 +163,6 @@ export default function VerNota() {
       {editable ? (
         <View style={{ gap: espacio.s }}>
           <Boton texto="Editar" alPresionar={() => setEditando(nota)} />
-          <Boton texto={nota.fijada ? "Dejar de fijar" : "Fijar arriba"} variante="secundario" deshabilitado={ocupado}
-            alPresionar={() => void hacer(async () => aplicar({ tipo: "guardada", nota: await fijarNota(supabase, nota.id, !nota.fijada) }))} />
           <Boton texto="Borrar" variante="secundario" deshabilitado={ocupado} alPresionar={borrar} />
         </View>
       ) : null}

@@ -42,3 +42,11 @@ Reglas del rediseño:
 - **Teléfono**: las listas como pestañas desplazables con un + punteado para Nueva lista; la elegida se abre debajo. `/listas/[id]` abre esa pestaña.
 - **Agregar en línea** con el botón de 52 al lado (Precio y Cantidad siguen en Compras), artículos en renglones y el **carrito** con "En el carrito, N artículos", el total y **Terminar compra** (lo de Registrar como gasto de la SPEC 09).
 - **Probado en un teléfono Android** el 2026-12-22.
+
+## Notas (SPEC 19)
+
+- **Buscador** "Buscar en notas" (`buscarNotas`): título, texto y casillas, sin acentos ni mayúsculas.
+- **Portal**: Tus notas (buscador, Todas / Familiares / Personales, Fijadas arriba; la abierta con `aria-current="page"` y una barra) a la izquierda y la nota abierta a la derecha, con un layout que solo envuelve `/notas` y `/notas/<id>`. `/notas` abre la primera.
+- **Teléfono**: el buscador y las notas en dos columnas; las fijadas con fondo `azulClaro`.
+- **Nota abierta**: quién la ve y la última edición (`quienLaVe`), **Fijar** / **Fijada** con `aria-pressed`, el título grande y Editar y Borrar. Se queda ver antes de editar (SPEC 02).
+- **Probado en un teléfono Android** el 2026-12-22.

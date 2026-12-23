@@ -90,6 +90,23 @@ await correr('Portal: notas', async () => {
   ok(await esperar(async () => await tarjeta(luis, 'Súper del sábado').count() > 0), 'Luis ve la nota nueva de Ana sin recargar');
   ok(await pronto(async () => /0 de 2/.test(await tarjeta(luis, 'Súper del sábado').innerText())), 'La tarjeta dice cuántas casillas van hechas');
 
+  seccion('Buscar en notas (SPEC 19)');
+  const buscar = ana.getByRole('searchbox', { name: 'Buscar en notas' }).filter({ visible: true });
+  await buscar.fill('WIFI');
+  ok(await pronto(async () => await tarjeta(ana, 'Clave del wifi').count() === 1 && await tarjeta(ana, 'Súper del sábado').count() === 0),
+    'Buscar "WIFI" deja solo la clave del wifi, sin importar mayúsculas');
+  await buscar.fill('leche');
+  ok(await pronto(async () => await tarjeta(ana, 'Súper del sábado').count() === 1 && await tarjeta(ana, 'Clave del wifi').count() === 0),
+    'Una palabra que solo está en una casilla encuentra esa nota');
+  await buscar.fill('pasaporte');
+  ok(await pronto(async () => await ana.getByText('Ninguna nota tiene «pasaporte».').filter({ visible: true }).isVisible()), 'Sin resultados, lo dice');
+  await buscar.fill('');
+  const [cajaLista, cajaNota] = await Promise.all([
+    ana.getByRole('region', { name: 'Tus notas' }).filter({ visible: true }).boundingBox(),
+    ana.getByRole('main').filter({ visible: true }).getByRole('article').first().boundingBox(),
+  ]);
+  ok(Boolean(cajaLista && cajaNota && cajaNota.x > cajaLista.x + cajaLista.width), 'En la computadora, la nota abierta va a la derecha de Tus notas');
+
   await tarjeta(ana, 'Súper del sábado').click();
   await enNota(ana);
   await tarjeta(luis, 'Súper del sábado').click();
@@ -137,8 +154,9 @@ await correr('Portal: notas', async () => {
   seccion('Fijar, editar y borrar');
   await tarjeta(ana, 'Clave del wifi').click();
   await enNota(ana);
-  await ana.getByRole('button', { name: 'Fijar arriba' }).click();
-  await ana.getByRole('button', { name: 'Dejar de fijar' }).waitFor();
+  await ana.getByRole('button', { name: 'Fijar', exact: true }).click();
+  const fijada = ana.getByRole('button', { name: 'Fijada', exact: true });
+  ok(await pronto(async () => await fijada.getAttribute('aria-pressed') === 'true'), 'Fijar se vuelve "Fijada" y se anuncia presionado (SPEC 19)');
   await irA(luis, 'Notas');
   const fijadas = luis.getByRole('region', { name: 'Fijadas' });
   ok(await esperar(async () => await tarjeta(fijadas, 'Clave del wifi').count() > 0), 'Ana fija la clave del wifi y a Luis le aparece en Fijadas');

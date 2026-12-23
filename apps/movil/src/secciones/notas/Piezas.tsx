@@ -59,8 +59,10 @@ export function TarjetaNota({ nota, yo, nombres, alPresionar }:
     <Pressable accessibilityRole="button" onPress={alPresionar}
       accessibilityLabel={[titulo, nombreVisibilidadNota[nota.visibilidad], nota.fijada ? "fijada" : null, progreso ? `${progreso} hechas` : null, resumen]
         .filter(Boolean).join(". ")}
-      style={({ pressed }) => ({ gap: espacio.s, padding: espacio.l, borderRadius: radio.tarjeta, borderWidth: 1.5, borderColor: colores.borde,
-        backgroundColor: pressed ? colores.azulClaro : colores.superficie })}>
+      // Como el prototipo (SPEC 19): las fijadas con fondo azul claro, las demás con borde.
+      style={({ pressed }) => ({ gap: espacio.s, padding: espacio.l, borderRadius: radio.tarjeta, borderWidth: 1.5,
+        borderColor: nota.fijada ? "transparent" : colores.borde,
+        backgroundColor: pressed ? colores.borde : nota.fijada ? colores.azulClaro : colores.fondo })}>
       <Text style={{ fontFamily: familia.seminegrita, fontSize: 17, color: colores.tinta }}>{titulo}</Text>
       {resumen ? <Text numberOfLines={3} style={{ fontFamily: familia.normal, fontSize: 15, lineHeight: 21, color: colores.secundario }}>{resumen}</Text> : null}
       <View style={{ flexDirection: "row", flexWrap: "wrap", alignItems: "center", gap: espacio.s }}>
