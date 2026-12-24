@@ -6,7 +6,7 @@ La app de las tiendas apunta a **kasa-prod**, un proyecto de Supabase aparte de 
 | --- | --- | --- |
 | Perfil `produccion` | `apps/movil/eas.json` | Android en `.aab`, iOS para la tienda, número de compilación que sube solo (`autoIncrement`) y la URL y llave de kasa-prod en `env` |
 | Perfil `prueba` | `apps/movil/eas.json` | El APK de siempre; ahora dice en `env` que va a kasa-dev |
-| Perfil `prueba-produccion` | `apps/movil/eas.json` | La app de las tiendas (kasa-prod) en APK, para instalarla directo en un Android. Se elige con "A qué base apunta: kasa-prod" en `app-de-prueba.yml`. Reemplaza al APK de kasa-dev en el teléfono (mismo paquete) |
+| Perfil `prueba-produccion` | `apps/movil/eas.json` | La app de las tiendas (kasa-prod) en APK, para instalarla directo en un Android. Se elige con "A qué base apunta: kasa-prod" en `app-de-prueba.yml`; con "Dónde compilar: github" se compila en GitHub (`eas build --local`) sin gastar las compilaciones gratis de Expo y el APK queda en Artifacts. Reemplaza al APK de kasa-dev en el teléfono (mismo paquete) |
 | `app-para-tiendas.yml` | Actions, a mano | Compila Android, iOS o las dos; se niega si el perfil sigue en `PENDIENTE`, si apunta a kasa-dev o si la llave no es la publicable. Con "Mandar a la tienda" la sube al terminar |
 | `desplegar-produccion.yml` | Actions, a mano | Migraciones y las funciones `menores` y `avisos` en kasa-prod. Solo desde `main` y nunca sola al fusionar |
 | `ios.config.usesNonExemptEncryption: false` | `apps/movil/app.json` | Contesta una sola vez la pregunta de cifrado de Apple (Kasa solo usa HTTPS del sistema) |
