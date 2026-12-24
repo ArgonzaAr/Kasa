@@ -14,6 +14,14 @@
         "buildType": "apk"
       }
     },
+    "prueba-produccion": {
+      "extends": "produccion",
+      "distribution": "internal",
+      "autoIncrement": false,
+      "android": {
+        "buildType": "apk"
+      }
+    },
     "produccion": {
       "distribution": "store",
       "autoIncrement": true,
