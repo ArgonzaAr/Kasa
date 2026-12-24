@@ -7,6 +7,11 @@
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "automatic",
     "ios": {
+      "icon": {
+        "light": "./assets/icon.png",
+        "dark": "./assets/icon-oscuro.png",
+        "tinted": "./assets/icon-tintado.png"
+      },
       "supportsTablet": true,
       "bundleIdentifier": "app.kasa.movil",
       "config": {
@@ -15,9 +20,8 @@
     },
     "android": {
       "adaptiveIcon": {
-        "backgroundColor": "#FFFFFF",
+        "backgroundColor": "#E8F1FB",
         "foregroundImage": "./assets/android-icon-foreground.png",
-        "backgroundImage": "./assets/android-icon-background.png",
         "monochromeImage": "./assets/android-icon-monochrome.png"
       },
       "predictiveBackGestureEnabled": false,
@@ -42,6 +46,7 @@
       [
         "expo-notifications",
         {
+          "icon": "./assets/notificacion.png",
           "color": "#0960AE",
           "defaultChannel": "kasa"
         }
